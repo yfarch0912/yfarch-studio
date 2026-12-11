@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plugins — YFArchitect Studio · YF Builder untuk SketchUp</title>
+<meta name="description" content="Plugin buatan YFArchitect Studio untuk mempercepat gambar kerja. YF Builder v2.0.0 — extension SketchUp dengan 17 perintah: dinding, bukaan parametrik, tangga, pondasi, atap, hingga hitung volume." />
+<link rel="canonical" href="https://yfarchstudio.web.id/plugins" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Plugins — YFArchitect Studio" />
+<meta property="og:description" content="YF Builder v2.0.0 — extension SketchUp 17 perintah dari YFArchitect Studio, Probolinggo." />
+<meta property="og:url" content="https://yfarchstudio.web.id/plugins" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111111; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8E8E88; }
+  header { padding: 22px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-weight: 600; letter-spacing: -0.02em; color: #111; text-decoration: none; font-size: 16px; }
+  .back { font-size: 13.5px; color: #44443E; text-decoration: none; border: 1px solid #D8D8D2; border-radius: 99px; padding: 7px 16px; background: #fff; }
+  .back:hover { border-color: #111; }
+  .hero { padding: 56px 0 44px; }
+  h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin: 12px 0 16px; }
+  h1 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .hero p { font-size: 16.5px; line-height: 1.65; color: #44443E; max-width: 680px; }
+  .product { background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 36px; margin-bottom: 28px; }
+  .badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; background: #111; color: #fff; border-radius: 99px; padding: 5px 12px; margin-bottom: 16px; }
+  .product h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 500; letter-spacing: -0.025em; margin-bottom: 10px; }
+  .product .desc { font-size: 15.5px; line-height: 1.65; color: #44443E; max-width: 760px; margin-bottom: 28px; }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; margin-bottom: 32px; }
+  .tool { display: flex; gap: 12px; align-items: flex-start; border-top: 1px solid #EFEFEA; padding: 13px 0; }
+  .tool img { width: 30px; height: 30px; flex: none; }
+  .tool-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .tool-desc { font-size: 13px; line-height: 1.5; color: #767672; }
+  .buy { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; }
+  .buy-note { font-size: 14px; line-height: 1.6; color: #44443E; max-width: 560px; }
+  .cta { display: inline-block; background: #111; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; border-radius: 99px; padding: 14px 28px; white-space: nowrap; }
+  .cta:hover { background: #26261F; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 64px; }
+  .step { background: #fff; border: 1px solid #E5E5E0; border-radius: 16px; padding: 20px; }
+  .step-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E8E88; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .step p { font-size: 14px; line-height: 1.6; color: #44443E; }
+  footer { border-top: 1px solid #E5E5E0; padding: 28px 0 40px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+  footer span, footer a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #8E8E88; text-decoration: none; }
+  @media (max-width: 860px) { .tools { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr; } .product { padding: 24px; } }
+  @media (max-width: 560px) { .tools { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">YFArchitect Studio</a>
+    <a class="back" href="/">← Kembali ke beranda</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="meta">PLUGINS · YFARCHITECT STUDIO</span>
+    <h1>Plugin untuk mempercepat <em>gambar kerja</em></h1>
+    <p>Perangkat yang kami bangun dan pakai sendiri di studio — ditulis dari nol, diuji di proyek nyata, lalu dibagikan untuk sesama perancang.</p>
+  </section>
+
+  <article class="product">
+    <span class="badge">SKETCHUP EXTENSION · v2.0.0</span>
+    <h2>YF Builder</h2>
+    <p class="desc">Extension SketchUp original dari YFArchitect Studio dengan 17 perintah untuk memodelkan rumah dari denah sampai atap: dinding parametrik yang bisa dilubangi presisi, tangga yang menghitung anak tangganya sendiri, pondasi + sloof sekali klik jalur, sampai hitung volume per tag yang bisa diekspor ke CSV. Semua kode, ikon, dan material ditulis dan digambar sendiri.</p>
+
+    <div class="tools">
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/wall.png" alt="" /><div><div class="tool-name">YF Dinding</div><div class="tool-desc">Dinding 2 titik, tebal 150/100, tinggi 3200</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/room.png" alt="" /><div><div class="tool-name">YF Ruang</div><div class="tool-desc">Ruang persegi 4 dinding dari 2 sudut</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/column.png" alt="" /><div><div class="tool-name">YF Kolom</div><div class="tool-desc">Kolom 250×250 / 150×150</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/slab.png" alt="" /><div><div class="tool-name">YF Plat</div><div class="tool-desc">Plat lantai persegi tebal 120</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/door.png" alt="" /><div><div class="tool-name">YF Pintu</div><div class="tool-desc">Unit pintu lengkap kusen + daun 900×2100</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/window.png" alt="" /><div><div class="tool-name">YF Jendela</div><div class="tool-desc">Unit jendela 1200 lengkap dengan kaca</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/roof.png" alt="" /><div><div class="tool-name">YF Atap Pelana</div><div class="tool-desc">Atap pelana dari denah persegi</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/layered.png" alt="" /><div><div class="tool-name">YF Dinding Berlapis</div><div class="tool-desc">Bata diplester / cavity / bata ringan — tiap lapis solid sendiri</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/curved.png" alt="" /><div><div class="tool-name">YF Dinding Lengkung</div><div class="tool-desc">Busur dari titik pusat + awal + akhir</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/frame.png" alt="" /><div><div class="tool-name">YF Dinding Rangka</div><div class="tool-desc">Rangka kayu: plate + stud, jarak bisa diatur</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/opening.png" alt="" /><div><div class="tool-name">YF Bukaan</div><div class="tool-desc">Klik dinding → lubang pintu/jendela sungguhan, rapi 4 segmen</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/stairs.png" alt="" /><div><div class="tool-name">YF Tangga</div><div class="tool-desc">Lurus / U, anak tangga dihitung otomatis (Blondel)</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/foundation.png" alt="" /><div><div class="tool-name">YF Pondasi + Sloof</div><div class="tool-desc">Pondasi batu menerus 600×800 + sloof 150×200, 1× klik jalur</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/beam.png" alt="" /><div><div class="tool-name">YF Balok</div><div class="tool-desc">Balok 200×400 dari elevasi atas</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/roofmulti.png" alt="" /><div><div class="tool-name">YF Atap Multi</div><div class="tool-desc">Pelana / Perisai / Mono / Datar dalam 1 tool</div></div></div>
+      <div class="tool"><img src="assets/plugins/yf-builder/icons/takeoff.png" alt="" /><div><div class="tool-name">YF Hitung Volume</div><div class="tool-desc">Volume per tag (m³) + jumlah objek, ekspor CSV</div></div></div>
+    </div>
+
+    <div class="buy">
+      <div class="buy-note"><strong>Harga &amp; pembelian via WhatsApp.</strong> File <em>.rbz</em> dikirim setelah pembayaran terkonfirmasi, lengkap dengan panduan instalasi. Tanya-tanya dulu juga boleh.</div>
+      <a class="cta" href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20beli%20YF%20Builder%20v2.0.0%20(plugin%20SketchUp).%20Mohon%20info%20harga%20dan%20cara%20belinya." target="_blank" rel="noopener">Beli via WhatsApp →</a>
+    </div>
+  </article>
+
+  <span class="meta">CARA INSTALASI</span>
+  <div class="steps" style="margin-top:14px">
+    <div class="step"><div class="step-num">LANGKAH 01</div><p>Buka SketchUp, lalu masuk ke menu <strong>Extensions → Extension Manager</strong>.</p></div>
+    <div class="step"><div class="step-num">LANGKAH 02</div><p>Klik <strong>Install Extension</strong>, lalu pilih file <strong>YF-Builder-v2.0.0.rbz</strong> yang kamu terima.</p></div>
+    <div class="step"><div class="step-num">LANGKAH 03</div><p>Toolbar YF Builder langsung muncul. Mulai dari <strong>YF Ruang</strong> atau <strong>YF Dinding</strong> — sisanya mengikuti.</p></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 YFARCHITECT STUDIO — PROBOLINGGO, JAWA TIMUR</span>
+    <a href="/">YFARCHSTUDIO.WEB.ID</a>
+  </div>
+</footer>
+</body>
+</html>

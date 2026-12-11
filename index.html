@@ -583,6 +583,43 @@
       padding: 110px 0 96px;
     }
 
+    .abt-heading { font-size: clamp(30px, 4vw, 52px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.12; margin: 10px 0 18px; }
+    .abt-heading em { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-weight: 400; }
+    .abt-intro { font-size: 17px; line-height: 1.65; color: #33332E; max-width: 800px; margin: 0 0 40px; }
+    .abt-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 56px; }
+    .abt-fact { background: #FFFFFF; border: 1px solid #E5E5E0; border-radius: 16px; padding: 18px; }
+    .abt-fact-val { font-size: 15.5px; font-weight: 600; line-height: 1.45; margin-top: 4px; }
+    .abt-principal { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; margin-bottom: 56px; }
+    .abt-photo { margin: 0; }
+    .abt-photo img { width: 100%; display: block; border-radius: 16px; }
+    .abt-photo figcaption { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #8E8E88; margin-top: 10px; }
+    .abt-name { font-size: clamp(26px, 3vw, 36px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; margin: 8px 0 14px; }
+    .abt-roles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .abt-role { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; border: 1px solid #D8D8D2; border-radius: 99px; padding: 5px 12px; color: #44443E; }
+    .abt-quote { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-size: 23px; line-height: 1.4; color: #26261F; margin: 0 0 20px; }
+    .abt-bio { font-size: 15.5px; line-height: 1.65; color: #44443E; margin: 0 0 14px; }
+    .abt-edu { border-top: 1px solid #E5E5E0; padding-top: 16px; margin-top: 20px; font-size: 14.5px; line-height: 1.6; color: #33332E; }
+    .abt-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 36px; margin: 14px 0 56px; }
+    .abt-skill { border-top: 1px solid #E5E5E0; padding: 16px 0; }
+    .abt-skill-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .abt-skill-desc { font-size: 14px; line-height: 1.55; color: #767672; }
+    .abt-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .abt-works { list-style: none; margin: 14px 0 0; padding: 0; }
+    .abt-works li { font-size: 15px; color: #33332E; padding: 9px 0; border-top: 1px solid #E5E5E0; }
+    .abt-testi { background: #FFFFFF; border: 1px solid #E5E5E0; border-radius: 16px; padding: 24px; margin-top: 14px; }
+    .abt-testi p { font-size: 15.5px; line-height: 1.65; color: #33332E; margin: 0 0 14px; }
+    .abt-testi-who { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #8E8E88; }
+    .abt-contact { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.05em; color: #767672; margin-top: 48px; }
+    @media (max-width: 900px) {
+      .abt-facts { grid-template-columns: repeat(2, 1fr); }
+      .abt-principal { grid-template-columns: 1fr; gap: 32px; }
+      .abt-skills { grid-template-columns: repeat(2, 1fr); }
+      .abt-bottom { grid-template-columns: 1fr; gap: 36px; }
+    }
+    @media (max-width: 560px) {
+      .abt-skills { grid-template-columns: 1fr; }
+    }
+
     .about-header-grid {
       display: grid;
       grid-template-columns: 3.5fr 8.5fr;
@@ -2204,6 +2241,7 @@
           <li><a href="#harga" class="nav-link smooth-anchor" data-section="harga" data-cursor="button">Harga</a></li>
         <li><a href="#how-we-work" class="nav-link smooth-anchor" data-section="how-we-work" data-cursor="button">Methodology</a></li>
         <li><a href="#journal" class="nav-link smooth-anchor" data-section="journal" data-cursor="button">Artikel/Jurnal</a></li>
+        <li><a href="/plugins" class="nav-link" data-cursor="button">Plugins</a></li>
       </ul>
       <span class="nav-divider"></span>
       <button type="button" class="nav-invert-btn" id="invert-toggle-btn" title="Toggle Invert Mode (Shortcut: I)" aria-label="Toggle Invert Mode" data-cursor="button">
@@ -2266,70 +2304,78 @@
     </div>
   </header>
 
-  <!-- ABOUT SECTION: STUDIO PROFILE + PARAMETRIC CALCULATOR -->
+  <!-- ABOUT SECTION: STUDIO & PRINCIPAL -->
   <section class="about-section" id="about">
     <div class="section-container">
-      <div class="about-header-grid">
+      <span class="meta-label">TENTANG STUDIO · PROBOLINGGO, JAWA TIMUR</span>
+      <h2 class="abt-heading">Kami merancang ruang untuk <em>hidup</em></h2>
+      <p class="abt-intro" id="about-statement">YFArchitect Studio adalah praktik arsitektur independen milik Ahmad Yusuf Fahrezzi — arsitek, desainer interior, dan koordinator BIM yang bekerja dari Probolinggo, Jawa Timur. Studio ini menghubungkan presisi arsitektur dengan perangkat modern: dokumentasi BIM, visualisasi sinematik, dan alur kerja berbasis AI.</p>
+
+      <div class="abt-facts">
+        <div class="abt-fact"><span class="meta-label">PRINCIPAL</span><div class="abt-fact-val">Ahmad Yusuf Fahrezzi, S.Ars</div></div>
+        <div class="abt-fact"><span class="meta-label">MARKAS</span><div class="abt-fact-val">Probolinggo · Jawa Timur</div></div>
+        <div class="abt-fact"><span class="meta-label">PRAKTIK</span><div class="abt-fact-val">Sejak 2026</div></div>
+        <div class="abt-fact"><span class="meta-label">BIDANG</span><div class="abt-fact-val">Arsitek · Interior · BIM · Web · UI/UX · AI</div></div>
+      </div>
+
+      <div class="abt-principal">
+        <figure class="abt-photo">
+          <img src="assets/about/principal-yusuf.webp" alt="Ahmad Yusuf Fahrezzi — Principal YFArchitect Studio" data-cursor="lens" />
+          <figcaption>PRINCIPAL — YFARCHITECT STUDIO</figcaption>
+        </figure>
         <div>
-          <span class="meta-label">INTERACTIVE STUDIO PROFILE · PROBOLINGGO</span>
-          <div style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px">YFArchitect Studio</div>
-          <div style="font-size:13.5px;color:var(--text-secondary);line-height:1.55">
-            Architecture · Interior · Masterplan · Build<br/>
-            IG <strong>@yfarch</strong> · Threads <strong>@yf_arch</strong> · WA <strong>082142424750</strong>
+          <span class="meta-label">PRINCIPAL</span>
+          <h3 class="abt-name">Ahmad Yusuf Fahrezzi, S.Ars</h3>
+          <div class="abt-roles">
+            <span class="abt-role">ARCHITECT DESIGN</span>
+            <span class="abt-role">INTERIOR DESIGN</span>
+            <span class="abt-role">BIM</span>
+            <span class="abt-role">WEB DEVELOP</span>
+            <span class="abt-role">UI/UX</span>
+            <span class="abt-role">AI ENGINEER</span>
+          </div>
+          <blockquote class="abt-quote">“Bangunan yang tenang, gambar yang jelas, harga yang transparan.”</blockquote>
+          <p class="abt-bio">Arsitek lulusan UPN “Veteran” Jawa Timur yang menggabungkan praktik arsitektur, BIM, dan visualisasi dengan teknologi digital — dari gambar kerja yang presisi hingga pengembangan produk web dan alur kerja berbasis AI.</p>
+          <p class="abt-bio">Berkomitmen menghasilkan karya yang estetis, fungsional, dan berdampak — dirancang dengan ketelitian yang sama, dari denah pertama hingga detail terakhir.</p>
+          <div class="abt-edu">
+            <span class="meta-label">PENDIDIKAN</span>
+            <div>Sarjana Arsitektur (S.Ars) — UPN “Veteran” Jawa Timur, Surabaya · 2023 · IPK 3.48</div>
           </div>
         </div>
-
-        <p class="about-statement" id="about-statement">
-          Kami merancang rumah tropis modern beratap miring satu sisi (*mono-pitch*) di Probolinggo dengan sistem struktur kolom menerus tanpa putus dari pondasi footplat bawah tanah hingga menopang balok miring atap di atas.
-        </p>
       </div>
 
-      <!-- Interactive Parametric Space & RAB Calculator Bar -->
-      <div class="about-simulator-bar">
+      <span class="meta-label">KEAHLIAN</span>
+      <div class="abt-skills">
+        <div class="abt-skill"><div class="abt-skill-name">ARCHITECT DESIGN</div><div class="abt-skill-desc">Architectural Design · Design Development · Technical Documentation</div></div>
+        <div class="abt-skill"><div class="abt-skill-name">INTERIOR DESIGN</div><div class="abt-skill-desc">Interior Layout · Space Planning · Material &amp; Finish Selection</div></div>
+        <div class="abt-skill"><div class="abt-skill-name">BIM</div><div class="abt-skill-desc">BIM Modeling · Revit · AutoCAD · BIM Coordination</div></div>
+        <div class="abt-skill"><div class="abt-skill-name">WEB DEVELOP</div><div class="abt-skill-desc">Next.js · React · TypeScript · REST &amp; Cloud Integration</div></div>
+        <div class="abt-skill"><div class="abt-skill-name">UI/UX</div><div class="abt-skill-desc">User Interface · User Experience · Design Systems &amp; Prototyping</div></div>
+        <div class="abt-skill"><div class="abt-skill-name">AI ENGINEER</div><div class="abt-skill-desc">Prompt Engineering · Generative AI · Workflow Automation</div></div>
+      </div>
+
+      <div class="abt-bottom">
         <div>
-          <span class="meta-label">SIMULASI KAPASITAS LAHAN &amp; STRUKTUR</span>
-          <div style="font-size:16px;font-weight:600;margin-bottom:8px">Target Luas Bangunan: <span id="sim-area-label" style="color:#111111">150 m² (2 Lantai Tropis)</span></div>
-          <input type="range" id="sim-area-slider" min="70" max="400" step="5" value="150" style="width:100%;accent-color:#111111" aria-label="Target Luas Bangunan" />
+          <span class="meta-label">KARYA TERPILIH</span>
+          <ul class="abt-works">
+            <li>Interior MPP Kab. Nganjuk</li>
+            <li>Rehab Interior &amp; Eksterior MPP Nganjuk</li>
+            <li>Green Living Villa — Lawang</li>
+            <li>Unilever Interior Cooperative Space</li>
+            <li>Adhy House</li>
+            <li>3D Model — Dental Clinic &amp; Hotel</li>
+          </ul>
         </div>
-
-        <div class="sim-outputs-grid">
-          <div class="sim-out-box">
-            <span class="meta-label">TITIK PONDASI &amp; KOLOM</span>
-            <div class="sim-out-val" id="sim-out-cols">12 Titik K1 Menerus</div>
-          </div>
-          <div class="sim-out-box">
-            <span class="meta-label">KEMIRINGAN ATAP 1 SISI</span>
-            <div class="sim-out-val" id="sim-out-beam">Mono-Pitch 24° · Overstek 1.4m</div>
-          </div>
-          <div class="sim-out-box">
-            <span class="meta-label">PROGRAM RUANG</span>
-            <div class="sim-out-val" id="sim-out-rooms">2 Carport · 4 KT · Musholla</div>
-          </div>
-          <div class="sim-out-box">
-            <span class="meta-label">ESTIMASI WAKTU BUILD</span>
-            <div class="sim-out-val" id="sim-out-time">20–24 Minggu</div>
+        <div>
+          <span class="meta-label">TESTIMONI</span>
+          <div class="abt-testi">
+            <p>“Awalnya sempat ragu, soalnya lahan saya bentuknya agak nggak karuan. Eh, ternyata dibaca detail banget rek — arah matahari, angin, sampai kebiasaan keluarga ditanyain semua. Gambarnya jelas, dijelasin pelan-pelan sampai paham. Wes, puas tenan.”</p>
+            <div class="abt-testi-who">MR. ALEX — PASURUAN, JAWA TIMUR</div>
           </div>
         </div>
       </div>
 
-      <div class="stats-grid" id="stats-grid">
-        <div class="stat-item">
-          <div class="stat-num" data-count-target="120" data-count-suffix="+">120+</div>
-          <div class="stat-desc">desain rumah tropis, interior &amp; bangunan terbangun</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num" data-count-target="38" data-count-suffix="%">38%</div>
-          <div class="stat-desc">penurunan radiasi panas lewat bukaan clerestory atap miring 1 sisi</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num">1:50</div>
-          <div class="stat-desc">detail isometrik sambungan pondasi, sloof, kolom menerus hingga atap</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num" data-count-target="4.9" data-count-decimals="1">4.9</div>
-          <div class="stat-desc">kepuasan klien atas ketepatan desain 3D terhadap hasil akhir build</div>
-        </div>
-      </div>
+      <div class="abt-contact">ARCHITECTURE · INTERIOR · MASTERPLAN · BUILD — IG @yfarch · THREADS @yf_arch · WA 082142424750</div>
     </div>
   </section>
 
@@ -3768,26 +3814,6 @@
         }
       }
 
-            // Interactive Parametric Space Simulator in #about
-      const simAreaSlider = document.getElementById('sim-area-slider');
-      const simAreaLabel = document.getElementById('sim-area-label');
-      const simOutCols = document.getElementById('sim-out-cols');
-      const simOutBeam = document.getElementById('sim-out-beam');
-      const simOutRooms = document.getElementById('sim-out-rooms');
-      const simOutTime = document.getElementById('sim-out-time');
-
-      simAreaSlider.addEventListener('input', function () {
-        const area = parseInt(simAreaSlider.value, 10);
-        simAreaLabel.textContent = area + ' m² (2 Lantai Tropis Atap 1 Sisi)';
-        const colCount = Math.max(9, Math.round(area / 11));
-        simOutCols.textContent = colCount + ' Titik K1 Menerus';
-        const deg = Math.round(20 + (area % 8));
-        simOutBeam.textContent = 'Mono-Pitch ' + deg + '° · Overstek 1.4m';
-        const kt = Math.max(2, Math.min(6, Math.round(area / 36)));
-        simOutRooms.textContent = (area >= 120 ? '2 Carport · ' : '1 Carport · ') + kt + ' KT · Musholla';
-        const minW = Math.round(12 + area * 0.055);
-        simOutTime.textContent = minW + '–' + (minW + 4) + ' Minggu';
-      });
 
       /* ======================================================================
          6. HERO EXPANDING ISOMETRIC 3D SHOWREEL ENGINE (#hero-bim-canvas)
@@ -3979,28 +4005,6 @@
       }).join(' ');
       const revealWords = Array.from(aboutStatement.querySelectorAll('.reveal-word'));
 
-      let statsAnimated = false;
-      const statsGrid = document.getElementById('stats-grid');
-      function animateStatsCounters() {
-        if (statsAnimated) return;
-        statsAnimated = true;
-        const nums = statsGrid.querySelectorAll('[data-count-target]');
-        nums.forEach(function (el) {
-          const target = parseFloat(el.getAttribute('data-count-target'));
-          const suffix = el.getAttribute('data-count-suffix') || '';
-          const decimals = parseInt(el.getAttribute('data-count-decimals') || '0', 10);
-          const start = performance.now();
-          const dur = 1200;
-          function step(now) {
-            const p = Math.min(1, (now - start) / dur);
-            const eased = 1 - Math.pow(1 - p, 3);
-            el.textContent = (target * eased).toFixed(decimals) + suffix;
-            if (p < 1) requestAnimationFrame(step);
-          }
-          requestAnimationFrame(step);
-        });
-      }
-
       const navLinks = Array.from(document.querySelectorAll('.nav-link[data-section]'));
       const trackedSections = ['about', 'work', 'services', 'how-we-work', 'journal'].map(function (id) {
         return document.getElementById(id);
@@ -4045,7 +4049,6 @@
           revealWords.forEach(function (w, idx) {
             w.classList.toggle('lit', idx <= litCount);
           });
-          if (wordProgress > 0.35) animateStatsCounters();
         }
 
         parallaxImgs.forEach(function (img) {
