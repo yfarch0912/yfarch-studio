@@ -54,6 +54,9 @@
   .flow li b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 4px; font-weight: 500; }
   .dl-btn { display: inline-block; background: #fff; color: #111; border: 1.5px solid #111; text-decoration: none; font-size: 14.5px; font-weight: 600; border-radius: 99px; padding: 12px 24px; }
   .dl-btn:hover { background: #111; color: #fff; }
+  .dl-btn.is-disabled { border-color: #D8D8D2; color: #8E8E88; cursor: not-allowed; pointer-events: none; }
+  .cta:disabled { background: #D8D8D2; color: #767672; cursor: not-allowed; }
+  .co-field input:disabled { background: #F6F5F0; color: #8E8E88; }
   .dl-note { font-size: 12.5px; color: #767672; margin-top: 8px; }
   .checkout { background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; }
   .checkout h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
@@ -109,10 +112,13 @@
         <li><b>LANGKAH 3 — BAYAR</b>Isi form di bawah dengan Machine ID itu, bayar QRIS <strong>Rp65.000</strong>.</li>
         <li><b>LANGKAH 4 — AKTIF</b>Kode aktivasi muncul di sini. Tempel di plugin — aktif permanen di PC itu.</li>
       </ol>
-      <!-- PERHATIAN: file downloads/YF-EZTexture.rbz BELUM ADA (menyusul dari user).
-           Halaman ini TIDAK BOLEH deploy sebelum file plugin terpasang di downloads/. -->
-      <a class="dl-btn" href="downloads/YF-EZTexture.rbz" download>Unduh YF EZTexture (terkunci) ↓</a>
-      <p class="dl-note">Gratis diunduh. Tool-nya terbuka setelah aktivasi lisensi.</p>
+      <!-- Pengaman peluncuran: selama file downloads/YF-EZTexture.rbz belum ada,
+           skrip di bawah otomatis menonaktifkan tombol unduh + checkout dan
+           menampilkan status "segera hadir". Begitu file terpasang, halaman
+           aktif sendiri tanpa perubahan kode. Jadi halaman ini aman ikut
+           deploy (About/jurnal) sebelum plugin siap. -->
+      <a class="dl-btn" id="dl-btn" href="downloads/YF-EZTexture.rbz" download>Unduh YF EZTexture (terkunci) ↓</a>
+      <p class="dl-note" id="dl-note">Gratis diunduh. Tool-nya terbuka setelah aktivasi lisensi.</p>
     </div>
 
     <div class="checkout" id="checkout">
@@ -143,7 +149,7 @@
       </div>
     </div>
     <div class="buy">
-      <div class="buy-note"><strong>Mau tanya-tanya atau bayar manual?</strong> Chat WhatsApp saja — YF EZTexture Rp65.000 (diskon dari Rp110.000). Unduh dulu plugin terkuncinya di atas, sebutkan Machine ID-mu, kode aktivasi kami kirim setelah pembayaran terkonfirmasi.</div>
+      <div class="buy-note" id="buy-note"><strong>Mau tanya-tanya atau bayar manual?</strong> Chat WhatsApp saja — YF EZTexture Rp65.000 (diskon dari Rp110.000). Unduh dulu plugin terkuncinya di atas, sebutkan Machine ID-mu, kode aktivasi kami kirim setelah pembayaran terkonfirmasi.</div>
       <a class="cta" href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20beli%20YF%20EZTexture%20(plugin%20SketchUp)%20seharga%20Rp65.000.%20Mohon%20info%20cara%20belinya." target="_blank" rel="noopener">Beli via WhatsApp →</a>
     </div>
   </article>
@@ -170,6 +176,33 @@
   var errBox = document.getElementById('co-error');
   var submitBtn = document.getElementById('co-submit');
   var pollTimer = null;
+
+  // Pengaman peluncuran: kalau file plugin belum terpasang di downloads/,
+  // nonaktifkan unduhan + checkout (status "segera hadir") supaya tidak ada
+  // pembeli yang ketemu tombol rusak atau membayar produk yang belum ada.
+  // Hanya 404 eksplisit yang menonaktifkan; error jaringan dibiarkan aktif.
+  function setComingSoon() {
+    var dlBtn = document.getElementById('dl-btn');
+    dlBtn.removeAttribute('href');
+    dlBtn.removeAttribute('download');
+    dlBtn.classList.add('is-disabled');
+    dlBtn.setAttribute('aria-disabled', 'true');
+    dlBtn.textContent = 'Segera hadir — file plugin sedang disiapkan';
+    document.getElementById('dl-note').textContent =
+      'YF EZTexture sedang tahap uji fitur. Unduhan dan pembelian dibuka begitu file-nya siap.';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Segera hadir';
+    ['co-name', 'co-email', 'co-machine'].forEach(function (id) {
+      document.getElementById(id).disabled = true;
+    });
+    document.getElementById('buy-note').innerHTML =
+      '<strong>Mau dikabari saat rilis?</strong> Chat WhatsApp saja — YF EZTexture Rp65.000 (diskon dari Rp110.000), kami kabari begitu unduhan dan pembelian dibuka.';
+  }
+  if (window.fetch) {
+    fetch('downloads/YF-EZTexture.rbz', { method: 'HEAD' })
+      .then(function (r) { if (r.status === 404) setComingSoon(); })
+      .catch(function () { /* jaringan gagal: biarkan halaman apa adanya */ });
+  }
 
   function showError(msg) {
     errBox.textContent = msg;
