@@ -17,6 +17,12 @@ module.exports = async (req, res) => {
       });
     }
 
+    const configError = lib.checkoutConfigError();
+    if (configError) {
+      console.error('checkout config:', configError);
+      return res.status(503).json({ error: 'Pembayaran QRIS belum aktif. Silakan beli via WhatsApp.' });
+    }
+
     const order = {
       id: lib.newOrderId(),
       product: 'yf-builder',

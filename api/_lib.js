@@ -16,6 +16,22 @@ const PRICE_IDR = Number(process.env.PRICE_IDR || 10000);
 
 const DOWNLOAD_PATH = '/downloads/YF-Builder-v2.1.0.rbz';
 
+// Pengaman go-live: kunci live TIDAK boleh membuat tagihan sebelum harga
+// final + secret lisensi + penyimpanan order permanen terpasang. Tanpa ini,
+// deploy yang lupa set PRICE_IDR akan menjual di nominal placeholder sandbox,
+// dan pembayaran bisa masuk tanpa lisensi/order yang bisa diterbitkan.
+function checkoutConfigError(env = process.env) {
+  const apiKey = String(env.SAKUPAY_API_KEY || '');
+  if (!apiKey.startsWith('sk_live_')) return null;
+  const price = Number(env.PRICE_IDR);
+  if (!env.PRICE_IDR || !Number.isInteger(price) || price <= 0) {
+    return 'PRICE_IDR harga final belum diset untuk mode live';
+  }
+  if (!env.LICENSE_SECRET) return 'LICENSE_SECRET belum diset untuk mode live';
+  if (!env.BLOB_READ_WRITE_TOKEN) return 'BLOB_READ_WRITE_TOKEN belum diset untuk mode live';
+  return null;
+}
+
 // ---------- license (must match plugin license.rb + generator) ----------
 function normalize(value) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -212,6 +228,7 @@ function readRawBody(req) {
 module.exports = {
   PRICE_IDR,
   DOWNLOAD_PATH,
+  checkoutConfigError,
   normalize,
   licenseKey,
   validMachineId,

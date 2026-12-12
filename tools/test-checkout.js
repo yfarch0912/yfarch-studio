@@ -131,6 +131,18 @@ let lastOrderId;
   await webhook(whReq(rawBody, sig, ts), res);
   ok('webhook duplikat idempoten', res.statusCode === 200);
 
+  // pengaman live: kunci live tanpa harga final/blob -> 503, tagihan tidak dibuat
+  process.env.SAKUPAY_API_KEY = 'sk_live_dummy';
+  delete process.env.PRICE_IDR;
+  res = mockRes();
+  await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234' } }, res);
+  ok('live tanpa PRICE_IDR final 503', res.statusCode === 503);
+  ok('live lengkap lolos pengaman', lib.checkoutConfigError({
+    SAKUPAY_API_KEY: 'sk_live_x', PRICE_IDR: '149000',
+    LICENSE_SECRET: 's', BLOB_READ_WRITE_TOKEN: 't',
+  }) === null);
+  ok('sandbox tetap boleh placeholder', lib.checkoutConfigError({ SAKUPAY_API_KEY: 'sk_test_x' }) === null);
+
   // tanpa API key -> checkout 503 rapi
   delete process.env.SAKUPAY_API_KEY;
   res = mockRes();

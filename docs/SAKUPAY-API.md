@@ -57,4 +57,7 @@ halaman sakupay.site. Skema di bawah sesuai dokumentasi resmi, bukan karangan.
    simpan secret yang kembali ke env SAKUPAY_WEBHOOK_SECRET, redeploy.
 3. Uji sandbox end-to-end (sk_test_): checkout -> payment_url -> "Saya sudah bayar"
    -> webhook -> kode lisensi muncul di halaman plugins.
-4. Ganti ke sk_live_ + PRICE_IDR harga final.
+4. Ganti ke sk_live_ + PRICE_IDR harga final. Pengaman di kode: checkout
+   mode live menolak membuat tagihan (503) bila PRICE_IDR, LICENSE_SECRET,
+   atau BLOB_READ_WRITE_TOKEN belum terpasang — placeholder Rp10.000 tidak
+   bisa terjual ke pembeli sungguhan.
