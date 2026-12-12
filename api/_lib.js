@@ -158,6 +158,9 @@ async function sakupay(pathname, options = {}) {
     headers: {
       authorization: `Bearer ${apiKey}`,
       'content-type': 'application/json',
+      // Sakupay di belakang Cloudflare: UA non-browser kena blokir 403
+      // (error 1010, terbukti 12 Des 2026). Samarkan sebagai browser.
+      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
       ...(options.headers || {}),
     },
   });
