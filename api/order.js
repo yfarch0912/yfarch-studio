@@ -1,0 +1,40 @@
+// GET /api/order?id=YFB-... — status order untuk polling halaman plugins.
+// Bila lunas: sertakan kode lisensi + link download.
+const lib = require('./_lib');
+
+module.exports = async (req, res) => {
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method tidak diizinkan' });
+  const id = (req.query && req.query.id) || new URL(req.url, 'http://localhost').searchParams.get('id');
+  if (!id) return res.status(400).json({ error: 'Parameter id wajib' });
+
+  let order = await lib.getOrder(id);
+  if (!order) return res.status(404).json({ error: 'Order tidak ditemukan' });
+
+  // Rekonsiliasi fallback: webhook bisa telat/gagal, cek langsung ke Sakupay.
+  if (order.status === 'pending' && order.payment_id && process.env.SAKUPAY_API_KEY) {
+    try {
+      const payment = await lib.getPayment(order.payment_id);
+      if (payment.status === 'paid') order = await lib.finalizePaid(order);
+      else if (payment.status === 'expired' || payment.status === 'failed') {
+        order.status = payment.status;
+        await lib.saveOrder(order);
+      }
+    } catch (err) {
+      console.error('order reconcile error:', err.message);
+    }
+  }
+
+  const out = {
+    order_id: order.id,
+    status: order.status,
+    payable_amount: order.payable_amount,
+    payment_url: order.payment_url,
+    expires_at: order.expires_at,
+  };
+  if (order.status === 'paid') {
+    out.license_key = order.license_key;
+    out.machine_id = order.machine_id;
+    out.download_url = lib.DOWNLOAD_PATH;
+  }
+  return res.status(200).json(out);
+};

@@ -1,1 +1,4 @@
 .vercel
+orders-local.json
+.env
+.env.*

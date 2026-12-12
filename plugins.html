@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Plugins — YFArchitect Studio · YF Builder untuk SketchUp</title>
-<meta name="description" content="Plugin buatan YFArchitect Studio untuk mempercepat gambar kerja. YF Builder v2.0.0 — extension SketchUp dengan 17 perintah: dinding, bukaan parametrik, tangga, pondasi, atap, hingga hitung volume." />
+<meta name="description" content="Plugin buatan YFArchitect Studio untuk mempercepat gambar kerja. YF Builder v2.1.0 — extension SketchUp dengan 17 perintah: dinding, bukaan parametrik, tangga, pondasi, atap, hingga hitung volume." />
 <link rel="canonical" href="https://yfarchstudio.web.id/plugins" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Plugins — YFArchitect Studio" />
-<meta property="og:description" content="YF Builder v2.0.0 — extension SketchUp 17 perintah dari YFArchitect Studio, Probolinggo." />
+<meta property="og:description" content="YF Builder v2.1.0 — extension SketchUp 17 perintah dari YFArchitect Studio, Probolinggo." />
 <meta property="og:url" content="https://yfarchstudio.web.id/plugins" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,7 +48,26 @@
   footer { border-top: 1px solid #E5E5E0; padding: 28px 0 40px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
   footer span, footer a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #8E8E88; text-decoration: none; }
-  @media (max-width: 860px) { .tools { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr; } .product { padding: 24px; } }
+  .checkout { background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; }
+  .checkout h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .checkout .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 16px; }
+  .co-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .co-field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 6px; }
+  .co-field input { width: 100%; font: inherit; font-size: 14.5px; padding: 11px 14px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; }
+  .co-field input:focus { outline: 2px solid #111; outline-offset: 1px; }
+  .co-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .co-error { display: none; font-size: 13.5px; color: #B3261E; margin-top: 12px; }
+  .co-qr { display: none; margin-top: 20px; background: #fff; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; text-align: center; }
+  .co-qr .amount { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 8px 0 2px; }
+  .co-qr .note { font-size: 13px; color: #767672; line-height: 1.55; }
+  #co-qrcode { display: flex; justify-content: center; margin: 14px 0; }
+  #co-qrcode img, #co-qrcode canvas { border-radius: 8px; }
+  .co-success { display: none; margin-top: 20px; background: #111; color: #fff; border-radius: 16px; padding: 24px; text-align: center; }
+  .co-success .license { font-family: 'JetBrains Mono', monospace; font-size: clamp(18px, 4vw, 26px); letter-spacing: 0.06em; margin: 12px 0; word-break: break-all; }
+  .co-success p { font-size: 13.5px; line-height: 1.6; color: #D8D8D2; }
+  .co-success .cta { background: #C2FF0A; color: #111; margin-top: 14px; }
+  .buy { margin-top: 14px; }
+  @media (max-width: 860px) { .tools { grid-template-columns: repeat(2, 1fr); } .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .product { padding: 24px; } }
   @media (max-width: 560px) { .tools { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -68,7 +87,7 @@
   </section>
 
   <article class="product">
-    <span class="badge">SKETCHUP EXTENSION · v2.0.0</span>
+    <span class="badge">SKETCHUP EXTENSION · v2.1.0</span>
     <h2>YF Builder</h2>
     <p class="desc">Extension SketchUp original dari YFArchitect Studio dengan 17 perintah untuk memodelkan rumah dari denah sampai atap: dinding parametrik yang bisa dilubangi presisi, tangga yang menghitung anak tangganya sendiri, pondasi + sloof sekali klik jalur, sampai hitung volume per tag yang bisa diekspor ke CSV. Semua kode, ikon, dan material ditulis dan digambar sendiri.</p>
 
@@ -91,17 +110,46 @@
       <div class="tool"><img src="assets/plugins/yf-builder/icons/takeoff.png" alt="" /><div><div class="tool-name">YF Hitung Volume</div><div class="tool-desc">Volume per tag (m³) + jumlah objek, ekspor CSV</div></div></div>
     </div>
 
+    <div class="checkout" id="checkout">
+      <h3>Beli lisensi — bayar QRIS, kode aktif otomatis</h3>
+      <p class="hint">Lisensi terikat ke satu PC. Untuk melihat <strong>Machine ID</strong> PC-mu: install YF Builder (unduh gratis di bawah), buka SketchUp, klik tool YF apa pun — Machine ID tampil di jendela aktivasi. Isi form ini, scan QRIS dari e-wallet/m-banking apa pun, kode lisensi langsung muncul di sini setelah lunas.</p>
+      <form id="co-form" novalidate>
+        <div class="co-grid">
+          <div class="co-field"><label for="co-name">NAMA</label><input id="co-name" name="name" type="text" autocomplete="name" required /></div>
+          <div class="co-field"><label for="co-email">EMAIL</label><input id="co-email" name="email" type="email" autocomplete="email" required /></div>
+          <div class="co-field"><label for="co-machine">MACHINE ID</label><input id="co-machine" name="machine_id" type="text" placeholder="YF-XXXX-XXXX" required /></div>
+        </div>
+        <div class="co-actions">
+          <button class="cta" type="submit" id="co-submit">Bayar via QRIS →</button>
+          <a class="back" href="downloads/YF-Builder-v2.1.0.rbz" download>Unduh plugin (.rbz)</a>
+        </div>
+        <p class="co-error" id="co-error"></p>
+      </form>
+      <div class="co-qr" id="co-qr">
+        <span class="meta">SCAN QRIS UNTUK MEMBAYAR</span>
+        <div class="amount" id="co-amount"></div>
+        <div id="co-qrcode"></div>
+        <p class="note">Nominal sudah termasuk kode unik — bayar persis sejumlah itu.<br />Halaman ini menunggu konfirmasi otomatis, jangan ditutup.</p>
+        <p class="note" style="margin-top:10px"><a id="co-paylink" href="#" target="_blank" rel="noopener">Atau buka halaman pembayaran →</a></p>
+      </div>
+      <div class="co-success" id="co-success">
+        <span class="meta" style="color:#8E8E88">PEMBAYARAN LUNAS — KODE LISENSIMU</span>
+        <div class="license" id="co-license"></div>
+        <p>Simpan kode ini. Masukkan di jendela aktivasi YF Builder pada PC dengan Machine ID <span id="co-success-machine"></span>.</p>
+        <a class="cta" href="downloads/YF-Builder-v2.1.0.rbz" download>Unduh YF Builder v2.1.0 (.rbz)</a>
+      </div>
+    </div>
     <div class="buy">
-      <div class="buy-note"><strong>Harga &amp; pembelian via WhatsApp.</strong> File <em>.rbz</em> dikirim setelah pembayaran terkonfirmasi, lengkap dengan panduan instalasi. Tanya-tanya dulu juga boleh.</div>
-      <a class="cta" href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20beli%20YF%20Builder%20v2.0.0%20(plugin%20SketchUp).%20Mohon%20info%20harga%20dan%20cara%20belinya." target="_blank" rel="noopener">Beli via WhatsApp →</a>
+      <div class="buy-note"><strong>Mau tanya-tanya atau bayar manual?</strong> Chat WhatsApp saja — sebutkan Machine ID-mu, kode lisensi kami kirim setelah pembayaran terkonfirmasi.</div>
+      <a class="cta" href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20beli%20YF%20Builder%20v2.1.0%20(plugin%20SketchUp).%20Mohon%20info%20harga%20dan%20cara%20belinya." target="_blank" rel="noopener">Beli via WhatsApp →</a>
     </div>
   </article>
 
   <span class="meta">CARA INSTALASI</span>
   <div class="steps" style="margin-top:14px">
     <div class="step"><div class="step-num">LANGKAH 01</div><p>Buka SketchUp, lalu masuk ke menu <strong>Extensions → Extension Manager</strong>.</p></div>
-    <div class="step"><div class="step-num">LANGKAH 02</div><p>Klik <strong>Install Extension</strong>, lalu pilih file <strong>YF-Builder-v2.0.0.rbz</strong> yang kamu terima.</p></div>
-    <div class="step"><div class="step-num">LANGKAH 03</div><p>Toolbar YF Builder langsung muncul. Mulai dari <strong>YF Ruang</strong> atau <strong>YF Dinding</strong> — sisanya mengikuti.</p></div>
+    <div class="step"><div class="step-num">LANGKAH 02</div><p>Klik <strong>Install Extension</strong>, lalu pilih file <strong>YF-Builder-v2.1.0.rbz</strong> yang kamu unduh di atas.</p></div>
+    <div class="step"><div class="step-num">LANGKAH 03</div><p>Klik tool YF apa pun — jendela aktivasi menampilkan <strong>Machine ID</strong> PC-mu. Beli lisensi di atas, masukkan kodenya, semua tool langsung terbuka.</p></div>
   </div>
 </main>
 
@@ -111,5 +159,90 @@
     <a href="/">YFARCHSTUDIO.WEB.ID</a>
   </div>
 </footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('co-form');
+  var errBox = document.getElementById('co-error');
+  var submitBtn = document.getElementById('co-submit');
+  var pollTimer = null;
+
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.style.display = 'block';
+  }
+  function rupiah(n) {
+    return 'Rp' + Number(n).toLocaleString('id-ID');
+  }
+  function poll(orderId, tries) {
+    if (tries > 200) { showError('Konfirmasi belum masuk. Cek email/WhatsApp kami dengan nomor order ' + orderId + '.'); return; }
+    fetch('/api/order?id=' + encodeURIComponent(orderId))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.status === 'paid') {
+          document.getElementById('co-qr').style.display = 'none';
+          document.getElementById('co-license').textContent = data.license_key;
+          document.getElementById('co-success-machine').textContent = data.machine_id || '';
+          document.getElementById('co-success').style.display = 'block';
+          return;
+        }
+        if (data.status === 'expired' || data.status === 'failed') {
+          showError('Tagihan kedaluwarsa. Silakan buat pesanan baru.');
+          submitBtn.disabled = false;
+          return;
+        }
+        pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, 3000);
+      })
+      .catch(function () { pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, 5000); });
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    errBox.style.display = 'none';
+    var payload = {
+      name: document.getElementById('co-name').value.trim(),
+      email: document.getElementById('co-email').value.trim(),
+      machine_id: document.getElementById('co-machine').value.trim().toUpperCase()
+    };
+    if (!payload.name || !payload.email || !payload.machine_id) {
+      showError('Lengkapi nama, email, dan Machine ID dulu.');
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Membuat tagihan…';
+    fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        submitBtn.textContent = 'Bayar via QRIS →';
+        if (!res.ok) {
+          submitBtn.disabled = false;
+          showError(res.data.error || 'Gagal membuat tagihan. Coba lagi atau beli via WhatsApp.');
+          return;
+        }
+        var data = res.data;
+        document.getElementById('co-amount').textContent = rupiah(data.payable_amount);
+        document.getElementById('co-paylink').href = data.payment_url;
+        var qrBox = document.getElementById('co-qrcode');
+        qrBox.innerHTML = '';
+        if (data.qr_string && window.QRCode) {
+          new QRCode(qrBox, { text: data.qr_string, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+        }
+        document.getElementById('co-qr').style.display = 'block';
+        document.getElementById('co-qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        poll(data.order_id, 0);
+      })
+      .catch(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Bayar via QRIS →';
+        showError('Koneksi gagal. Coba lagi atau beli via WhatsApp.');
+      });
+  });
+})();
+</script>
 </body>
 </html>
