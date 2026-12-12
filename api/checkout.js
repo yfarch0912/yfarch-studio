@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
     }
     if (!lib.validMachineId(machineId)) {
       return res.status(400).json({
-        error: 'Machine ID tidak valid. Formatnya YF-XXXX-XXXX, lihat di plugin (klik tool apa pun / menu Tentang YF Builder).',
+        error: 'Machine ID tidak valid. Formatnya YF-XXXX-XXXX, lihat di jendela aktivasi plugin YF EZTexture.',
       });
     }
 
@@ -25,11 +25,12 @@ module.exports = async (req, res) => {
 
     const order = {
       id: lib.newOrderId(),
-      product: 'yf-builder',
+      product: lib.PRODUCT.id,
+      product_name: lib.PRODUCT.name,
       name: String(name).trim(),
       email: String(email).trim(),
       machine_id: machineId,
-      amount: lib.PRICE_IDR,
+      amount: lib.PRODUCT.price_idr,
       status: 'pending',
       created_at: new Date().toISOString(),
     };

@@ -1,38 +1,36 @@
-// YFArch Studio — shared helpers for YF Builder checkout (Sakupay QRIS).
+// YFArch Studio — shared helpers for plugin store checkout (Sakupay QRIS).
 // Underscore-prefixed file: Vercel does not expose it as a route.
 //
 // Env yang dibutuhkan (lihat docs/SAKUPAY-API.md):
 //   SAKUPAY_API_KEY, SAKUPAY_WEBHOOK_SECRET, LICENSE_SECRET,
-//   PRICE_IDR, BLOB_READ_WRITE_TOKEN
+//   BLOB_READ_WRITE_TOKEN
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
 const SAKUPAY_BASE = process.env.SAKUPAY_BASE_URL || 'https://sakupay.site';
 
-// PLACEHOLDER SANDBOX — BUKAN harga final. User belum memutuskan harga
-// YF Builder; set env PRICE_IDR ke harga final sebelum go-live.
-const PRICE_IDR = Number(process.env.PRICE_IDR || 10000);
+// Katalog produk store. Harga final keputusan user 12 Des 2026:
+// YF EZTexture Rp65.000 (diskon dari Rp110.000). YF Builder dihapus
+// dulu dari store pada tanggal yang sama.
+const PRODUCTS = {
+  'yf-eztexture': { id: 'yf-eztexture', name: 'YF EZTexture', price_idr: 65000, price_was_idr: 110000 },
+};
+const PRODUCT = PRODUCTS['yf-eztexture'];
 
-const DOWNLOAD_PATH = '/downloads/YF-Builder-v2.1.0.rbz';
-
-// Pengaman go-live: kunci live TIDAK boleh membuat tagihan sebelum harga
-// final + secret lisensi + penyimpanan order permanen terpasang. Tanpa ini,
-// deploy yang lupa set PRICE_IDR akan menjual di nominal placeholder sandbox,
-// dan pembayaran bisa masuk tanpa lisensi/order yang bisa diterbitkan.
+// Pengaman go-live: kunci live TIDAK boleh membuat tagihan sebelum secret
+// lisensi + penyimpanan order permanen terpasang, supaya pembayaran tidak
+// bisa masuk tanpa lisensi/order yang bisa diterbitkan. Harga kini final
+// dari katalog di atas, jadi tidak ada lagi syarat env harga.
 function checkoutConfigError(env = process.env) {
   const apiKey = String(env.SAKUPAY_API_KEY || '');
   if (!apiKey.startsWith('sk_live_')) return null;
-  const price = Number(env.PRICE_IDR);
-  if (!env.PRICE_IDR || !Number.isInteger(price) || price <= 0) {
-    return 'PRICE_IDR harga final belum diset untuk mode live';
-  }
   if (!env.LICENSE_SECRET) return 'LICENSE_SECRET belum diset untuk mode live';
   if (!env.BLOB_READ_WRITE_TOKEN) return 'BLOB_READ_WRITE_TOKEN belum diset untuk mode live';
   return null;
 }
 
-// ---------- license (must match plugin license.rb + generator) ----------
+// ---------- license (derivasi per produk; plugin EZTexture wajib sama) ----------
 function normalize(value) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
@@ -41,7 +39,7 @@ function licenseKey(machineId, secret) {
   if (!secret) throw new Error('LICENSE_SECRET belum diset');
   const mac = crypto
     .createHmac('sha256', secret)
-    .update(`${normalize(machineId)}|yf-builder`)
+    .update(`${normalize(machineId)}|${PRODUCT.id}`)
     .digest('hex')
     .toUpperCase();
   return [mac.slice(0, 4), mac.slice(4, 8), mac.slice(8, 12), mac.slice(12, 16)].join('-');
@@ -204,7 +202,7 @@ async function finalizePaid(order) {
 
 function newOrderId() {
   const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `YFB-${Date.now().toString(36).toUpperCase()}-${rand}`;
+  return `YFE-${Date.now().toString(36).toUpperCase()}-${rand}`;
 }
 
 async function readJsonBody(req) {
@@ -229,8 +227,8 @@ function readRawBody(req) {
 }
 
 module.exports = {
-  PRICE_IDR,
-  DOWNLOAD_PATH,
+  PRODUCTS,
+  PRODUCT,
   checkoutConfigError,
   normalize,
   licenseKey,

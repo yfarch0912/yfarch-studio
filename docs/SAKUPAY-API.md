@@ -45,8 +45,11 @@ halaman sakupay.site. Skema di bawah sesuai dokumentasi resmi, bukan karangan.
 ## Environment variable yang dibutuhkan (Vercel)
 - SAKUPAY_API_KEY        (sk_test_... untuk uji, sk_live_... untuk produksi)
 - SAKUPAY_WEBHOOK_SECRET (dari POST /api/v1/webhook saat mendaftarkan URL)
-- LICENSE_SECRET         (secret lisensi YF Builder, lihat LICENSE-SECRET.txt di yf-builder)
-- PRICE_IDR              (harga final YF Builder; default placeholder sandbox 10000)
+- LICENSE_SECRET         (secret lisensi plugin; derivasi kode =
+                          HMAC-SHA256(secret, "<MACHINEID ternormalisasi>|yf-eztexture"),
+                          16 hex pertama diformat XXXX-XXXX-XXXX-XXXX —
+                          aktivasi di dalam plugin EZTexture WAJIB memakai
+                          string produk yang sama)
 - BLOB_READ_WRITE_TOKEN  (penyimpanan order di Vercel Blob; tanpa ini order
                           disimpan ke file lokal /tmp yang ephemeral - hanya untuk uji)
 
@@ -57,7 +60,8 @@ halaman sakupay.site. Skema di bawah sesuai dokumentasi resmi, bukan karangan.
    simpan secret yang kembali ke env SAKUPAY_WEBHOOK_SECRET, redeploy.
 3. Uji sandbox end-to-end (sk_test_): checkout -> payment_url -> "Saya sudah bayar"
    -> webhook -> kode lisensi muncul di halaman plugins.
-4. Ganti ke sk_live_ + PRICE_IDR harga final. Pengaman di kode: checkout
-   mode live menolak membuat tagihan (503) bila PRICE_IDR, LICENSE_SECRET,
-   atau BLOB_READ_WRITE_TOKEN belum terpasang — placeholder Rp10.000 tidak
-   bisa terjual ke pembeli sungguhan.
+4. Ganti ke sk_live_. Harga final dari katalog di api/_lib.js
+   (YF EZTexture Rp65.000, diskon dari Rp110.000; keputusan user
+   12 Des 2026 — YF Builder dihapus dulu dari store). Pengaman di kode:
+   checkout mode live menolak membuat tagihan (503) bila LICENSE_SECRET
+   atau BLOB_READ_WRITE_TOKEN belum terpasang.

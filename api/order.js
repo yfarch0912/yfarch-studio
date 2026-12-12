@@ -1,5 +1,6 @@
-// GET /api/order?id=YFB-... — status order untuk polling halaman plugins.
-// Bila lunas: sertakan kode lisensi + link download.
+// GET /api/order?id=YFE-... — status order untuk polling halaman plugins.
+// Bila lunas: sertakan kode lisensi. File plugin belum ada unduhan publik;
+// dikirim manual via WhatsApp/email setelah pembayaran.
 const lib = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -34,7 +35,9 @@ module.exports = async (req, res) => {
   if (order.status === 'paid') {
     out.license_key = order.license_key;
     out.machine_id = order.machine_id;
-    out.download_url = lib.DOWNLOAD_PATH;
+    out.product = order.product;
+    out.product_name = order.product_name;
+    out.delivery_note = 'File plugin dikirim via WhatsApp/email setelah pembayaran.';
   }
   return res.status(200).json(out);
 };

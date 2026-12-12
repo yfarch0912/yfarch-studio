@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Plugins — YFArchitect Studio · YF Builder untuk SketchUp</title>
-<meta name="description" content="Plugin buatan YFArchitect Studio untuk mempercepat gambar kerja. YF Builder v2.1.0 — extension SketchUp dengan 17 perintah: dinding, bukaan parametrik, tangga, pondasi, atap, hingga hitung volume." />
+<title>Plugins — YFArchitect Studio · YF EZTexture untuk SketchUp</title>
+<meta name="description" content="YF EZTexture — plugin tekstur untuk SketchUp dari YFArchitect Studio, Probolinggo. Harga Rp65.000, diskon dari Rp110.000. Bayar QRIS, kode lisensi aktif otomatis." />
 <link rel="canonical" href="https://yfarchstudio.web.id/plugins" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Plugins — YFArchitect Studio" />
-<meta property="og:description" content="YF Builder v2.1.0 — extension SketchUp 17 perintah dari YFArchitect Studio, Probolinggo." />
+<meta property="og:description" content="YF EZTexture — plugin tekstur SketchUp dari YFArchitect Studio. Rp65.000, diskon dari Rp110.000." />
 <meta property="og:url" content="https://yfarchstudio.web.id/plugins" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,12 +31,12 @@
   .product { background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 36px; margin-bottom: 28px; }
   .badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; background: #111; color: #fff; border-radius: 99px; padding: 5px 12px; margin-bottom: 16px; }
   .product h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 500; letter-spacing: -0.025em; margin-bottom: 10px; }
-  .product .desc { font-size: 15.5px; line-height: 1.65; color: #44443E; max-width: 760px; margin-bottom: 28px; }
-  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; margin-bottom: 32px; }
-  .tool { display: flex; gap: 12px; align-items: flex-start; border-top: 1px solid #EFEFEA; padding: 13px 0; }
-  .tool img { width: 30px; height: 30px; flex: none; }
-  .tool-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-  .tool-desc { font-size: 13px; line-height: 1.5; color: #767672; }
+  .product .desc { font-size: 15.5px; line-height: 1.65; color: #44443E; max-width: 760px; margin-bottom: 18px; }
+  .desc-note { font-size: 13px; color: #8E8E88; }
+  .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 28px; }
+  .price { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  .price-was { font-size: 17px; color: #8E8E88; text-decoration: line-through; }
+  .price-off { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; background: #C2FF0A; color: #111; border-radius: 99px; padding: 5px 12px; }
   .buy { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; }
   .buy-note { font-size: 14px; line-height: 1.6; color: #44443E; max-width: 560px; }
   .cta { display: inline-block; background: #111; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; border-radius: 99px; padding: 14px 28px; white-space: nowrap; }
@@ -67,8 +67,7 @@
   .co-success p { font-size: 13.5px; line-height: 1.6; color: #D8D8D2; }
   .co-success .cta { background: #C2FF0A; color: #111; margin-top: 14px; }
   .buy { margin-top: 14px; }
-  @media (max-width: 860px) { .tools { grid-template-columns: repeat(2, 1fr); } .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .product { padding: 24px; } }
-  @media (max-width: 560px) { .tools { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .product { padding: 24px; } }
 </style>
 </head>
 <body>
@@ -87,32 +86,18 @@
   </section>
 
   <article class="product">
-    <span class="badge">SKETCHUP EXTENSION · v2.1.0</span>
-    <h2>YF Builder</h2>
-    <p class="desc">Extension SketchUp original dari YFArchitect Studio dengan 17 perintah untuk memodelkan rumah dari denah sampai atap: dinding parametrik yang bisa dilubangi presisi, tangga yang menghitung anak tangganya sendiri, pondasi + sloof sekali klik jalur, sampai hitung volume per tag yang bisa diekspor ke CSV. Semua kode, ikon, dan material ditulis dan digambar sendiri.</p>
-
-    <div class="tools">
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/wall.png" alt="" /><div><div class="tool-name">YF Dinding</div><div class="tool-desc">Dinding 2 titik, tebal 150/100, tinggi 3200</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/room.png" alt="" /><div><div class="tool-name">YF Ruang</div><div class="tool-desc">Ruang persegi 4 dinding dari 2 sudut</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/column.png" alt="" /><div><div class="tool-name">YF Kolom</div><div class="tool-desc">Kolom 250×250 / 150×150</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/slab.png" alt="" /><div><div class="tool-name">YF Plat</div><div class="tool-desc">Plat lantai persegi tebal 120</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/door.png" alt="" /><div><div class="tool-name">YF Pintu</div><div class="tool-desc">Unit pintu lengkap kusen + daun 900×2100</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/window.png" alt="" /><div><div class="tool-name">YF Jendela</div><div class="tool-desc">Unit jendela 1200 lengkap dengan kaca</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/roof.png" alt="" /><div><div class="tool-name">YF Atap Pelana</div><div class="tool-desc">Atap pelana dari denah persegi</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/layered.png" alt="" /><div><div class="tool-name">YF Dinding Berlapis</div><div class="tool-desc">Bata diplester / cavity / bata ringan — tiap lapis solid sendiri</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/curved.png" alt="" /><div><div class="tool-name">YF Dinding Lengkung</div><div class="tool-desc">Busur dari titik pusat + awal + akhir</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/frame.png" alt="" /><div><div class="tool-name">YF Dinding Rangka</div><div class="tool-desc">Rangka kayu: plate + stud, jarak bisa diatur</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/opening.png" alt="" /><div><div class="tool-name">YF Bukaan</div><div class="tool-desc">Klik dinding → lubang pintu/jendela sungguhan, rapi 4 segmen</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/stairs.png" alt="" /><div><div class="tool-name">YF Tangga</div><div class="tool-desc">Lurus / U, anak tangga dihitung otomatis (Blondel)</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/foundation.png" alt="" /><div><div class="tool-name">YF Pondasi + Sloof</div><div class="tool-desc">Pondasi batu menerus 600×800 + sloof 150×200, 1× klik jalur</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/beam.png" alt="" /><div><div class="tool-name">YF Balok</div><div class="tool-desc">Balok 200×400 dari elevasi atas</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/roofmulti.png" alt="" /><div><div class="tool-name">YF Atap Multi</div><div class="tool-desc">Pelana / Perisai / Mono / Datar dalam 1 tool</div></div></div>
-      <div class="tool"><img src="assets/plugins/yf-builder/icons/takeoff.png" alt="" /><div><div class="tool-name">YF Hitung Volume</div><div class="tool-desc">Volume per tag (m³) + jumlah objek, ekspor CSV</div></div></div>
+    <span class="badge">SKETCHUP EXTENSION</span>
+    <h2>YF EZTexture</h2>
+    <p class="desc">Plugin tekstur untuk SketchUp dari YFArchitect Studio. <span class="desc-note">Detail fitur menyusul.</span></p>
+    <div class="price-row">
+      <span class="price">Rp65.000</span>
+      <span class="price-was">Rp110.000</span>
+      <span class="price-off">HEMAT 41%</span>
     </div>
 
     <div class="checkout" id="checkout">
       <h3>Beli lisensi — bayar QRIS, kode aktif otomatis</h3>
-      <p class="hint">Lisensi terikat ke satu PC. Untuk melihat <strong>Machine ID</strong> PC-mu: install YF Builder (unduh gratis di bawah), buka SketchUp, klik tool YF apa pun — Machine ID tampil di jendela aktivasi. Isi form ini, scan QRIS dari e-wallet/m-banking apa pun, kode lisensi langsung muncul di sini setelah lunas.</p>
+      <p class="hint">Harga <strong>Rp65.000</strong> (diskon dari Rp110.000), lisensi terikat ke satu PC. <strong>Machine ID</strong> PC-mu tampil di jendela aktivasi plugin YF EZTexture. Isi form ini, scan QRIS dari e-wallet/m-banking apa pun, kode lisensi langsung muncul di sini setelah lunas. File plugin dikirim via WhatsApp/email setelah pembayaran.</p>
       <form id="co-form" novalidate>
         <div class="co-grid">
           <div class="co-field"><label for="co-name">NAMA</label><input id="co-name" name="name" type="text" autocomplete="name" required /></div>
@@ -120,8 +105,7 @@
           <div class="co-field"><label for="co-machine">MACHINE ID</label><input id="co-machine" name="machine_id" type="text" placeholder="YF-XXXX-XXXX" required /></div>
         </div>
         <div class="co-actions">
-          <button class="cta" type="submit" id="co-submit">Bayar via QRIS →</button>
-          <a class="back" href="downloads/YF-Builder-v2.1.0.rbz" download>Unduh plugin (.rbz)</a>
+          <button class="cta" type="submit" id="co-submit">Bayar Rp65.000 via QRIS →</button>
         </div>
         <p class="co-error" id="co-error"></p>
       </form>
@@ -135,21 +119,21 @@
       <div class="co-success" id="co-success">
         <span class="meta" style="color:#8E8E88">PEMBAYARAN LUNAS — KODE LISENSIMU</span>
         <div class="license" id="co-license"></div>
-        <p>Simpan kode ini. Masukkan di jendela aktivasi YF Builder pada PC dengan Machine ID <span id="co-success-machine"></span>.</p>
-        <a class="cta" href="downloads/YF-Builder-v2.1.0.rbz" download>Unduh YF Builder v2.1.0 (.rbz)</a>
+        <p>Simpan kode ini. Masukkan di jendela aktivasi YF EZTexture pada PC dengan Machine ID <span id="co-success-machine"></span>.</p>
+        <p style="margin-top:10px">File plugin dikirim via WhatsApp/email setelah pembayaran.</p>
       </div>
     </div>
     <div class="buy">
-      <div class="buy-note"><strong>Mau tanya-tanya atau bayar manual?</strong> Chat WhatsApp saja — sebutkan Machine ID-mu, kode lisensi kami kirim setelah pembayaran terkonfirmasi.</div>
-      <a class="cta" href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20beli%20YF%20Builder%20v2.1.0%20(plugin%20SketchUp).%20Mohon%20info%20harga%20dan%20cara%20belinya." target="_blank" rel="noopener">Beli via WhatsApp →</a>
+      <div class="buy-note"><strong>Mau tanya-tanya atau bayar manual?</strong> Chat WhatsApp saja — YF EZTexture Rp65.000 (diskon dari Rp110.000). Sebutkan Machine ID-mu, file plugin + kode lisensi kami kirim setelah pembayaran terkonfirmasi.</div>
+      <a class="cta" href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20beli%20YF%20EZTexture%20(plugin%20SketchUp)%20seharga%20Rp65.000.%20Mohon%20info%20cara%20belinya." target="_blank" rel="noopener">Beli via WhatsApp →</a>
     </div>
   </article>
 
   <span class="meta">CARA INSTALASI</span>
   <div class="steps" style="margin-top:14px">
     <div class="step"><div class="step-num">LANGKAH 01</div><p>Buka SketchUp, lalu masuk ke menu <strong>Extensions → Extension Manager</strong>.</p></div>
-    <div class="step"><div class="step-num">LANGKAH 02</div><p>Klik <strong>Install Extension</strong>, lalu pilih file <strong>YF-Builder-v2.1.0.rbz</strong> yang kamu unduh di atas.</p></div>
-    <div class="step"><div class="step-num">LANGKAH 03</div><p>Klik tool YF apa pun — jendela aktivasi menampilkan <strong>Machine ID</strong> PC-mu. Beli lisensi di atas, masukkan kodenya, semua tool langsung terbuka.</p></div>
+    <div class="step"><div class="step-num">LANGKAH 02</div><p>Klik <strong>Install Extension</strong>, lalu pilih file plugin <strong>YF EZTexture</strong> yang kami kirim setelah pembayaran.</p></div>
+    <div class="step"><div class="step-num">LANGKAH 03</div><p>Buka plugin — jendela aktivasi menampilkan <strong>Machine ID</strong> PC-mu. Masukkan kode lisensi dari halaman ini, plugin langsung aktif.</p></div>
   </div>
 </main>
 
@@ -218,7 +202,7 @@
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
       .then(function (res) {
-        submitBtn.textContent = 'Bayar via QRIS →';
+        submitBtn.textContent = 'Bayar Rp65.000 via QRIS →';
         if (!res.ok) {
           submitBtn.disabled = false;
           showError(res.data.error || 'Gagal membuat tagihan. Coba lagi atau beli via WhatsApp.');
@@ -238,7 +222,7 @@
       })
       .catch(function () {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Bayar via QRIS →';
+        submitBtn.textContent = 'Bayar Rp65.000 via QRIS →';
         showError('Koneksi gagal. Coba lagi atau beli via WhatsApp.');
       });
   });

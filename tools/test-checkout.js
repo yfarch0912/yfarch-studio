@@ -1,4 +1,4 @@
-// Uji lokal checkout YF Builder (tanpa jaringan, fetch di-mock).
+// Uji lokal checkout YF EZTexture (tanpa jaringan, fetch di-mock).
 // Jalankan: node tools/test-checkout.js
 process.env.LICENSE_SECRET = 'test-secret';
 process.env.SAKUPAY_API_KEY = 'sk_test_dummy';
@@ -31,9 +31,12 @@ function mockRes() {
 }
 
 // --- lisensi: vektor dihitung independen dengan Python hmac ---
-ok('license vector cocok Python', lib.licenseKey('YF-ABCD-1234', 'test-secret') === '9709-C915-3F3A-AC7D');
-ok('license normalisasi format', lib.licenseKey('yf abcd 1234', 'test-secret') === '9709-C915-3F3A-AC7D');
-ok('license beda machine beda kode', lib.licenseKey('YF-ABCD-1235', 'test-secret') !== '9709-C915-3F3A-AC7D');
+// vektor: HMAC-SHA256('test-secret', 'YFABCD1234|yf-eztexture') via Python
+ok('license vector cocok Python', lib.licenseKey('YF-ABCD-1234', 'test-secret') === '3982-A423-C4D0-60DA');
+ok('license normalisasi format', lib.licenseKey('yf abcd 1234', 'test-secret') === '3982-A423-C4D0-60DA');
+ok('license beda machine beda kode', lib.licenseKey('YF-ABCD-1235', 'test-secret') !== '3982-A423-C4D0-60DA');
+ok('katalog EZTexture Rp65.000 dari Rp110.000',
+  lib.PRODUCT.id === 'yf-eztexture' && lib.PRODUCT.price_idr === 65000 && lib.PRODUCT.price_was_idr === 110000);
 ok('validMachineId', lib.validMachineId('YF-ABCD-1234') && !lib.validMachineId('ABCD-1234'));
 
 // --- webhook signature sesuai skema docs ---
@@ -82,7 +85,7 @@ let lastOrderId;
   let res = mockRes();
   await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234' } }, res);
   ok('checkout 201', res.statusCode === 201);
-  ok('checkout ada qr + payable', res.body.qr_string && res.body.payable_amount === lib.PRICE_IDR + 37);
+  ok('checkout ada qr + payable 65000+kode unik', res.body.qr_string && res.body.payable_amount === 65000 + 37);
   lastOrderId = res.body.order_id;
 
   // checkout validasi
@@ -123,25 +126,29 @@ let lastOrderId;
   ok('webhook paid 200', res.statusCode === 200);
   res = mockRes();
   await orderHandler({ method: 'GET', query: { id: lastOrderId }, url: '/api/order' }, res);
-  ok('order paid + lisensi benar', res.body.status === 'paid' && res.body.license_key === '9709-C915-3F3A-AC7D');
-  ok('order paid + link download', res.body.download_url === '/downloads/YF-Builder-v2.1.0.rbz');
+  ok('order paid + lisensi benar', res.body.status === 'paid' && res.body.license_key === '3982-A423-C4D0-60DA');
+  ok('order paid produk EZTexture tanpa link download',
+    res.body.product === 'yf-eztexture' && !res.body.download_url && /WhatsApp/.test(res.body.delivery_note));
 
   // webhook duplikat -> tetap 200, lisensi sama (idempoten)
   res = mockRes();
   await webhook(whReq(rawBody, sig, ts), res);
   ok('webhook duplikat idempoten', res.statusCode === 200);
 
-  // pengaman live: kunci live tanpa harga final/blob -> 503, tagihan tidak dibuat
+  // pengaman live: kunci live tanpa secret/blob -> 503, tagihan tidak dibuat.
+  // Harga final dari katalog, jadi PRICE_IDR tidak lagi disyaratkan.
   process.env.SAKUPAY_API_KEY = 'sk_live_dummy';
-  delete process.env.PRICE_IDR;
   res = mockRes();
   await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234' } }, res);
-  ok('live tanpa PRICE_IDR final 503', res.statusCode === 503);
-  ok('live lengkap lolos pengaman', lib.checkoutConfigError({
-    SAKUPAY_API_KEY: 'sk_live_x', PRICE_IDR: '149000',
+  ok('live tanpa Blob 503', res.statusCode === 503);
+  ok('live lengkap tanpa PRICE_IDR lolos pengaman', lib.checkoutConfigError({
+    SAKUPAY_API_KEY: 'sk_live_x',
     LICENSE_SECRET: 's', BLOB_READ_WRITE_TOKEN: 't',
   }) === null);
-  ok('sandbox tetap boleh placeholder', lib.checkoutConfigError({ SAKUPAY_API_KEY: 'sk_test_x' }) === null);
+  ok('live tanpa LICENSE_SECRET ditolak', lib.checkoutConfigError({
+    SAKUPAY_API_KEY: 'sk_live_x', BLOB_READ_WRITE_TOKEN: 't',
+  }) !== null);
+  ok('sandbox lolos pengaman', lib.checkoutConfigError({ SAKUPAY_API_KEY: 'sk_test_x' }) === null);
 
   // tanpa API key -> checkout 503 rapi
   delete process.env.SAKUPAY_API_KEY;
