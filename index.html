@@ -583,26 +583,56 @@
       padding: 110px 0 96px;
     }
 
-    .abt-heading { font-size: clamp(30px, 4vw, 52px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.12; margin: 10px 0 18px; }
-    .abt-heading em { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-weight: 400; }
-    .abt-intro { font-size: 17px; line-height: 1.65; color: #33332E; max-width: 800px; margin: 0 0 40px; }
-    .abt-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 56px; }
-    .abt-fact { background: #FFFFFF; border: 1px solid #E5E5E0; border-radius: 16px; padding: 18px; }
-    .abt-fact-val { font-size: 15.5px; font-weight: 600; line-height: 1.45; margin-top: 4px; }
-    .abt-principal { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; margin-bottom: 56px; }
-    .abt-photo { margin: 0; }
-    .abt-photo img { width: 100%; display: block; border-radius: 16px; }
-    .abt-photo figcaption { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #8E8E88; margin-top: 10px; }
-    .abt-name { font-size: clamp(26px, 3vw, 36px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; margin: 8px 0 14px; }
-    .abt-roles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .abt-role { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; border: 1px solid #D8D8D2; border-radius: 99px; padding: 5px 12px; color: #44443E; }
+    /* About ala portofolio principal (yusuffahrezzi.my.id) — tenang, satu aksen lime */
+    .abt-eyebrow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .abt-eyebrow .meta-label { margin: 0; }
+    .abt-tag { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; background: #111111; color: #FFFFFF; border-radius: 99px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 8px; }
+    .abt-tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-lime); }
+    .abt-bigname { font-size: clamp(34px, 4.4vw, 60px); font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; text-transform: uppercase; margin: 0 0 16px; }
+    .abt-bigname em { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.02em; }
+    .abt-tagline { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-size: clamp(19px, 2vw, 25px); line-height: 1.35; color: #33332E; margin: 0 0 26px; }
+    .abt-principal { display: grid; grid-template-columns: 4fr 8fr; gap: 52px; align-items: center; margin-bottom: 56px; }
+    .abt-stage { position: relative; background: linear-gradient(180deg, #FFFFFF 0%, #EFEDE4 100%); border: 1px solid #E5E5E0; border-radius: 24px; padding: 36px 36px 0; overflow: hidden; }
+    .abt-stage::after { content: ''; position: absolute; left: 50%; bottom: -38%; width: 78%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--accent-lime); opacity: 0.55; }
+    .abt-portrait { position: relative; z-index: 2; display: block; width: min(72%, 300px); margin: 0 auto; }
+    .abt-portrait img { display: block; width: 100%; height: auto; }
+    .abt-portrait .abt-helmet { position: absolute; inset: auto 0 0 0; opacity: 0; transition: opacity 0.45s ease; }
+    .abt-stage:hover .abt-helmet { opacity: 1; }
+    .abt-obj { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 14px 18px rgba(17,17,17,0.16)); animation: abtFloat 6s ease-in-out infinite; }
+    .abt-obj-laptop { width: 32%; left: 3%; top: 7%; }
+    .abt-obj-crane { width: 27%; right: 3%; top: 5%; animation-delay: -1.2s; }
+    .abt-obj-helmet { width: 24%; right: 6%; top: 34%; animation-delay: -2.4s; }
+    .abt-obj-blueprint { width: 23%; left: 5%; bottom: 14%; animation-delay: -3.6s; }
+    .abt-obj-theodolite { width: 15%; right: 8%; bottom: 8%; animation-delay: -4.8s; }
+    @keyframes abtFloat { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+    @media (prefers-reduced-motion: reduce) { .abt-obj { animation: none; } .abt-portrait .abt-helmet { transition: none; } }
+    .abt-stage figcaption { position: relative; z-index: 4; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #8E8E88; text-align: center; padding: 16px 0 18px; }
+    .abt-intro { font-size: 17px; line-height: 1.65; color: #33332E; margin: 0 0 22px; }
     .abt-quote { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-size: 23px; line-height: 1.4; color: #26261F; margin: 0 0 20px; }
     .abt-bio { font-size: 15.5px; line-height: 1.65; color: #44443E; margin: 0 0 14px; }
-    .abt-edu { border-top: 1px solid #E5E5E0; padding-top: 16px; margin-top: 20px; font-size: 14.5px; line-height: 1.6; color: #33332E; }
-    .abt-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 36px; margin: 14px 0 56px; }
-    .abt-skill { border-top: 1px solid #E5E5E0; padding: 16px 0; }
-    .abt-skill-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; margin-bottom: 6px; }
-    .abt-skill-desc { font-size: 14px; line-height: 1.55; color: #767672; }
+    .abt-roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+    .abt-role { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; border: 1px solid #D8D8D2; border-radius: 99px; padding: 5px 12px; color: #44443E; background: #FFFFFF; }
+    .abt-role-lime { background: var(--accent-lime); border-color: var(--accent-lime); color: #111111; font-weight: 600; }
+    .abt-edu { border-top: 1px solid #E5E5E0; padding-top: 16px; margin-top: 22px; font-size: 14.5px; line-height: 1.6; color: #33332E; }
+    .abt-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 64px; }
+    .abt-fact { background: #FFFFFF; border: 1px solid #E5E5E0; border-radius: 16px; padding: 18px; }
+    .abt-fact-val { font-size: 15.5px; font-weight: 600; line-height: 1.45; margin-top: 4px; }
+    .abt-cap-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+    .abt-cap-title { font-size: clamp(26px, 3.4vw, 42px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.12; margin: 6px 0 0; }
+    .abt-cap-title em { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-weight: 400; }
+    .abt-cap-sub { font-size: 15px; color: #767672; }
+    .abt-caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 64px; }
+    .abt-cap { background: #FFFFFF; border: 1px solid #E5E5E0; border-radius: 18px; overflow: hidden; }
+    .abt-cap img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+    .abt-cap-body { padding: 18px 20px 20px; }
+    .abt-cap-num { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #9A9A95; margin-bottom: 8px; }
+    .abt-cap-name { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; margin: 0 0 8px; }
+    .abt-cap-desc { font-size: 14px; line-height: 1.6; color: #767672; margin: 0; }
+    .abt-cap-land { background: #111111; border-color: #111111; color: #FFFFFF; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100%; }
+    .abt-cap-land .abt-cap-body { padding: 26px 24px 24px; }
+    .abt-cap-land .abt-cap-num { color: var(--accent-lime); }
+    .abt-cap-land .abt-cap-name { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 3vw, 40px); }
+    .abt-cap-land .abt-cap-desc { color: #C9C9C2; }
     .abt-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
     .abt-works { list-style: none; margin: 14px 0 0; padding: 0; }
     .abt-works li { font-size: 15px; color: #33332E; padding: 9px 0; border-top: 1px solid #E5E5E0; }
@@ -610,15 +640,13 @@
     .abt-testi p { font-size: 15.5px; line-height: 1.65; color: #33332E; margin: 0 0 14px; }
     .abt-testi-who { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #8E8E88; }
     .abt-contact { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.05em; color: #767672; margin-top: 48px; }
+    @media (max-width: 1024px) { .abt-caps { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 900px) {
       .abt-facts { grid-template-columns: repeat(2, 1fr); }
-      .abt-principal { grid-template-columns: 1fr; gap: 32px; }
-      .abt-skills { grid-template-columns: repeat(2, 1fr); }
+      .abt-principal { grid-template-columns: 1fr; gap: 36px; }
       .abt-bottom { grid-template-columns: 1fr; gap: 36px; }
     }
-    @media (max-width: 560px) {
-      .abt-skills { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 560px) { .abt-caps { grid-template-columns: 1fr; } .abt-obj-laptop { width: 40%; } }
 
     .about-header-grid {
       display: grid;
@@ -2305,38 +2333,42 @@
   </header>
 
   <!-- ABOUT SECTION: STUDIO & PRINCIPAL -->
-  <section class="about-section" id="about">
+    <section class="about-section" id="about">
     <div class="section-container">
-      <span class="meta-label">TENTANG STUDIO · PROBOLINGGO, JAWA TIMUR</span>
-      <h2 class="abt-heading">Kami merancang ruang untuk <em>hidup</em></h2>
-      <p class="abt-intro" id="about-statement">YFArchitect Studio adalah praktik arsitektur independen milik Ahmad Yusuf Fahrezzi — arsitek, desainer interior, dan koordinator BIM yang bekerja dari Probolinggo, Jawa Timur. Studio ini menghubungkan presisi arsitektur dengan perangkat modern: dokumentasi BIM, visualisasi sinematik, dan alur kerja berbasis AI.</p>
-
-      <div class="abt-facts">
-        <div class="abt-fact"><span class="meta-label">PRINCIPAL</span><div class="abt-fact-val">Ahmad Yusuf Fahrezzi, S.Ars</div></div>
-        <div class="abt-fact"><span class="meta-label">MARKAS</span><div class="abt-fact-val">Probolinggo · Jawa Timur</div></div>
-        <div class="abt-fact"><span class="meta-label">PRAKTIK</span><div class="abt-fact-val">Sejak 2026</div></div>
-        <div class="abt-fact"><span class="meta-label">BIDANG</span><div class="abt-fact-val">Arsitek · Interior · BIM · Web · UI/UX · AI</div></div>
-      </div>
+      <span class="meta-label" style="margin-bottom:28px">TENTANG STUDIO · PROBOLINGGO, JAWA TIMUR</span>
 
       <div class="abt-principal">
-        <figure class="abt-photo">
-          <img src="assets/about/principal-yusuf.webp" alt="Ahmad Yusuf Fahrezzi — Principal YFArchitect Studio" data-cursor="lens" />
+        <figure class="abt-stage" style="margin:0">
+          <img class="abt-obj abt-obj-laptop" src="assets/about/obj-laptop.webp" alt="" aria-hidden="true" loading="lazy" />
+          <img class="abt-obj abt-obj-crane" src="assets/about/obj-crane.webp" alt="" aria-hidden="true" loading="lazy" />
+          <img class="abt-obj abt-obj-helmet" src="assets/about/obj-helmet.webp" alt="" aria-hidden="true" loading="lazy" />
+          <img class="abt-obj abt-obj-blueprint" src="assets/about/obj-blueprint.webp" alt="" aria-hidden="true" loading="lazy" />
+          <img class="abt-obj abt-obj-theodolite" src="assets/about/obj-theodolite.webp" alt="" aria-hidden="true" loading="lazy" />
+          <span class="abt-portrait">
+            <img src="assets/about/principal-polo.webp" alt="Ahmad Yusuf Fahrezzi — Principal YFArchitect Studio" data-cursor="lens" />
+            <img class="abt-helmet" src="assets/about/principal-helmet.webp" alt="" aria-hidden="true" loading="lazy" />
+          </span>
           <figcaption>PRINCIPAL — YFARCHITECT STUDIO</figcaption>
         </figure>
         <div>
-          <span class="meta-label">PRINCIPAL</span>
-          <h3 class="abt-name">Ahmad Yusuf Fahrezzi, S.Ars</h3>
+          <div class="abt-eyebrow">
+            <span class="abt-tag">ARCHITECT &amp; SPATIAL DESIGNER</span>
+          </div>
+          <h2 class="abt-bigname">Ahmad Yusuf <em>Fahrezzi</em></h2>
+          <p class="abt-tagline">“I design spaces to get noticed — and build architecture to endure.”</p>
+          <p class="abt-intro" id="about-statement">YFArchitect Studio adalah praktik arsitektur independen milik Ahmad Yusuf Fahrezzi — arsitek, desainer interior, dan koordinator BIM yang bekerja dari Probolinggo, Jawa Timur. Studio ini menghubungkan presisi arsitektur dengan perangkat modern: dokumentasi BIM, visualisasi sinematik, dan alur kerja berbasis AI.</p>
+          <blockquote class="abt-quote">“Bangunan yang tenang, gambar yang jelas, harga yang transparan.”</blockquote>
+          <p class="abt-bio">Arsitek lulusan UPN “Veteran” Jawa Timur yang menggabungkan praktik arsitektur, BIM, dan visualisasi dengan teknologi digital — dari gambar kerja yang presisi hingga pengembangan produk web dan alur kerja berbasis AI.</p>
+          <p class="abt-bio">Berkomitmen menghasilkan karya yang estetis, fungsional, dan berdampak — dirancang dengan ketelitian yang sama, dari denah pertama hingga detail terakhir.</p>
           <div class="abt-roles">
             <span class="abt-role">ARCHITECT DESIGN</span>
             <span class="abt-role">INTERIOR DESIGN</span>
+            <span class="abt-role abt-role-lime">LANDSCAPE DESIGN</span>
             <span class="abt-role">BIM</span>
             <span class="abt-role">WEB DEVELOP</span>
             <span class="abt-role">UI/UX</span>
             <span class="abt-role">AI ENGINEER</span>
           </div>
-          <blockquote class="abt-quote">“Bangunan yang tenang, gambar yang jelas, harga yang transparan.”</blockquote>
-          <p class="abt-bio">Arsitek lulusan UPN “Veteran” Jawa Timur yang menggabungkan praktik arsitektur, BIM, dan visualisasi dengan teknologi digital — dari gambar kerja yang presisi hingga pengembangan produk web dan alur kerja berbasis AI.</p>
-          <p class="abt-bio">Berkomitmen menghasilkan karya yang estetis, fungsional, dan berdampak — dirancang dengan ketelitian yang sama, dari denah pertama hingga detail terakhir.</p>
           <div class="abt-edu">
             <span class="meta-label">PENDIDIKAN</span>
             <div>Sarjana Arsitektur (S.Ars) — UPN “Veteran” Jawa Timur, Surabaya · 2023 · IPK 3.48</div>
@@ -2344,14 +2376,60 @@
         </div>
       </div>
 
-      <span class="meta-label">KEAHLIAN</span>
-      <div class="abt-skills">
-        <div class="abt-skill"><div class="abt-skill-name">ARCHITECT DESIGN</div><div class="abt-skill-desc">Architectural Design · Design Development · Technical Documentation</div></div>
-        <div class="abt-skill"><div class="abt-skill-name">INTERIOR DESIGN</div><div class="abt-skill-desc">Interior Layout · Space Planning · Material &amp; Finish Selection</div></div>
-        <div class="abt-skill"><div class="abt-skill-name">BIM</div><div class="abt-skill-desc">BIM Modeling · Revit · AutoCAD · BIM Coordination</div></div>
-        <div class="abt-skill"><div class="abt-skill-name">WEB DEVELOP</div><div class="abt-skill-desc">Next.js · React · TypeScript · REST &amp; Cloud Integration</div></div>
-        <div class="abt-skill"><div class="abt-skill-name">UI/UX</div><div class="abt-skill-desc">User Interface · User Experience · Design Systems &amp; Prototyping</div></div>
-        <div class="abt-skill"><div class="abt-skill-name">AI ENGINEER</div><div class="abt-skill-desc">Prompt Engineering · Generative AI · Workflow Automation</div></div>
+      <div class="abt-facts">
+        <div class="abt-fact"><span class="meta-label">PRINCIPAL</span><div class="abt-fact-val">Ahmad Yusuf Fahrezzi, S.Ars</div></div>
+        <div class="abt-fact"><span class="meta-label">MARKAS</span><div class="abt-fact-val">Probolinggo · Jawa Timur</div></div>
+        <div class="abt-fact"><span class="meta-label">PRAKTIK</span><div class="abt-fact-val">Sejak 2026</div></div>
+        <div class="abt-fact"><span class="meta-label">BIDANG</span><div class="abt-fact-val">Arsitek · Interior · Lanskap · BIM · Web · UI/UX · AI</div></div>
+      </div>
+
+      <div class="abt-cap-head">
+        <div>
+          <span class="meta-label">CAPABILITIES &amp; EXPERTISE</span>
+          <h3 class="abt-cap-title">What I can <em>help you</em> with?</h3>
+        </div>
+        <div class="abt-cap-sub">Lima bidang, satu alur kerja — dari tapak sampai serah terima gambar.</div>
+      </div>
+      <div class="abt-caps">
+        <article class="abt-cap">
+          <img src="assets/about/cap-arsitektur.webp" alt="Architectural and spatial designing" loading="lazy" />
+          <div class="abt-cap-body">
+            <div class="abt-cap-num">01</div>
+            <h4 class="abt-cap-name">Architectural &amp; Spatial Designing</h4>
+            <p class="abt-cap-desc">Desain arsitektur dan pengembangan desain — dari konsep massa hingga dokumentasi teknis yang siap dibangun.</p>
+          </div>
+        </article>
+        <article class="abt-cap">
+          <img src="assets/about/cap-interior.webp" alt="Interior and spatial communication" loading="lazy" />
+          <div class="abt-cap-body">
+            <div class="abt-cap-num">02</div>
+            <h4 class="abt-cap-name">Interior &amp; Spatial Communication</h4>
+            <p class="abt-cap-desc">Layout interior, perencanaan ruang, serta pemilihan material dan finishing yang menyatu dengan arsitekturnya.</p>
+          </div>
+        </article>
+        <article class="abt-cap abt-cap-land">
+          <div class="abt-cap-body">
+            <div class="abt-cap-num">03 — BARU</div>
+            <h4 class="abt-cap-name">Landscaping</h4>
+            <p class="abt-cap-desc">Penataan lanskap dan ruang luar — taman, vegetasi, dan transisi halus antara bangunan dan tapaknya.</p>
+          </div>
+        </article>
+        <article class="abt-cap">
+          <img src="assets/about/cap-masterplan.webp" alt="Structural and strategy masterplanning" loading="lazy" />
+          <div class="abt-cap-body">
+            <div class="abt-cap-num">04</div>
+            <h4 class="abt-cap-name">Structural &amp; Strategy Masterplanning</h4>
+            <p class="abt-cap-desc">Masterplan kawasan dan strategi pengembangan tapak, dibaca dari konteks lahan dan arah pertumbuhannya.</p>
+          </div>
+        </article>
+        <article class="abt-cap">
+          <img src="assets/about/cap-bim-web.webp" alt="3D BIM and web development" loading="lazy" />
+          <div class="abt-cap-body">
+            <div class="abt-cap-num">05</div>
+            <h4 class="abt-cap-name">3D BIM &amp; Web Development</h4>
+            <p class="abt-cap-desc">Pemodelan BIM dan koordinasi gambar kerja, plus pengembangan web untuk praktik arsitektur modern.</p>
+          </div>
+        </article>
       </div>
 
       <div class="abt-bottom">
@@ -2375,7 +2453,7 @@
         </div>
       </div>
 
-      <div class="abt-contact">ARCHITECTURE · INTERIOR · MASTERPLAN · BUILD — IG @yfarch · THREADS @yf_arch · WA 082142424750</div>
+      <div class="abt-contact">ARCHITECTURE · INTERIOR · LANDSCAPING · MASTERPLAN · BUILD — IG @yfarch · THREADS @yf_arch · WA 082142424750</div>
     </div>
   </section>
 
