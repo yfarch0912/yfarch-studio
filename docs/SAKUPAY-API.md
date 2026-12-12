@@ -65,3 +65,11 @@ halaman sakupay.site. Skema di bawah sesuai dokumentasi resmi, bukan karangan.
    12 Des 2026 — YF Builder dihapus dulu dari store). Pengaman di kode:
    checkout mode live menolak membuat tagihan (503) bila LICENSE_SECRET
    atau BLOB_READ_WRITE_TOKEN belum terpasang.
+
+## Model penjualan EZTexture (12 Des 2026)
+Unduh dulu terkunci + Machine ID: pembeli mengunduh
+`downloads/YF-EZTexture.rbz` gratis (tool terkunci), plugin menampilkan
+Machine ID, pembeli checkout QRIS Rp65.000, kode aktivasi muncul setelah
+lunas. Spesifikasi aktivasi plugin: `docs/LISENSI-EZTEXTURE.md`.
+PERHATIAN: file `downloads/YF-EZTexture.rbz` BELUM ADA (menyusul dari
+user) — halaman /plugins tidak boleh deploy sebelum file terpasang.

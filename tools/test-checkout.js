@@ -128,7 +128,7 @@ let lastOrderId;
   await orderHandler({ method: 'GET', query: { id: lastOrderId }, url: '/api/order' }, res);
   ok('order paid + lisensi benar', res.body.status === 'paid' && res.body.license_key === '3982-A423-C4D0-60DA');
   ok('order paid produk EZTexture tanpa link download',
-    res.body.product === 'yf-eztexture' && !res.body.download_url && /WhatsApp/.test(res.body.delivery_note));
+    res.body.product === 'yf-eztexture' && !res.body.download_url && /jendela aktivasi/.test(res.body.delivery_note));
 
   // webhook duplikat -> tetap 200, lisensi sama (idempoten)
   res = mockRes();

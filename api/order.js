@@ -1,6 +1,6 @@
 // GET /api/order?id=YFE-... — status order untuk polling halaman plugins.
-// Bila lunas: sertakan kode lisensi. File plugin belum ada unduhan publik;
-// dikirim manual via WhatsApp/email setelah pembayaran.
+// Model jual: plugin diunduh dulu (terkunci, gratis), bayar untuk kode
+// aktivasi terikat Machine ID. Bila lunas: sertakan kode lisensi.
 const lib = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     out.machine_id = order.machine_id;
     out.product = order.product;
     out.product_name = order.product_name;
-    out.delivery_note = 'File plugin dikirim via WhatsApp/email setelah pembayaran.';
+    out.delivery_note = 'Tempel kode ini di jendela aktivasi plugin YF EZTexture.';
   }
   return res.status(200).json(out);
 };

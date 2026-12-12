@@ -48,6 +48,13 @@
   footer { border-top: 1px solid #E5E5E0; padding: 28px 0 40px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
   footer span, footer a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #8E8E88; text-decoration: none; }
+  .flow { margin: 4px 0 20px; }
+  .flow ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 16px; padding: 0; }
+  .flow li { border-top: 2px solid #111; padding-top: 10px; font-size: 13px; line-height: 1.55; color: #44443E; }
+  .flow li b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 4px; font-weight: 500; }
+  .dl-btn { display: inline-block; background: #fff; color: #111; border: 1.5px solid #111; text-decoration: none; font-size: 14.5px; font-weight: 600; border-radius: 99px; padding: 12px 24px; }
+  .dl-btn:hover { background: #111; color: #fff; }
+  .dl-note { font-size: 12.5px; color: #767672; margin-top: 8px; }
   .checkout { background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; }
   .checkout h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
   .checkout .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 16px; }
@@ -67,7 +74,7 @@
   .co-success p { font-size: 13.5px; line-height: 1.6; color: #D8D8D2; }
   .co-success .cta { background: #C2FF0A; color: #111; margin-top: 14px; }
   .buy { margin-top: 14px; }
-  @media (max-width: 860px) { .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .product { padding: 24px; } }
+  @media (max-width: 860px) { .flow ol { grid-template-columns: 1fr 1fr; } .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .product { padding: 24px; } }
 </style>
 </head>
 <body>
@@ -95,9 +102,22 @@
       <span class="price-off">HEMAT 41%</span>
     </div>
 
+    <div class="flow">
+      <ol>
+        <li><b>LANGKAH 1 — UNDUH</b>Unduh plugin-nya dulu — versi terkunci, gratis diunduh siapa pun.</li>
+        <li><b>LANGKAH 2 — INSTALL</b>Install di SketchUp. Plugin menampilkan <strong>Machine ID</strong> PC-mu.</li>
+        <li><b>LANGKAH 3 — BAYAR</b>Isi form di bawah dengan Machine ID itu, bayar QRIS <strong>Rp65.000</strong>.</li>
+        <li><b>LANGKAH 4 — AKTIF</b>Kode aktivasi muncul di sini. Tempel di plugin — aktif permanen di PC itu.</li>
+      </ol>
+      <!-- PERHATIAN: file downloads/YF-EZTexture.rbz BELUM ADA (menyusul dari user).
+           Halaman ini TIDAK BOLEH deploy sebelum file plugin terpasang di downloads/. -->
+      <a class="dl-btn" href="downloads/YF-EZTexture.rbz" download>Unduh YF EZTexture (terkunci) ↓</a>
+      <p class="dl-note">Gratis diunduh. Tool-nya terbuka setelah aktivasi lisensi.</p>
+    </div>
+
     <div class="checkout" id="checkout">
       <h3>Beli lisensi — bayar QRIS, kode aktif otomatis</h3>
-      <p class="hint">Harga <strong>Rp65.000</strong> (diskon dari Rp110.000), lisensi terikat ke satu PC. <strong>Machine ID</strong> PC-mu tampil di jendela aktivasi plugin YF EZTexture. Isi form ini, scan QRIS dari e-wallet/m-banking apa pun, kode lisensi langsung muncul di sini setelah lunas. File plugin dikirim via WhatsApp/email setelah pembayaran.</p>
+      <p class="hint">Harga <strong>Rp65.000</strong> (diskon dari Rp110.000), lisensi terikat ke satu PC. <strong>Machine ID</strong> PC-mu tampil di jendela aktivasi plugin YF EZTexture. Sudah unduh & install? Isi form ini dengan Machine ID dari plugin, scan QRIS dari e-wallet/m-banking apa pun, kode aktivasi langsung muncul di sini setelah lunas.</p>
       <form id="co-form" novalidate>
         <div class="co-grid">
           <div class="co-field"><label for="co-name">NAMA</label><input id="co-name" name="name" type="text" autocomplete="name" required /></div>
@@ -119,12 +139,11 @@
       <div class="co-success" id="co-success">
         <span class="meta" style="color:#8E8E88">PEMBAYARAN LUNAS — KODE LISENSIMU</span>
         <div class="license" id="co-license"></div>
-        <p>Simpan kode ini. Masukkan di jendela aktivasi YF EZTexture pada PC dengan Machine ID <span id="co-success-machine"></span>.</p>
-        <p style="margin-top:10px">File plugin dikirim via WhatsApp/email setelah pembayaran.</p>
+        <p>Simpan kode ini, lalu <strong>tempel kode ini di jendela aktivasi plugin</strong> YF EZTexture pada PC dengan Machine ID <span id="co-success-machine"></span> — plugin langsung aktif permanen di PC itu.</p>
       </div>
     </div>
     <div class="buy">
-      <div class="buy-note"><strong>Mau tanya-tanya atau bayar manual?</strong> Chat WhatsApp saja — YF EZTexture Rp65.000 (diskon dari Rp110.000). Sebutkan Machine ID-mu, file plugin + kode lisensi kami kirim setelah pembayaran terkonfirmasi.</div>
+      <div class="buy-note"><strong>Mau tanya-tanya atau bayar manual?</strong> Chat WhatsApp saja — YF EZTexture Rp65.000 (diskon dari Rp110.000). Unduh dulu plugin terkuncinya di atas, sebutkan Machine ID-mu, kode aktivasi kami kirim setelah pembayaran terkonfirmasi.</div>
       <a class="cta" href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20beli%20YF%20EZTexture%20(plugin%20SketchUp)%20seharga%20Rp65.000.%20Mohon%20info%20cara%20belinya." target="_blank" rel="noopener">Beli via WhatsApp →</a>
     </div>
   </article>
@@ -132,7 +151,7 @@
   <span class="meta">CARA INSTALASI</span>
   <div class="steps" style="margin-top:14px">
     <div class="step"><div class="step-num">LANGKAH 01</div><p>Buka SketchUp, lalu masuk ke menu <strong>Extensions → Extension Manager</strong>.</p></div>
-    <div class="step"><div class="step-num">LANGKAH 02</div><p>Klik <strong>Install Extension</strong>, lalu pilih file plugin <strong>YF EZTexture</strong> yang kami kirim setelah pembayaran.</p></div>
+    <div class="step"><div class="step-num">LANGKAH 02</div><p>Klik <strong>Install Extension</strong>, lalu pilih file <strong>YF-EZTexture.rbz</strong> yang sudah kamu unduh di atas.</p></div>
     <div class="step"><div class="step-num">LANGKAH 03</div><p>Buka plugin — jendela aktivasi menampilkan <strong>Machine ID</strong> PC-mu. Masukkan kode lisensi dari halaman ini, plugin langsung aktif.</p></div>
   </div>
 </main>
