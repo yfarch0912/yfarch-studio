@@ -28,6 +28,10 @@ module.exports = async (req, res) => {
   const out = {
     order_id: order.id,
     status: order.status,
+    subtotal: order.subtotal != null ? order.subtotal : order.amount,
+    voucher_code: order.voucher_code || null,
+    voucher_discount: order.voucher_discount || 0,
+    amount: order.amount,
     payable_amount: order.payable_amount,
     payment_url: order.payment_url,
     expires_at: order.expires_at,

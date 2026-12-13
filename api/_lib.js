@@ -40,6 +40,71 @@ const PRODUCTS = {
 };
 const PRODUCT = PRODUCTS['yf-eztexture'];
 
+// Voucher/kupon Store — SATU-SATUNYA sumber potongan (klien tidak pernah
+// dipercaya soal potongan; checkout memvalidasi ulang di server).
+// BELUM ada kode aktif dari user — jangan membuat kode yang bisa dipakai
+// publik sebelum user menentukan kode + besar potongannya.
+// Cara menambah: docs/STORE-PRODUK.md. Contoh struktur (NONAKTIF):
+// const VOUCHERS = {
+//   'CONTOH10': {
+//     code: 'CONTOH10', type: 'percent', value: 10, // persen 1-100
+//     min_spend_idr: 0, expires_at: null, active: false,
+//   },
+//   'CONTOH50RB': {
+//     code: 'CONTOH50RB', type: 'nominal', value: 50000, // potongan Rp
+//     min_spend_idr: 200000, expires_at: '2026-12-31', active: false,
+//   },
+// };
+const VOUCHERS = {};
+
+function normalizeVoucherCode(code) {
+  return String(code || '').trim().toUpperCase();
+}
+
+// Validasi voucher terhadap subtotal katalog server.
+// Tanpa kode -> tanpa potongan. Kode salah/nonaktif/kedaluwarsa/di bawah
+// minimal belanja -> { error } (checkout menolak, total tidak berubah).
+// Potongan tidak pernah melebihi subtotal; total lantai Rp0.
+function resolveVoucher(codeInput, subtotal, vouchers = VOUCHERS, now = new Date()) {
+  const code = normalizeVoucherCode(codeInput);
+  if (!code) return { voucher: null, discount: 0, total: subtotal };
+  const entry = vouchers[code];
+  if (!entry || entry.active !== true) {
+    return { error: 'Kode voucher tidak dikenal atau tidak aktif.' };
+  }
+  if (entry.expires_at) {
+    const expiry = new Date(entry.expires_at);
+    // Tanggal saja (YYYY-MM-DD) berlaku sampai akhir hari itu (UTC).
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(entry.expires_at))) expiry.setUTCHours(23, 59, 59, 999);
+    if (Number.isNaN(expiry.getTime()) || now > expiry) {
+      return { error: 'Kode voucher sudah kedaluwarsa.' };
+    }
+  }
+  const minSpend = Number(entry.min_spend_idr) || 0;
+  if (subtotal < minSpend) {
+    return {
+      error: `Kode voucher berlaku untuk belanja minimal Rp${minSpend.toLocaleString('id-ID')}.`,
+    };
+  }
+  let discount;
+  if (entry.type === 'percent') {
+    const pct = Math.min(100, Math.max(0, Number(entry.value) || 0));
+    discount = Math.floor((subtotal * pct) / 100);
+  } else if (entry.type === 'nominal') {
+    discount = Math.max(0, Math.floor(Number(entry.value) || 0));
+  } else {
+    return { error: 'Kode voucher tidak dikenal atau tidak aktif.' };
+  }
+  discount = Math.min(discount, subtotal);
+  return {
+    voucher: {
+      code, type: entry.type, value: entry.value, min_spend_idr: minSpend,
+    },
+    discount,
+    total: Math.max(0, subtotal - discount),
+  };
+}
+
 // Validasi isi keranjang dari klien: items = [{ id }] atau ['id', ...].
 // Harga selalu dari katalog server; harga kiriman klien diabaikan.
 // Produk digital: satu lisensi/unduhan per produk, duplikat digabung.
@@ -312,6 +377,9 @@ module.exports = {
   CATEGORIES,
   PRODUCTS,
   PRODUCT,
+  VOUCHERS,
+  normalizeVoucherCode,
+  resolveVoucher,
   resolveItems,
   orderItems,
   checkoutConfigError,

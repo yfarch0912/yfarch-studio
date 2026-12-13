@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const assert = require('assert');
 const lib = require('../api/_lib');
 const checkout = require('../api/checkout');
+const voucherHandler = require('../api/voucher');
 const webhook = require('../api/webhook-sakupay');
 const orderHandler = require('../api/order');
 
@@ -66,6 +67,36 @@ ok('keranjang unduhan saja tidak butuh Machine ID',
   downloadOnly.total === 25000 && downloadOnly.needsMachineId === false);
 ok('item tak dikenal ditolak', !!lib.resolveItems([{ id: 'tidak-ada' }], fixtureCatalog).error);
 ok('keranjang kosong ditolak', !!lib.resolveItems([], fixtureCatalog).error);
+
+// --- voucher: fixture uji saja, BUKAN kode aktif publik ---
+ok('belum ada kode voucher aktif', Object.keys(lib.VOUCHERS).length === 0);
+const fixtureVouchers = {
+  'UJI10': { code: 'UJI10', type: 'percent', value: 10, min_spend_idr: 0, expires_at: null, active: true },
+  'UJI50RB': { code: 'UJI50RB', type: 'nominal', value: 50000, min_spend_idr: 0, expires_at: null, active: true },
+  'UJIMIN': { code: 'UJIMIN', type: 'percent', value: 20, min_spend_idr: 100000, expires_at: null, active: true },
+  'UJIKEDALUWARSA': { code: 'UJIKEDALUWARSA', type: 'percent', value: 10, min_spend_idr: 0, expires_at: '2020-01-01', active: true },
+  'UJIMATI': { code: 'UJIMATI', type: 'percent', value: 10, min_spend_idr: 0, expires_at: null, active: false },
+  'UJIPENUH': { code: 'UJIPENUH', type: 'nominal', value: 999999, min_spend_idr: 0, expires_at: null, active: true },
+};
+const vPersen = lib.resolveVoucher('uji10', 65000, fixtureVouchers);
+ok('voucher persen 10% dari 65000 = potongan 6500, total 58500',
+  vPersen.discount === 6500 && vPersen.total === 58500 && vPersen.voucher.code === 'UJI10');
+const vNominal = lib.resolveVoucher('UJI50RB', 90000, fixtureVouchers);
+ok('voucher nominal 50000 dari 90000 = total 40000',
+  vNominal.discount === 50000 && vNominal.total === 40000);
+ok('voucher tak dikenal ditolak', !!lib.resolveVoucher('NGARANG', 65000, fixtureVouchers).error);
+ok('voucher nonaktif ditolak', !!lib.resolveVoucher('UJIMATI', 65000, fixtureVouchers).error);
+ok('voucher kedaluwarsa ditolak', !!lib.resolveVoucher('UJIKEDALUWARSA', 65000, fixtureVouchers).error);
+ok('voucher di bawah minimal belanja ditolak',
+  !!lib.resolveVoucher('UJIMIN', 65000, fixtureVouchers).error);
+ok('voucher memenuhi minimal belanja diterima',
+  lib.resolveVoucher('UJIMIN', 100000, fixtureVouchers).total === 80000);
+const vPenuh = lib.resolveVoucher('UJIPENUH', 65000, fixtureVouchers);
+ok('potongan tidak melebihi subtotal, total lantai Rp0',
+  vPenuh.discount === 65000 && vPenuh.total === 0);
+const vTanpa = lib.resolveVoucher('', 65000, fixtureVouchers);
+ok('tanpa voucher total seperti sebelumnya',
+  vTanpa.voucher === null && vTanpa.discount === 0 && vTanpa.total === 65000);
 
 // --- webhook signature sesuai skema docs ---
 const rawBody = JSON.stringify({ event: 'payment.paid', paymentId: 'pay_123' });
@@ -145,6 +176,76 @@ let lastOrderId;
     items: [{ id: 'produk-ngarang' }],
   } }, res);
   ok('item tak dikenal 400', res.statusCode === 400);
+
+  // --- voucher di endpoint + checkout (fixture disuntikkan sementara) ---
+  Object.assign(lib.VOUCHERS, fixtureVouchers);
+  try {
+    res = mockRes();
+    await voucherHandler({ method: 'POST', body: {
+      code: 'uji10', items: [{ id: 'yf-eztexture' }],
+    } }, res);
+    ok('endpoint voucher valid: subtotal/potongan/total dari server',
+      res.statusCode === 200 && res.body.valid === true
+      && res.body.subtotal === 65000 && res.body.discount === 6500 && res.body.total === 58500);
+    res = mockRes();
+    await voucherHandler({ method: 'POST', body: {
+      code: 'NGARANG', items: [{ id: 'yf-eztexture' }],
+    } }, res);
+    ok('endpoint voucher tak dikenal 400', res.statusCode === 400 && res.body.valid === false);
+    res = mockRes();
+    await voucherHandler({ method: 'POST', body: {
+      code: 'UJIKEDALUWARSA', items: [{ id: 'yf-eztexture' }],
+    } }, res);
+    ok('endpoint voucher kedaluwarsa 400', res.statusCode === 400);
+
+    // checkout bervoucher persen: tagihan = total akhir + kode unik
+    res = mockRes();
+    await checkout({ method: 'POST', body: {
+      name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+      items: [{ id: 'yf-eztexture' }], voucher_code: 'UJI10',
+    } }, res);
+    ok('checkout voucher persen: amount 58500, payable +kode unik',
+      res.statusCode === 201 && res.body.subtotal === 65000
+      && res.body.voucher_code === 'UJI10' && res.body.voucher_discount === 6500
+      && res.body.amount === 58500 && res.body.payable_amount === 58500 + 37);
+    const voucherOrder = await lib.getOrder(res.body.order_id);
+    ok('order menyimpan voucher + potongan + total akhir',
+      voucherOrder.voucher_code === 'UJI10' && voucherOrder.voucher_discount === 6500
+      && voucherOrder.subtotal === 65000 && voucherOrder.amount === 58500);
+
+    // checkout voucher nominal
+    res = mockRes();
+    await checkout({ method: 'POST', body: {
+      name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+      items: [{ id: 'yf-eztexture' }], voucher_code: 'UJI50RB',
+    } }, res);
+    ok('checkout voucher nominal: amount 15000',
+      res.statusCode === 201 && res.body.amount === 15000 && res.body.voucher_discount === 50000);
+
+    // voucher salah/kedaluwarsa/minimal -> 400, tagihan tidak dibuat
+    for (const bad of ['NGARANG', 'UJIKEDALUWARSA', 'UJIMIN', 'UJIMATI']) {
+      res = mockRes();
+      await checkout({ method: 'POST', body: {
+        name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+        items: [{ id: 'yf-eztexture' }], voucher_code: bad,
+      } }, res);
+      assert(res.statusCode === 400, 'checkout voucher ' + bad + ' harus 400');
+    }
+    ok('checkout voucher salah/kedaluwarsa/minimal/nonaktif 400', true);
+
+    // total Rp0 -> ditolak jujur, bukan diterbitkan gratis
+    res = mockRes();
+    await checkout({ method: 'POST', body: {
+      name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+      items: [{ id: 'yf-eztexture' }], voucher_code: 'UJIPENUH',
+    } }, res);
+    ok('checkout total Rp0 ditolak 400 dengan pesan jelas',
+      res.statusCode === 400 && /Rp0/.test(res.body.error));
+  } finally {
+    for (const code of Object.keys(fixtureVouchers)) delete lib.VOUCHERS[code];
+  }
+  ok('fixture voucher dibersihkan, tetap tanpa kode aktif',
+    Object.keys(lib.VOUCHERS).length === 0);
 
   // finalizePaid keranjang campuran: lisensi + tautan unduh terbit
   const mixedOrder = {

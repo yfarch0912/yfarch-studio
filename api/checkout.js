@@ -1,14 +1,15 @@
-// POST /api/checkout  { name, email, machine_id?, items: [{ id }] }
+// POST /api/checkout  { name, email, machine_id?, items: [{ id }], voucher_code? }
 // Checkout keranjang marketplace Store: harga SELALU dari katalog server
 // (api/_lib.js), harga kiriman klien diabaikan. Machine ID wajib hanya
 // bila keranjang berisi produk tipe lisensi. Tanpa items = kompatibilitas
-// lama: satu YF EZTexture.
+// lama: satu YF EZTexture. Voucher divalidasi ulang di server; nominal
+// tagihan Sakupay = subtotal katalog − potongan voucher.
 const lib = require('./_lib');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method tidak diizinkan' });
   try {
-    const { name, email, machine_id, items } = await lib.readJsonBody(req);
+    const { name, email, machine_id, items, voucher_code } = await lib.readJsonBody(req);
     const machineId = String(machine_id || '').toUpperCase().trim();
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Nama wajib diisi' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || ''))) {
@@ -28,6 +29,20 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: 'Machine ID tidak valid. Formatnya YF-XXXX-XXXX.' });
     }
 
+    // Voucher: validasi ulang di server terhadap subtotal katalog.
+    // Kode salah/kedaluwarsa/di bawah minimal -> tolak, jangan diam-diam
+    // menagih harga penuh.
+    const voucher = lib.resolveVoucher(voucher_code, resolved.total);
+    if (voucher.error) return res.status(400).json({ error: voucher.error });
+    if (voucher.total <= 0) {
+      // Alur lisensi/unduhan bergantung pembayaran lunas, jadi total Rp0
+      // tidak diterbitkan gratis: tolak checkout QRIS nominal Rp0.
+      return res.status(400).json({
+        error: 'Total setelah voucher Rp0 — checkout QRIS tidak bisa nominal Rp0. '
+          + 'Batalkan voucher atau hubungi kami via WhatsApp.',
+      });
+    }
+
     const configError = lib.checkoutConfigError();
     if (configError) {
       console.error('checkout config:', configError);
@@ -43,7 +58,10 @@ module.exports = async (req, res) => {
       name: String(name).trim(),
       email: String(email).trim(),
       machine_id: machineId || null,
-      amount: resolved.total,
+      subtotal: resolved.total,
+      voucher_code: voucher.voucher ? voucher.voucher.code : null,
+      voucher_discount: voucher.discount,
+      amount: voucher.total,
       status: 'pending',
       created_at: new Date().toISOString(),
     };
@@ -58,6 +76,9 @@ module.exports = async (req, res) => {
     return res.status(201).json({
       order_id: order.id,
       items: order.items,
+      subtotal: order.subtotal,
+      voucher_code: order.voucher_code,
+      voucher_discount: order.voucher_discount,
       amount: order.amount,
       payment_url: payment.payment_url,
       qr_string: payment.qr_string || null,
