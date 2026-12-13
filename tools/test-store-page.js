@@ -1,0 +1,104 @@
+// Smoke jsdom halaman marketplace Store (plugins.html).
+// Jalankan: node tools/test-store-page.js
+// Dua keadaan diuji: file plugin belum ada (404 -> segera hadir) dan
+// file plugin ada (200 -> keranjang + checkout berfungsi).
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const { JSDOM } = require('/home/hatch/workspace/ivory-build/node_modules/jsdom');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'plugins.html'), 'utf8');
+let passed = 0;
+function ok(name, cond) {
+  assert(cond, name);
+  passed += 1;
+  console.log('PASS', name);
+}
+const tick = () => new Promise((r) => setTimeout(r, 30));
+
+function load(headStatus) {
+  return new JSDOM(html, {
+    url: 'https://yfarchstudio.web.id/plugins',
+    runScripts: 'dangerously',
+    beforeParse(window) {
+      window.fetch = (url, opts = {}) => {
+        if (opts.method === 'HEAD') {
+          return Promise.resolve({ status: headStatus, ok: headStatus === 200 });
+        }
+        return Promise.reject(new Error('fetch tak terduga di smoke: ' + url));
+      };
+      window.HTMLElement.prototype.scrollIntoView = function () {};
+    },
+  });
+}
+
+(async () => {
+  // --- keadaan segera hadir (file EZTexture belum terpasang) ---
+  let dom = load(404);
+  let doc = dom.window.document;
+  await tick();
+  ok('chip kategori 7 (Semua + 6 kategori)', doc.querySelectorAll('#chips .chip').length === 7);
+  ok('chip kategori lengkap', [...doc.querySelectorAll('#chips .chip')]
+    .map((c) => c.textContent).join('|')
+    === 'Semua|Plugins|Landing Page|Aset 3D|Tekstur|Blok CAD (DWG)|Template RAB');
+  const card = doc.querySelector('[data-product="yf-eztexture"]');
+  ok('kartu EZTexture tampil harga + coret', !!card
+    && card.textContent.includes('Rp65.000') && card.textContent.includes('Rp110.000'));
+  ok('badge kategori + tipe lisensi', card.textContent.includes('Plugins')
+    && card.textContent.includes('Lisensi 1 PC'));
+  const addBtn = card.querySelector('[data-add]');
+  ok('segera hadir: tombol keranjang nonaktif', addBtn.disabled
+    && addBtn.textContent.includes('Segera hadir'));
+  ok('segera hadir: unduhan nonaktif', !!card.querySelector('.dl-btn.is-disabled'));
+  ok('judul halaman Store', doc.title.startsWith('Store —'));
+
+  // kategori kosong -> keadaan kosong jujur
+  doc.querySelector('[data-cat="tekstur"]').click();
+  ok('kategori Tekstur kosong tampil segera hadir',
+    doc.getElementById('empty').style.display === 'block'
+    && doc.getElementById('empty').textContent.includes('Produk segera hadir')
+    && doc.querySelectorAll('#grid .card').length === 0);
+  doc.querySelector('[data-cat="plugins"]').click();
+  ok('kategori Plugins menampilkan EZTexture',
+    doc.querySelectorAll('#grid .card').length === 1);
+  // pencarian
+  const search = doc.getElementById('search');
+  search.value = 'tidak-ada-produk-ini';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  ok('pencarian tanpa hasil -> kosong', doc.querySelectorAll('#grid .card').length === 0
+    && doc.getElementById('empty').style.display === 'block');
+  search.value = 'eztexture';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  ok('pencarian eztexture ketemu', doc.querySelectorAll('#grid .card').length === 1);
+  dom.window.close();
+
+  // --- keadaan aktif (file plugin terpasang) ---
+  dom = load(200);
+  doc = dom.window.document;
+  await tick();
+  const add = doc.querySelector('[data-add="yf-eztexture"]');
+  ok('aktif: tombol keranjang bisa diklik', !add.disabled);
+  add.click();
+  ok('keranjang berisi 1 item', doc.getElementById('cart-count').textContent === '1');
+  ok('subtotal keranjang Rp65.000', doc.getElementById('cart-subtotal').textContent === 'Rp65.000');
+  ok('drawer keranjang terbuka', doc.getElementById('drawer').classList.contains('open'));
+  ok('keranjang tersimpan localStorage',
+    JSON.parse(dom.window.localStorage.getItem('yf-store-cart')).join() === 'yf-eztexture');
+  ok('ringkasan checkout total + Machine ID tampil (item lisensi)',
+    doc.getElementById('summary').textContent.includes('Rp65.000')
+    && doc.getElementById('machine-field').style.display !== 'none');
+  ok('tombol checkout menyebut total',
+    doc.getElementById('co-submit').textContent.includes('Rp65.000'));
+  doc.querySelector('[data-remove="yf-eztexture"]').click();
+  ok('hapus item: keranjang kosong + subtotal Rp0',
+    doc.getElementById('cart-count').textContent === '0'
+    && doc.getElementById('cart-subtotal').textContent === 'Rp0');
+  ok('keranjang kosong: Machine ID sembunyi',
+    doc.getElementById('machine-field').style.display === 'none');
+  dom.window.close();
+
+  console.log(`\nSEMUA LULUS (${passed} pemeriksaan)`);
+})().catch((err) => {
+  console.error('GAGAL:', err.message);
+  process.exit(1);
+});
