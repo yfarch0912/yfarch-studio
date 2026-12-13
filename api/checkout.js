@@ -1,20 +1,31 @@
-// POST /api/checkout  { name, email, machine_id }
-// Buat order + tagihan QRIS Sakupay, kembalikan data untuk ditampilkan.
+// POST /api/checkout  { name, email, machine_id?, items: [{ id }] }
+// Checkout keranjang marketplace Store: harga SELALU dari katalog server
+// (api/_lib.js), harga kiriman klien diabaikan. Machine ID wajib hanya
+// bila keranjang berisi produk tipe lisensi. Tanpa items = kompatibilitas
+// lama: satu YF EZTexture.
 const lib = require('./_lib');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method tidak diizinkan' });
   try {
-    const { name, email, machine_id } = await lib.readJsonBody(req);
+    const { name, email, machine_id, items } = await lib.readJsonBody(req);
     const machineId = String(machine_id || '').toUpperCase().trim();
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Nama wajib diisi' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || ''))) {
       return res.status(400).json({ error: 'Email tidak valid' });
     }
-    if (!lib.validMachineId(machineId)) {
+
+    const resolved = lib.resolveItems(
+      Array.isArray(items) && items.length ? items : [{ id: lib.PRODUCT.id }],
+    );
+    if (resolved.error) return res.status(400).json({ error: resolved.error });
+    if (resolved.needsMachineId && !lib.validMachineId(machineId)) {
       return res.status(400).json({
-        error: 'Machine ID tidak valid. Formatnya YF-XXXX-XXXX, lihat di jendela aktivasi plugin YF EZTexture.',
+        error: 'Machine ID tidak valid. Formatnya YF-XXXX-XXXX, lihat di jendela aktivasi plugin.',
       });
+    }
+    if (machineId && !lib.validMachineId(machineId)) {
+      return res.status(400).json({ error: 'Machine ID tidak valid. Formatnya YF-XXXX-XXXX.' });
     }
 
     const configError = lib.checkoutConfigError();
@@ -25,12 +36,14 @@ module.exports = async (req, res) => {
 
     const order = {
       id: lib.newOrderId(),
-      product: lib.PRODUCT.id,
-      product_name: lib.PRODUCT.name,
+      items: resolved.items,
+      // Field tunggal dipertahankan untuk kompatibilitas order lama.
+      product: resolved.items[0].id,
+      product_name: resolved.items[0].name,
       name: String(name).trim(),
       email: String(email).trim(),
-      machine_id: machineId,
-      amount: lib.PRODUCT.price_idr,
+      machine_id: machineId || null,
+      amount: resolved.total,
       status: 'pending',
       created_at: new Date().toISOString(),
     };
@@ -44,6 +57,8 @@ module.exports = async (req, res) => {
 
     return res.status(201).json({
       order_id: order.id,
+      items: order.items,
+      amount: order.amount,
       payment_url: payment.payment_url,
       qr_string: payment.qr_string || null,
       payable_amount: payment.payable_amount,

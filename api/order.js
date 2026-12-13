@@ -33,11 +33,18 @@ module.exports = async (req, res) => {
     expires_at: order.expires_at,
   };
   if (order.status === 'paid') {
+    // Keranjang: lisensi per produk lisensi + tautan unduh per produk unduhan.
+    out.licenses = order.licenses || (order.license_key
+      ? [{ product: order.product, product_name: order.product_name, license_key: order.license_key }]
+      : []);
+    out.downloads = order.downloads || [];
+    out.items = lib.orderItems(order);
+    // Kompatibilitas halaman/order lama.
     out.license_key = order.license_key;
     out.machine_id = order.machine_id;
     out.product = order.product;
     out.product_name = order.product_name;
-    out.delivery_note = 'Tempel kode ini di jendela aktivasi plugin YF EZTexture.';
+    out.delivery_note = 'Tempel kode ini di jendela aktivasi plugin.';
   }
   return res.status(200).json(out);
 };

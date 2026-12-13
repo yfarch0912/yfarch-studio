@@ -10,13 +10,78 @@ const path = require('path');
 
 const SAKUPAY_BASE = process.env.SAKUPAY_BASE_URL || 'https://sakupay.site';
 
-// Katalog produk store. Harga final keputusan user 12 Des 2026:
-// YF EZTexture Rp65.000 (diskon dari Rp110.000). YF Builder dihapus
-// dulu dari store pada tanggal yang sama.
+// Kategori marketplace Store (keputusan user 13 Des 2026).
+const CATEGORIES = [
+  { id: 'plugins', name: 'Plugins' },
+  { id: 'landing-page', name: 'Landing Page' },
+  { id: 'aset-3d', name: 'Aset 3D' },
+  { id: 'tekstur', name: 'Tekstur' },
+  { id: 'blok-cad', name: 'Blok CAD (DWG)' },
+  { id: 'template-rab', name: 'Template RAB' },
+];
+
+// Katalog produk store — SATU-SATUNYA sumber harga (klien tidak pernah
+// dipercaya soal harga). Cara menambah produk: docs/STORE-PRODUK.md.
+// type 'license'  = kode aktivasi terikat Machine ID (plugin).
+// type 'download' = tautan unduh file setelah lunas.
+// Harga final keputusan user 12 Des 2026: YF EZTexture Rp65.000
+// (diskon dari Rp110.000). Kategori lain belum ada produk dari user —
+// jangan mengarang produk/harga.
 const PRODUCTS = {
-  'yf-eztexture': { id: 'yf-eztexture', name: 'YF EZTexture', price_idr: 65000, price_was_idr: 110000 },
+  'yf-eztexture': {
+    id: 'yf-eztexture',
+    name: 'YF EZTexture',
+    category: 'plugins',
+    type: 'license',
+    price_idr: 65000,
+    price_was_idr: 110000,
+    download_file: 'downloads/YF-EZTexture.rbz',
+  },
 };
 const PRODUCT = PRODUCTS['yf-eztexture'];
+
+// Validasi isi keranjang dari klien: items = [{ id }] atau ['id', ...].
+// Harga selalu dari katalog server; harga kiriman klien diabaikan.
+// Produk digital: satu lisensi/unduhan per produk, duplikat digabung.
+function resolveItems(itemsInput, catalog = PRODUCTS) {
+  if (!Array.isArray(itemsInput) || itemsInput.length === 0) {
+    return { error: 'Keranjang kosong' };
+  }
+  const seen = new Set();
+  const items = [];
+  for (const entry of itemsInput) {
+    const id = String((entry && entry.id) || entry || '').trim();
+    const product = catalog[id];
+    if (!product) return { error: `Produk tidak dikenal: ${id || '(kosong)'}` };
+    if (seen.has(id)) continue;
+    seen.add(id);
+    items.push({
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      type: product.type,
+      price_idr: product.price_idr,
+      download_file: product.download_file || null,
+    });
+  }
+  return {
+    items,
+    total: items.reduce((sum, item) => sum + item.price_idr, 0),
+    needsMachineId: items.some((item) => item.type === 'license'),
+  };
+}
+
+// Item order lama (sebelum keranjang) hanya punya product/product_name.
+function orderItems(order) {
+  if (Array.isArray(order.items) && order.items.length) return order.items;
+  const product = PRODUCTS[order.product] || PRODUCT;
+  return [{
+    id: product.id, name: order.product_name || product.name,
+    category: product.category, type: product.type,
+    price_idr: order.amount || product.price_idr,
+    download_file: product.download_file || null,
+  }];
+}
 
 // Pengaman go-live: kunci live TIDAK boleh membuat tagihan sebelum secret
 // lisensi + penyimpanan order permanen terpasang, supaya pembayaran tidak
@@ -35,11 +100,11 @@ function normalize(value) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-function licenseKey(machineId, secret) {
+function licenseKey(machineId, secret, productId = PRODUCT.id) {
   if (!secret) throw new Error('LICENSE_SECRET belum diset');
   const mac = crypto
     .createHmac('sha256', secret)
-    .update(`${normalize(machineId)}|${PRODUCT.id}`)
+    .update(`${normalize(machineId)}|${productId}`)
     .digest('hex')
     .toUpperCase();
   return [mac.slice(0, 4), mac.slice(4, 8), mac.slice(8, 12), mac.slice(12, 16)].join('-');
@@ -190,12 +255,29 @@ function getPayment(paymentId) {
   return sakupay(`/api/v1/payments/${encodeURIComponent(paymentId)}`, { method: 'GET' });
 }
 
-// Tandai order lunas + terbitkan lisensi. Idempoten.
+// Tandai order lunas + terbitkan lisensi per item lisensi dan tautan
+// unduh per item unduhan. Idempoten.
 async function finalizePaid(order) {
-  if (order.status === 'paid' && order.license_key) return order;
+  if (order.status === 'paid' && (order.licenses || order.license_key)) return order;
   order.status = 'paid';
   order.paid_at = order.paid_at || new Date().toISOString();
-  order.license_key = licenseKey(order.machine_id, process.env.LICENSE_SECRET);
+  const items = orderItems(order);
+  order.licenses = items
+    .filter((item) => item.type === 'license')
+    .map((item) => ({
+      product: item.id,
+      product_name: item.name,
+      license_key: licenseKey(order.machine_id, process.env.LICENSE_SECRET, item.id),
+    }));
+  order.downloads = items
+    .filter((item) => item.type === 'download' && item.download_file)
+    .map((item) => ({
+      product: item.id,
+      product_name: item.name,
+      download_url: `/${item.download_file}`,
+    }));
+  // Kompatibilitas order/halaman lama: lisensi pertama di field tunggal.
+  if (order.licenses.length) order.license_key = order.licenses[0].license_key;
   await saveOrder(order);
   return order;
 }
@@ -227,8 +309,11 @@ function readRawBody(req) {
 }
 
 module.exports = {
+  CATEGORIES,
   PRODUCTS,
   PRODUCT,
+  resolveItems,
+  orderItems,
   checkoutConfigError,
   normalize,
   licenseKey,

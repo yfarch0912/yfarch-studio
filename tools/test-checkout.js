@@ -38,6 +38,34 @@ ok('license beda machine beda kode', lib.licenseKey('YF-ABCD-1235', 'test-secret
 ok('katalog EZTexture Rp65.000 dari Rp110.000',
   lib.PRODUCT.id === 'yf-eztexture' && lib.PRODUCT.price_idr === 65000 && lib.PRODUCT.price_was_idr === 110000);
 ok('validMachineId', lib.validMachineId('YF-ABCD-1234') && !lib.validMachineId('ABCD-1234'));
+ok('kategori marketplace 6', lib.CATEGORIES.length === 6
+  && lib.CATEGORIES.map((c) => c.name).join('|') === 'Plugins|Landing Page|Aset 3D|Tekstur|Blok CAD (DWG)|Template RAB');
+ok('EZTexture kategori plugins tipe license',
+  lib.PRODUCT.category === 'plugins' && lib.PRODUCT.type === 'license');
+ok('lisensi derivasi per produk beda',
+  lib.licenseKey('YF-ABCD-1234', 'test-secret', 'produk-lain') !== '3982-A423-C4D0-60DA');
+
+// --- keranjang: katalog campuran untuk uji multi-item ---
+// (katalog nyata saat ini hanya EZTexture; produk unduhan di bawah hanya
+// fixture uji, bukan produk jualan)
+const fixtureCatalog = {
+  'yf-eztexture': lib.PRODUCT,
+  'fixture-unduhan': {
+    id: 'fixture-unduhan', name: 'Fixture Unduhan', category: 'tekstur',
+    type: 'download', price_idr: 25000, download_file: 'downloads/fixture.zip',
+  },
+};
+const mixed = lib.resolveItems(
+  [{ id: 'yf-eztexture', price_idr: 1 }, { id: 'fixture-unduhan' }, { id: 'yf-eztexture' }],
+  fixtureCatalog,
+);
+ok('keranjang multi-item total dari katalog server (harga klien diabaikan, duplikat digabung)',
+  mixed.total === 90000 && mixed.items.length === 2 && mixed.needsMachineId === true);
+const downloadOnly = lib.resolveItems([{ id: 'fixture-unduhan' }], fixtureCatalog);
+ok('keranjang unduhan saja tidak butuh Machine ID',
+  downloadOnly.total === 25000 && downloadOnly.needsMachineId === false);
+ok('item tak dikenal ditolak', !!lib.resolveItems([{ id: 'tidak-ada' }], fixtureCatalog).error);
+ok('keranjang kosong ditolak', !!lib.resolveItems([], fixtureCatalog).error);
 
 // --- webhook signature sesuai skema docs ---
 const rawBody = JSON.stringify({ event: 'payment.paid', paymentId: 'pay_123' });
@@ -96,6 +124,42 @@ let lastOrderId;
   await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'SALAH' } }, res);
   ok('checkout machine invalid 400', res.statusCode === 400);
 
+  // checkout keranjang: harga klien diabaikan, total dari katalog
+  res = mockRes();
+  await checkout({ method: 'POST', body: {
+    name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+    items: [{ id: 'yf-eztexture', price_idr: 1 }],
+  } }, res);
+  ok('checkout keranjang harga klien diabaikan',
+    res.statusCode === 201 && res.body.amount === 65000 && res.body.payable_amount === 65000 + 37);
+  // item lisensi tanpa Machine ID -> 400
+  res = mockRes();
+  await checkout({ method: 'POST', body: {
+    name: 'Budi', email: 'budi@example.com', items: [{ id: 'yf-eztexture' }],
+  } }, res);
+  ok('item lisensi tanpa Machine ID 400', res.statusCode === 400);
+  // item tak dikenal -> 400
+  res = mockRes();
+  await checkout({ method: 'POST', body: {
+    name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+    items: [{ id: 'produk-ngarang' }],
+  } }, res);
+  ok('item tak dikenal 400', res.statusCode === 400);
+
+  // finalizePaid keranjang campuran: lisensi + tautan unduh terbit
+  const mixedOrder = {
+    id: 'YFE-TEST-MIXED', status: 'pending', machine_id: 'YF-ABCD-1234',
+    items: mixed.items, amount: mixed.total,
+  };
+  await lib.finalizePaid(mixedOrder);
+  ok('lunas: lisensi per item lisensi + unduhan per item unduhan',
+    mixedOrder.licenses.length === 1
+    && mixedOrder.licenses[0].license_key === '3982-A423-C4D0-60DA'
+    && mixedOrder.downloads.length === 1
+    && mixedOrder.downloads[0].download_url === '/downloads/fixture.zip');
+  const again = await lib.finalizePaid(mixedOrder);
+  ok('finalizePaid idempoten', again.licenses[0].license_key === '3982-A423-C4D0-60DA');
+
   // order masih pending -> tanpa lisensi
   res = mockRes();
   await orderHandler({ method: 'GET', query: { id: lastOrderId }, url: '/api/order?id=' + lastOrderId }, res);
@@ -129,6 +193,10 @@ let lastOrderId;
   ok('order paid + lisensi benar', res.body.status === 'paid' && res.body.license_key === '3982-A423-C4D0-60DA');
   ok('order paid produk EZTexture tanpa link download',
     res.body.product === 'yf-eztexture' && !res.body.download_url && /jendela aktivasi/.test(res.body.delivery_note));
+  ok('order paid licenses[] berisi lisensi EZTexture',
+    Array.isArray(res.body.licenses) && res.body.licenses.length === 1
+    && res.body.licenses[0].license_key === '3982-A423-C4D0-60DA'
+    && Array.isArray(res.body.downloads) && res.body.downloads.length === 0);
 
   // webhook duplikat -> tetap 200, lisensi sama (idempoten)
   res = mockRes();
