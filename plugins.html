@@ -71,6 +71,22 @@
   .summary .row { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; padding: 5px 0; color: #44443E; }
   .summary .row.total { border-top: 1px solid #E0DED4; margin-top: 8px; padding-top: 12px; font-weight: 600; color: #111; font-size: 15.5px; }
   .summary .kosong { font-size: 14px; color: #767672; }
+  .summary .row.discount { color: #2E7D32; font-weight: 600; }
+  .voucher { margin-bottom: 18px; }
+  .voucher label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 6px; }
+  .voucher-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .voucher-row input { flex: 1; min-width: 200px; font: inherit; font-size: 14.5px; padding: 11px 14px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; text-transform: uppercase; }
+  .voucher-row input:focus { outline: 2px solid #111; outline-offset: 1px; }
+  .voucher-btn { font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: #111; border: 1.5px solid #111; border-radius: 99px; padding: 11px 22px; cursor: pointer; }
+  .voucher-btn:hover { background: #111; color: #fff; }
+  .voucher-btn:disabled { border-color: #D8D8D2; color: #8E8E88; cursor: not-allowed; background: #fff; }
+  .voucher-msg { display: none; font-size: 13.5px; margin-top: 10px; line-height: 1.55; }
+  .voucher-msg.error { color: #B3261E; }
+  .voucher-msg.ok { color: #2E7D32; }
+  .voucher-applied { display: none; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: #F1F8E9; border: 1px solid #C5E1A5; border-radius: 14px; padding: 14px 18px; font-size: 14px; }
+  .voucher-applied .code { font-family: 'JetBrains Mono', monospace; font-weight: 600; letter-spacing: 0.04em; }
+  .voucher-applied .cut { color: #2E7D32; font-weight: 600; }
+  .voucher-cancel { font: inherit; font-size: 13px; color: #B3261E; background: none; border: none; cursor: pointer; padding: 4px 0; }
   .co-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
   .co-field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 6px; }
   .co-field input { width: 100%; font: inherit; font-size: 14.5px; padding: 11px 14px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; }
@@ -115,7 +131,9 @@
   .cart-remove { font: inherit; font-size: 12px; color: #B3261E; background: none; border: none; cursor: pointer; padding: 4px 0 0; }
   .cart-empty { font-size: 14px; line-height: 1.6; color: #767672; padding: 12px 0; }
   .drawer-foot { padding: 18px 22px 22px; border-top: 1px solid #E5E5E0; }
-  .drawer-foot .row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  .drawer-foot .row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .drawer-foot .row.discount { color: #2E7D32; font-size: 14px; }
+  .drawer-foot .row.total { border-top: 1px solid #E5E5E0; padding-top: 10px; margin-bottom: 14px; }
   .drawer-foot .cta { width: 100%; text-align: center; }
   .drawer-foot .note { font-size: 12px; color: #8E8E88; line-height: 1.55; margin-top: 10px; text-align: center; }
   @media (max-width: 860px) { .flow ol { grid-template-columns: 1fr 1fr; } .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .checkout { padding: 22px; } }
@@ -165,6 +183,18 @@
     <h2 style="margin-top:8px">Bayar QRIS, aktif otomatis</h2>
     <p class="hint">Isi nama dan email. Kolom <strong>Machine ID</strong> hanya muncul bila keranjang berisi plugin lisensi — Machine ID tampil di jendela aktivasi plugin. Scan QRIS dari e-wallet/m-banking apa pun; kode lisensi dan tautan unduhan muncul di sini setelah lunas.</p>
     <div class="summary" id="summary"></div>
+    <div class="voucher" id="voucher-box">
+      <label for="voucher-code">PUNYA VOUCHER / KUPON?</label>
+      <div class="voucher-row" id="voucher-input-row">
+        <input id="voucher-code" type="text" placeholder="Masukkan kode voucher" autocomplete="off" />
+        <button class="voucher-btn" id="voucher-apply" type="button">Pakai</button>
+      </div>
+      <div class="voucher-applied" id="voucher-applied">
+        <span>Voucher <span class="code" id="voucher-applied-code"></span> terpasang — potongan <span class="cut" id="voucher-applied-cut"></span></span>
+        <button class="voucher-cancel" id="voucher-cancel" type="button">Batalkan voucher</button>
+      </div>
+      <p class="voucher-msg" id="voucher-msg" role="status"></p>
+    </div>
     <form id="co-form" novalidate>
       <div class="co-grid">
         <div class="co-field"><label for="co-name">NAMA</label><input id="co-name" name="name" type="text" autocomplete="name" required /></div>
@@ -216,6 +246,8 @@
   <div class="drawer-items" id="drawer-items"></div>
   <div class="drawer-foot">
     <div class="row"><span>Subtotal</span><span id="cart-subtotal">Rp0</span></div>
+    <div class="row discount" id="cart-discount-row" style="display:none"><span id="cart-discount-label">Potongan voucher</span><span id="cart-discount">−Rp0</span></div>
+    <div class="row total"><span>Total</span><span id="cart-total">Rp0</span></div>
     <button class="cta" id="cart-checkout" type="button">Checkout →</button>
     <p class="note">Bayar QRIS — lisensi terikat 1 PC, unduhan digital langsung setelah lunas.</p>
   </div>
@@ -254,6 +286,12 @@
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem('yf-store-cart') || '[]'); } catch (e) { cart = []; }
   cart = cart.filter(function (id) { return PRODUCTS.some(function (p) { return p.id === id; }); });
+  // Voucher terpasang: { code, type, value, min_spend_idr } dari server.
+  // Potongan tampilan dihitung ulang tiap keranjang berubah (cermin rumus
+  // server); checkout tetap memvalidasi ulang di server.
+  var appliedVoucher = null;
+  try { appliedVoucher = JSON.parse(localStorage.getItem('yf-store-voucher') || 'null'); } catch (e) { appliedVoucher = null; }
+  if (!appliedVoucher || !appliedVoucher.code) appliedVoucher = null;
 
   var grid = document.getElementById('grid');
   var empty = document.getElementById('empty');
@@ -265,6 +303,57 @@
   function byId(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
   function cartTotal() {
     return cart.reduce(function (sum, id) { return sum + byId(id).price_idr; }, 0);
+  }
+  function voucherDiscount() {
+    if (!appliedVoucher) return 0;
+    var subtotal = cartTotal();
+    var discount = appliedVoucher.type === 'percent'
+      ? Math.floor(subtotal * Math.min(100, Math.max(0, appliedVoucher.value)) / 100)
+      : Math.max(0, Math.floor(appliedVoucher.value));
+    return Math.min(discount, subtotal);
+  }
+  function finalTotal() {
+    return Math.max(0, cartTotal() - voucherDiscount());
+  }
+  function saveVoucher() {
+    try {
+      if (appliedVoucher) localStorage.setItem('yf-store-voucher', JSON.stringify(appliedVoucher));
+      else localStorage.removeItem('yf-store-voucher');
+    } catch (e) {}
+  }
+  function voucherMsg(text, kind) {
+    var msg = document.getElementById('voucher-msg');
+    msg.textContent = text || '';
+    msg.className = 'voucher-msg' + (kind ? ' ' + kind : '');
+    msg.style.display = text ? 'block' : 'none';
+  }
+  // Keranjang berubah: voucher yang tak lagi memenuhi minimal belanja
+  // dibatalkan terbuka (bukan diam-diam tetap tampil memotong).
+  function recheckVoucher() {
+    if (appliedVoucher && cart.length
+        && cartTotal() < (appliedVoucher.min_spend_idr || 0)) {
+      var code = appliedVoucher.code;
+      var minSpend = appliedVoucher.min_spend_idr || 0;
+      appliedVoucher = null;
+      saveVoucher();
+      voucherMsg('Voucher ' + code + ' dibatalkan — belanja di bawah minimal '
+        + rupiah(minSpend) + '.', 'error');
+    }
+  }
+  function renderVoucher() {
+    var inputRow = document.getElementById('voucher-input-row');
+    var appliedBox = document.getElementById('voucher-applied');
+    if (appliedVoucher) {
+      inputRow.style.display = 'none';
+      appliedBox.style.display = 'flex';
+      document.getElementById('voucher-applied-code').textContent = appliedVoucher.code;
+      document.getElementById('voucher-applied-cut').textContent = '−' + rupiah(voucherDiscount());
+    } else {
+      inputRow.style.display = '';
+      appliedBox.style.display = 'none';
+    }
+    document.getElementById('voucher-apply').disabled = !cart.length;
+    document.getElementById('voucher-code').disabled = !cart.length;
   }
   function cartNeedsMachine() {
     return cart.some(function (id) { return byId(id).type === 'license'; });
@@ -350,8 +439,18 @@
         btn.addEventListener('click', function () { removeFromCart(btn.getAttribute('data-remove')); });
       });
     }
+    recheckVoucher();
     document.getElementById('cart-subtotal').textContent = rupiah(cartTotal());
+    var discount = voucherDiscount();
+    document.getElementById('cart-discount-row').style.display = discount ? '' : 'none';
+    if (discount) {
+      document.getElementById('cart-discount-label').textContent =
+        'Potongan voucher (' + appliedVoucher.code + ')';
+      document.getElementById('cart-discount').textContent = '−' + rupiah(discount);
+    }
+    document.getElementById('cart-total').textContent = rupiah(finalTotal());
     document.getElementById('cart-checkout').disabled = !cart.length;
+    renderVoucher();
     renderSummary();
   }
 
@@ -360,16 +459,24 @@
     if (!cart.length) {
       box.innerHTML = '<p class="kosong">Keranjang kosong — tambahkan produk dari katalog di atas dulu.</p>';
     } else {
+      var discount = voucherDiscount();
       box.innerHTML = cart.map(function (id) {
         var p = byId(id);
         return '<div class="row"><span>' + p.name + ' <span style="color:#8E8E88">(' + TYPE_LABEL[p.type] + ')</span></span><span>' + rupiah(p.price_idr) + '</span></div>';
       }).join('') +
-      '<div class="row total"><span>Total</span><span>' + rupiah(cartTotal()) + '</span></div>';
+      '<div class="row"><span>Subtotal</span><span>' + rupiah(cartTotal()) + '</span></div>' +
+      (discount
+        ? '<div class="row discount"><span>Potongan voucher (' + appliedVoucher.code + ')</span><span>−' + rupiah(discount) + '</span></div>'
+        : '') +
+      '<div class="row total"><span>Total</span><span>' + rupiah(finalTotal()) + '</span></div>';
     }
     document.getElementById('machine-field').style.display = cartNeedsMachine() ? '' : 'none';
     var submit = document.getElementById('co-submit');
-    submit.disabled = !cart.length;
-    submit.textContent = cart.length ? 'Bayar ' + rupiah(cartTotal()) + ' via QRIS →' : 'Bayar via QRIS →';
+    var totalZero = cart.length && finalTotal() <= 0;
+    submit.disabled = !cart.length || totalZero;
+    submit.textContent = totalZero
+      ? 'Total Rp0 — hubungi WhatsApp'
+      : (cart.length ? 'Bayar ' + rupiah(finalTotal()) + ' via QRIS →' : 'Bayar via QRIS →');
   }
 
   function addToCart(id) {
@@ -398,6 +505,59 @@
   document.getElementById('search').addEventListener('input', function (ev) {
     query = ev.target.value.trim().toLowerCase();
     renderGrid();
+  });
+
+  // ---------- voucher ----------
+  function applyVoucher() {
+    var input = document.getElementById('voucher-code');
+    var code = input.value.trim().toUpperCase();
+    if (!cart.length) { voucherMsg('Tambahkan produk ke keranjang dulu, lalu pakai voucher.', 'error'); return; }
+    if (!code) { voucherMsg('Masukkan kode voucher dulu.', 'error'); return; }
+    var btn = document.getElementById('voucher-apply');
+    btn.disabled = true;
+    btn.textContent = 'Memeriksa…';
+    fetch('/api/voucher', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        code: code,
+        items: cart.map(function (id) { return { id: id }; })
+      })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        btn.textContent = 'Pakai';
+        if (!res.ok || !res.data.valid) {
+          // Kode salah/kedaluwarsa: total tidak berubah.
+          voucherMsg(res.data.error || 'Kode voucher tidak dikenal atau tidak aktif.', 'error');
+          renderVoucher();
+          return;
+        }
+        appliedVoucher = {
+          code: res.data.code, type: res.data.type, value: res.data.value,
+          min_spend_idr: res.data.min_spend_idr || 0
+        };
+        saveVoucher();
+        input.value = '';
+        voucherMsg('Voucher ' + appliedVoucher.code + ' terpasang — hemat '
+          + rupiah(res.data.discount) + '.', 'ok');
+        renderCart();
+      })
+      .catch(function () {
+        btn.textContent = 'Pakai';
+        voucherMsg('Gagal memeriksa voucher. Coba lagi.', 'error');
+        renderVoucher();
+      });
+  }
+  document.getElementById('voucher-apply').addEventListener('click', applyVoucher);
+  document.getElementById('voucher-code').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); applyVoucher(); }
+  });
+  document.getElementById('voucher-cancel').addEventListener('click', function () {
+    appliedVoucher = null;
+    saveVoucher();
+    voucherMsg('Voucher dibatalkan.', '');
+    renderCart();
   });
 
   // Pengaman peluncuran per produk lisensi: selama file plugin belum
@@ -459,7 +619,10 @@
       .then(function (data) {
         if (data.status === 'paid') {
           cart = [];
+          appliedVoucher = null;
           saveCart();
+          saveVoucher();
+          voucherMsg('', '');
           renderGrid();
           renderCart();
           renderSuccess(data);
@@ -484,6 +647,7 @@
       email: document.getElementById('co-email').value.trim(),
       items: cart.map(function (id) { return { id: id }; })
     };
+    if (appliedVoucher) payload.voucher_code = appliedVoucher.code;
     if (cartNeedsMachine()) {
       payload.machine_id = document.getElementById('co-machine').value.trim().toUpperCase();
       if (!payload.machine_id) { showError('Isi Machine ID dari jendela aktivasi plugin dulu.'); return; }

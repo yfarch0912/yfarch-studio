@@ -31,6 +31,44 @@ produk/harga; produk hanya masuk setelah user mengirim file + harga.
 4. Jalankan `node tools/test-checkout.js` dan `node tools/test-store-page.js`.
 5. Commit per berkas + push. Deploy hanya dengan persetujuan user.
 
+## Voucher / kupon
+
+Kotak input voucher ada di bagian checkout halaman Store. Pembeli
+memasukkan kode, menekan **Pakai**, dan melihat subtotal, potongan, dan
+total akhir terpisah; voucher bisa dibatalkan/diganti sebelum bayar.
+
+**Belum ada kode voucher aktif.** Kode hanya dibuat setelah user
+menentukan: kode, tipe potongan (persen atau nominal Rp), nilai,
+minimal belanja (opsional), dan tanggal kedaluwarsa (opsional) — user
+cukup menyebutkan itu, agen yang memasang.
+
+Cara memasang (agen): tambahkan entri ke `VOUCHERS` di `api/_lib.js`:
+
+```js
+'KODEKAMU': {
+  code: 'KODEKAMU', type: 'percent', value: 10, // persen 1–100
+  min_spend_idr: 0, expires_at: null, active: true,
+},
+// atau nominal: { type: 'nominal', value: 50000, min_spend_idr: 200000,
+//                 expires_at: '2026-12-31', active: true }
+```
+
+Lalu jalankan kedua uji, commit, push, deploy dengan persetujuan user.
+Menonaktifkan kode: ubah `active: false` (atau hapus entrinya).
+
+Perilaku server:
+
+- `POST /api/voucher` memvalidasi kode terhadap subtotal katalog untuk
+  pratinjau potongan; `api/checkout.js` memvalidasi ulang sebelum
+  membuat tagihan — potongan kiriman klien tidak pernah dipercaya.
+- Kode salah/nonaktif/kedaluwarsa/di bawah minimal belanja ditolak
+  dengan pesan jelas; total tidak berubah dan tagihan tidak dibuat.
+- Potongan tidak melebihi subtotal (total lantai Rp0). Total akhir
+  Rp0 ditolak checkout QRIS dengan pesan (alur lisensi/unduhan
+  bergantung pembayaran lunas) — pembeli diarahkan ke WhatsApp.
+- Order menyimpan `subtotal`, `voucher_code`, `voucher_discount`, dan
+  `amount` (total akhir = nominal tagihan Sakupay sebelum kode unik).
+
 ## Catatan perilaku
 
 - Harga dari klien selalu diabaikan server; total = jumlah harga katalog.

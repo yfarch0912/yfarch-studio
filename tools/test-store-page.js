@@ -25,6 +25,26 @@ function load(headStatus) {
         if (opts.method === 'HEAD') {
           return Promise.resolve({ status: headStatus, ok: headStatus === 200 });
         }
+        if (String(url).includes('/api/voucher')) {
+          // Mock validasi server: HEMAT10 = persen 10 (fixture uji UI,
+          // bukan kode voucher aktif di server).
+          const body = JSON.parse(opts.body || '{}');
+          if (String(body.code).toUpperCase() === 'HEMAT10') {
+            return Promise.resolve({
+              status: 200, ok: true,
+              json: () => Promise.resolve({
+                valid: true, code: 'HEMAT10', type: 'percent', value: 10,
+                min_spend_idr: 0, subtotal: 65000, discount: 6500, total: 58500,
+              }),
+            });
+          }
+          return Promise.resolve({
+            status: 400, ok: false,
+            json: () => Promise.resolve({
+              valid: false, error: 'Kode voucher tidak dikenal atau tidak aktif.',
+            }),
+          });
+        }
         return Promise.reject(new Error('fetch tak terduga di smoke: ' + url));
       };
       window.HTMLElement.prototype.scrollIntoView = function () {};
@@ -89,6 +109,44 @@ function load(headStatus) {
     && doc.getElementById('machine-field').style.display !== 'none');
   ok('tombol checkout menyebut total',
     doc.getElementById('co-submit').textContent.includes('Rp65.000'));
+
+  // --- voucher: kotak input, kode salah, terapkan, batalkan ---
+  const voucherInput = doc.getElementById('voucher-code');
+  ok('kotak input voucher + tombol Pakai ada',
+    !!voucherInput && !!doc.getElementById('voucher-apply')
+    && doc.getElementById('voucher-apply').textContent.includes('Pakai'));
+  voucherInput.value = 'SALAH';
+  doc.getElementById('voucher-apply').click();
+  await tick();
+  ok('voucher salah: pesan jelas, total tidak berubah',
+    doc.getElementById('voucher-msg').textContent.includes('tidak dikenal')
+    && doc.getElementById('summary').textContent.includes('Rp65.000')
+    && !doc.getElementById('summary').textContent.includes('Potongan voucher'));
+  voucherInput.value = 'hemat10';
+  doc.getElementById('voucher-apply').click();
+  await tick();
+  ok('voucher terpasang: kode + potongan tampil',
+    doc.getElementById('voucher-applied').style.display === 'flex'
+    && doc.getElementById('voucher-applied-code').textContent === 'HEMAT10'
+    && doc.getElementById('voucher-applied-cut').textContent.includes('Rp6.500'));
+  ok('ringkasan: subtotal, potongan, total terpisah',
+    doc.getElementById('summary').textContent.includes('Subtotal')
+    && doc.getElementById('summary').textContent.includes('Potongan voucher (HEMAT10)')
+    && doc.getElementById('summary').textContent.includes('−Rp6.500')
+    && doc.getElementById('summary').textContent.includes('Rp58.500'));
+  ok('keranjang drawer: potongan + total akhir',
+    doc.getElementById('cart-discount').textContent.includes('Rp6.500')
+    && doc.getElementById('cart-total').textContent === 'Rp58.500'
+    && doc.getElementById('cart-subtotal').textContent === 'Rp65.000');
+  ok('tombol bayar menyebut total setelah voucher',
+    doc.getElementById('co-submit').textContent.includes('Rp58.500'));
+  doc.getElementById('voucher-cancel').click();
+  ok('voucher dibatalkan: total kembali Rp65.000',
+    doc.getElementById('voucher-applied').style.display === 'none'
+    && doc.getElementById('cart-total').textContent === 'Rp65.000'
+    && doc.getElementById('co-submit').textContent.includes('Rp65.000')
+    && !doc.getElementById('summary').textContent.includes('Potongan voucher'));
+
   doc.querySelector('[data-remove="yf-eztexture"]').click();
   ok('hapus item: keranjang kosong + subtotal Rp0',
     doc.getElementById('cart-count').textContent === '0'
