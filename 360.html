@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>360 View — YFArchitect Studio · Tur 3D Bangunan dari File SketchUp</title>
+<meta name="description" content="Unggah file SketchUp (.skp) atau GLB, lalu putar 360° dan berjalan di dalam desain bangunan Anda langsung di browser. File diproses di perangkat Anda, tidak dikirim ke server." />
+<link rel="canonical" href="https://yfarchstudio.web.id/360" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="360 View — YFArchitect Studio" />
+<meta property="og:description" content="Tur 360° dan walkthrough desain 3D bangunan dari file .skp/.glb, langsung di browser." />
+<meta property="og:url" content="https://yfarchstudio.web.id/360" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111111; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; }
+  header { padding: 22px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 600; letter-spacing: -.02em; color: #111; text-decoration: none; font-size: 16px; }
+  .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .back { font-size: 13.5px; color: #44443E; text-decoration: none; border: 1px solid #D8D8D2; border-radius: 99px; padding: 7px 16px; background: #fff; }
+  .back:hover { border-color: #111; }
+  .tutor-btn { font: inherit; font-size: 13.5px; font-weight: 600; color: #111; background: #C2FF0A; border: 1px solid #111; border-radius: 99px; padding: 7px 18px; cursor: pointer; }
+  .hero { padding: 36px 0 22px; }
+  h1 { font-size: clamp(30px, 4.6vw, 50px); font-weight: 500; letter-spacing: -.03em; line-height: 1.12; margin: 12px 0 14px; }
+  h1 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .hero p { font-size: 16px; line-height: 1.65; color: #44443E; max-width: 680px; }
+  .stage { position: relative; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #DCE9EE 0%, #EFF2EC 55%, #E4E7DC 100%); border: 1px solid #E0E0D8; height: min(72vh, 640px); min-height: 440px; box-shadow: 0 24px 60px rgba(20,24,16,.10); }
+  .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .stage.dragging { outline: 3px dashed #111; outline-offset: -14px; }
+  .drop-hint { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(246,245,240,.82); z-index: 6; pointer-events: none; }
+  .stage.dragging .drop-hint { display: flex; }
+  .drop-hint span { font-weight: 600; font-size: 18px; background: #111; color: #fff; padding: 14px 26px; border-radius: 99px; }
+  .panel { position: absolute; z-index: 5; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border: 1px solid rgba(17,17,17,.08); border-radius: 18px; box-shadow: 0 10px 30px rgba(20,24,16,.12); padding: 12px; }
+  .panel-modes { top: 14px; left: 14px; display: flex; flex-direction: column; gap: 10px; max-width: calc(100% - 28px); }
+  .seg { display: flex; background: #EDEDE6; border-radius: 99px; padding: 3px; gap: 3px; }
+  .seg button { font: inherit; font-size: 13px; font-weight: 600; border: none; background: transparent; color: #55554E; border-radius: 99px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
+  .seg button.active { background: #111; color: #fff; }
+  .seg.quality button.active { background: #C2FF0A; color: #111; }
+  .seg-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; margin: 0 4px 5px; }
+  .panel-actions { right: 14px; top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .act { font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 10px 18px; cursor: pointer; border: 1px solid #111; background: #fff; color: #111; text-align: center; }
+  .act.primary { background: #C2FF0A; }
+  .act.on { background: #111; color: #fff; }
+  .panel-info { left: 14px; bottom: 14px; max-width: min(430px, calc(100% - 28px)); font-size: 13px; line-height: 1.55; color: #44443E; }
+  .panel-info strong { color: #111; }
+  .sun-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .sun-row label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; }
+  .sun-row input { flex: 1; accent-color: #111; }
+  .status { position: absolute; z-index: 7; left: 50%; bottom: 18px; transform: translateX(-50%); background: #111; color: #fff; font-size: 13.5px; font-weight: 500; border-radius: 99px; padding: 11px 20px; display: none; max-width: calc(100% - 32px); text-align: center; }
+  .status.show { display: block; }
+  .status.error { background: #8F1D1D; }
+  .joystick { position: absolute; z-index: 5; right: 22px; bottom: 22px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,.35); border: 1.5px solid rgba(17,17,17,.25); display: none; touch-action: none; }
+  .joystick .nub { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(17,17,17,.85); }
+  body.walk .joystick { display: block; }
+  .below { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; padding: 22px 0 8px; }
+  .note { background: #fff; border: 1px solid #E5E5E0; border-radius: 20px; padding: 22px; }
+  .note h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 8px; }
+  .note p { font-size: 14px; line-height: 1.65; color: #44443E; }
+  footer { padding: 34px 0 44px; font-size: 13px; color: #767672; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer a { color: #44443E; }
+  .modal-back { position: fixed; inset: 0; background: rgba(17,17,17,.55); z-index: 50; display: none; align-items: center; justify-content: center; padding: 18px; }
+  .modal-back.open { display: flex; }
+  .modal { background: #FDFCF8; border-radius: 24px; max-width: 640px; width: 100%; max-height: 88vh; overflow: auto; padding: 30px 30px 26px; }
+  .modal h2 { font-size: 26px; font-weight: 500; letter-spacing: -.02em; margin: 8px 0 6px; }
+  .modal h2 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .modal .sub { font-size: 14.5px; color: #55554E; line-height: 1.6; margin-bottom: 18px; }
+  .step { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid #E9E9E1; }
+  .step .no { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #C2FF0A; border: 1px solid #111; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .step h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 4px; }
+  .step p { font-size: 14px; line-height: 1.65; color: #44443E; }
+  .step kbd { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #EDEDE6; border: 1px solid #D8D8D2; border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; }
+  .modal-close { margin-top: 20px; width: 100%; font: inherit; font-size: 15px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 99px; padding: 14px; cursor: pointer; }
+  @media (max-width: 640px) {
+    .stage { height: 68vh; min-height: 480px; border-radius: 18px; }
+    .panel-actions { top: auto; bottom: 14px; right: 14px; flex-direction: row; }
+    body.walk .panel-actions { bottom: 150px; }
+    .panel-info { display: none; }
+    .seg button { padding: 8px 12px; font-size: 12.5px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header><div class="wrap topbar">
+  <a class="brand" href="/">YFArchitect Studio</a>
+  <div class="top-actions">
+    <a class="back" href="/">← Beranda</a>
+    <a class="back" href="/plugins">Store</a>
+    <button class="tutor-btn" id="tutor-open" type="button">? Tutorial</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="meta">360 View · Tur 3D Bangunan</span>
+    <h1>Putar, lalu <em>masuk ke dalam</em> desain Anda</h1>
+    <p>Unggah file SketchUp (<strong>.skp</strong>) atau <strong>.glb</strong> desain yang sudah jadi, lalu nikmati tur 360° dan walkthrough setinggi mata. File diproses di browser Anda — <strong>tidak dikirim ke server</strong>. Di bawah ini model contoh; ganti dengan file Anda kapan pun.</p>
+  </section>
+
+  <section class="stage" id="stage" aria-label="Penampil 3D">
+    <div class="drop-hint"><span>Lepaskan file .skp / .glb di sini</span></div>
+
+    <div class="panel panel-modes">
+      <div>
+        <div class="seg-label">Mode</div>
+        <div class="seg" id="mode-seg">
+          <button type="button" data-mode="orbit" class="active">⟳ Orbit 360°</button>
+          <button type="button" data-mode="walk">🚶 Walkthrough</button>
+        </div>
+      </div>
+      <div>
+        <div class="seg-label">Kualitas gambar</div>
+        <div class="seg quality" id="quality-seg">
+          <button type="button" data-q="realistik">Realistik</button>
+          <button type="button" data-q="medium" class="active">Medium</button>
+          <button type="button" data-q="ringan">Ringan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-actions">
+      <button class="act primary" id="upload-btn" type="button">⬆ Unggah .skp / .glb</button>
+      <button class="act" id="tour-btn" type="button">▶ Tur otomatis</button>
+      <button class="act" id="full-btn" type="button">⛶ Layar penuh</button>
+    </div>
+
+    <div class="panel panel-info">
+      <strong id="model-name">Model contoh — rumah sederhana</strong><br />
+      <span id="model-info">Seret untuk memutar · scroll untuk zoom · klik kanan-seret untuk geser. Atau jatuhkan file .skp/.glb ke sini.</span>
+      <div class="sun-row"><label for="sun">Matahari</label><input id="sun" type="range" min="0" max="100" value="62" /></div>
+    </div>
+
+    <div class="joystick" id="joystick" aria-label="Joystick jalan"><div class="nub" id="joy-nub"></div></div>
+    <div class="status" id="status" role="status"></div>
+    <input type="file" id="file-input" accept=".skp,.glb,.gltf" hidden />
+  </section>
+
+  <section class="below">
+    <div class="note"><h2>File Anda tetap di perangkat Anda</h2><p>Model dibaca dan digambar sepenuhnya di browser ini. Tidak ada unggahan ke server kami, jadi desain klien tidak berpindah tangan. Batas ukuran file 60 MB.</p></div>
+    <div class="note"><h2>Seberapa realistis hasilnya?</h2><p>Semakin bagus material dan tekstur di SketchUp, semakin bagus tampilannya di sini — preset Realistik menambah bayangan lembut dan pencahayaan matahari. Ini penampil interaktif, bukan render foto; untuk gambar presentasi tetap gunakan render studio.</p></div>
+    <div class="note"><h2>Mau desainnya kami yang buat?</h2><p>Kirim kebutuhan Anda, kami rancang bangunannya — dan Anda bisa meninjau hasilnya di halaman ini. <a href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20konsultasi%20desain%20dan%20melihatnya%20di%20360%20View." target="_blank" rel="noopener">Chat WhatsApp →</a></p></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>© YFArchitect Studio · Probolinggo</span>
+  <span><a href="/">Beranda</a> · <a href="/plugins">Store</a> · <a href="/artikel">Artikel/Jurnal</a></span>
+</footer>
+
+<div class="modal-back" id="tutor-back" role="dialog" aria-modal="true" aria-labelledby="tutor-title">
+  <div class="modal">
+    <span class="meta">Tutorial · 360 View</span>
+    <h2 id="tutor-title">Cara memakai <em>360 View</em></h2>
+    <p class="sub">Tidak perlu install apa pun. Semua berjalan di browser HP atau komputer Anda, dan file Anda tidak dikirim ke server.</p>
+    <div class="step"><div class="no">1</div><div><h3>Unggah file desain</h3><p>Klik tombol <strong>⬆ Unggah .skp / .glb</strong>, atau seret file dari folder lalu jatuhkan ke area 3D. File SketchUp (.skp) dan GLB sama-sama bisa. Tunggu sebentar sampai model muncul menggantikan model contoh.</p></div></div>
+    <div class="step"><div class="no">2</div><div><h3>Mode Orbit 360° — memutari bangunan</h3><p><strong>Komputer:</strong> seret untuk memutar, scroll untuk zoom, klik kanan + seret untuk menggeser. <strong>HP:</strong> usap satu jari untuk memutar, cubit dua jari untuk zoom. Tombol <strong>▶ Tur otomatis</strong> memutar kamera sendiri, enak untuk presentasi.</p></div></div>
+    <div class="step"><div class="no">3</div><div><h3>Mode Walkthrough — berjalan di dalam</h3><p>Kamera turun setinggi mata (±1,6 m). <strong>Komputer:</strong> jalan dengan tombol <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau tombol panah, seret mouse untuk menoleh. <strong>HP:</strong> dorong joystick di kanan bawah untuk jalan, usap layar untuk menoleh. Kembali kapan pun lewat tombol Orbit.</p></div></div>
+    <div class="step"><div class="no">4</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore.</p></div></div>
+    <div class="step"><div class="no">5</div><div><h3>Tips agar hasil bagus</h3><p>Beri material dan tekstur pada permukaan di SketchUp (dinding, lantai, atap) — penampil ini menampilkan apa yang ada di model. Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
+    <button class="modal-close" id="tutor-close" type="button">Mengerti, mulai melihat</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+let statusTimer = null;
+function showStatus(msg, isError = false, sticky = false) {
+  statusEl.textContent = msg;
+  statusEl.className = 'status show' + (isError ? ' error' : '');
+  clearTimeout(statusTimer);
+  if (!sticky) statusTimer = setTimeout(() => statusEl.classList.remove('show'), 4200);
+}
+
+// ---------- Renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe9ec);
+scene.fog = new THREE.Fog(0xdfe9ec, 90, 260);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 600);
+camera.position.set(16, 10, 18);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.target.set(0, 2, 0);
+
+const hemi = new THREE.HemisphereLight(0xeaf2ff, 0x9a927e, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2dd, 2.6);
+sun.castShadow = true;
+scene.add(sun); scene.add(sun.target);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
+fill.position.set(-30, 20, -25);
+scene.add(fill);
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(140, 48),
+  new THREE.MeshStandardMaterial({ color: 0xb9c2a8, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+function setSun(t) { // t 0..1 pagi..sore
+  const ang = Math.PI * (0.08 + 0.84 * t);
+  const elev = Math.sin(ang);
+  sun.position.set(Math.cos(ang) * 60, 12 + elev * 55, 34);
+  sun.intensity = 1.1 + elev * 1.9;
+  sun.color.setHSL(0.09 + elev * 0.035, 0.55 - elev * 0.25, 0.72 + elev * 0.14);
+  hemi.intensity = 0.55 + elev * 0.55;
+}
+setSun(0.62);
+document.getElementById('sun').addEventListener('input', e => setSun(e.target.value / 100));
+
+// ---------- Model contoh prosedural ----------
+function box(w, h, d, color, x, y, z, rough = 0.85) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({ color, roughness: rough }));
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function buildExample() {
+  const g = new THREE.Group();
+  g.add(box(10, 0.3, 8, 0xd8d2c4, 0, 0.15, 0));                 // plat
+  g.add(box(6.4, 3.1, 5.6, 0xf3efe4, -1.2, 1.85, 0));           // badan utama
+  g.add(box(3.4, 2.5, 4.4, 0xe7ddc9, 3.1, 1.55, 0.4));          // sayap
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a4238, roughness: 0.9 });
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(5.4, 2.2, 4), roofMat);
+  roof.position.set(-1.2, 4.5, 0); roof.rotation.y = Math.PI / 4; roof.scale.set(1.15, 1, 1);
+  roof.castShadow = true; g.add(roof);
+  const roof2 = new THREE.Mesh(new THREE.ConeGeometry(3.6, 1.7, 4), roofMat);
+  roof2.position.set(3.1, 3.65, 0.4); roof2.rotation.y = Math.PI / 4; roof2.castShadow = true; g.add(roof2);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x9fc4d4, roughness: 0.12, metalness: 0.35 });
+  [[-3.2, 1.9, 2.82, 1.5, 1.5], [-0.6, 1.9, 2.82, 1.5, 1.5], [3.1, 1.6, 2.62, 1.9, 1.4]].forEach(([x, y, z, w, h]) => {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), glass);
+    win.position.set(x, y, z); g.add(win);
+  });
+  g.add(box(1.1, 2.2, 0.08, 0x6b4a2f, 1.4, 1.4, 2.82, 0.7));    // pintu
+  g.add(box(4.6, 0.12, 1.6, 0x8a6b48, -1.2, 3.15, 3.4, 0.8));   // kanopi teras
+  [[-3.2, 4.05], [0.8, 4.05]].forEach(([x, z]) => g.add(box(0.14, 3.0, 0.14, 0x3c3833, x, 1.65, z)));
+  const trunk = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 1 });
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x5d7d43, roughness: 1 });
+  [[-7.5, 3.5], [7.8, -2.5], [-6.8, -4.2]].forEach(([x, z]) => {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.8, 8), trunk);
+    t.position.set(x, 0.9, z); t.castShadow = true; g.add(t);
+    const c = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 16), leaf);
+    c.position.set(x, 2.9, z); c.castShadow = true; g.add(c);
+  });
+  return g;
+}
+
+let currentModel = buildExample();
+scene.add(currentModel);
+let modelCenter = new THREE.Vector3(0, 2, 0);
+let modelSize = 14;
+
+function frameModel(obj) {
+  const bb = new THREE.Box3().setFromObject(obj);
+  const size = bb.getSize(new THREE.Vector3());
+  const center = bb.getCenter(new THREE.Vector3());
+  modelCenter = center.clone();
+  modelSize = Math.max(size.x, size.y, size.z, 2);
+  // turunkan model ke tanah bila melayang/terbenam jauh
+  if (Math.abs(bb.min.y) > 0.01 && bb.min.y > -modelSize) {
+    obj.position.y -= bb.min.y;
+    center.y -= bb.min.y;
+    modelCenter = center.clone();
+  }
+  const dist = modelSize * 1.55;
+  camera.position.set(center.x + dist * 0.75, center.y + dist * 0.45, center.z + dist * 0.85);
+  controls.target.copy(center);
+  controls.minDistance = modelSize * 0.08;
+  controls.maxDistance = modelSize * 6;
+  const sc = sun.shadow.camera;
+  const r = modelSize * 1.1;
+  sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 220;
+  sc.updateProjectionMatrix();
+  sun.target.position.copy(center);
+  ground.position.set(center.x, Math.min(0, bb.min.y) - 0.01, center.z);
+  let tris = 0, objs = 0;
+  obj.traverse(o => {
+    if (o.isMesh) {
+      objs++;
+      const geo = o.geometry;
+      tris += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+      o.castShadow = true; o.receiveShadow = true;
+    }
+  });
+  return { tris: Math.round(tris), objs };
+}
+let info = frameModel(currentModel);
+updateInfo('Model contoh — rumah sederhana', info);
+
+function updateInfo(name, inf) {
+  document.getElementById('model-name').textContent = name;
+  document.getElementById('model-info').textContent =
+    inf.objs.toLocaleString('id-ID') + ' objek · ' + inf.tris.toLocaleString('id-ID') +
+    ' segitiga. Seret untuk memutar, atau jatuhkan file .skp/.glb untuk mengganti.';
+}
+
+function replaceModel(obj, name) {
+  scene.remove(currentModel);
+  currentModel.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } });
+  currentModel = obj;
+  scene.add(obj);
+  info = frameModel(obj);
+  updateInfo(name, info);
+  setMode('orbit');
+  showStatus('Model dimuat: ' + name);
+}
+
+// ---------- Unggah file ----------
+const MAX_MB = 60;
+const fileInput = document.getElementById('file-input');
+document.getElementById('upload-btn').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) loadFile(fileInput.files[0]); fileInput.value = ''; });
+['dragenter', 'dragover'].forEach(ev => stage.addEventListener(ev, e => { e.preventDefault(); stage.classList.add('dragging'); }));
+['dragleave', 'drop'].forEach(ev => stage.addEventListener(ev, e => { e.preventDefault(); stage.classList.remove('dragging'); }));
+stage.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+
+async function loadFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['skp', 'glb', 'gltf'].includes(ext)) {
+    showStatus('Format tidak didukung. Gunakan file .skp atau .glb.', true); return;
+  }
+  if (file.size > MAX_MB * 1024 * 1024) {
+    showStatus('File terlalu besar (' + (file.size / 1048576).toFixed(0) + ' MB, batas ' + MAX_MB + ' MB). Kecilkan model atau ekspor GLB.', true); return;
+  }
+  showStatus('Membaca ' + file.name + ' di browser Anda…', false, true);
+  try {
+    const buf = await file.arrayBuffer();
+    let glbBuf = buf;
+    if (ext === 'skp') {
+      const { SkpFile, toGLB } = await import('https://esm.sh/openskp@1.8.0');
+      const sceneData = new SkpFile(buf).buildScene();
+      const glb = toGLB(sceneData);
+      glbBuf = glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength);
+    }
+    const gltf = await new GLTFLoader().parseAsync(glbBuf, '');
+    replaceModel(gltf.scene, file.name);
+  } catch (err) {
+    console.error(err);
+    showStatus('File gagal dibuka. Coba ekspor dari SketchUp ke GLB, lalu unggah file GLB-nya.', true);
+  }
+}
+
+// ---------- Mode orbit / walkthrough ----------
+let mode = 'orbit';
+const walk = { yaw: 0, pitch: 0, keys: {}, joy: { x: 0, y: 0 } };
+const modeSeg = document.getElementById('mode-seg');
+function setMode(m) {
+  mode = m;
+  document.body.classList.toggle('walk', m === 'walk');
+  modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  controls.enabled = m === 'orbit';
+  controls.autoRotate = false;
+  document.getElementById('tour-btn').classList.remove('on');
+  if (m === 'walk') {
+    const start = modelCenter.clone();
+    start.z += modelSize * 0.55;
+    camera.position.set(start.x, 1.6, start.z);
+    walk.yaw = 0; walk.pitch = 0;
+    showStatus('Walkthrough: WASD/panah untuk jalan, seret untuk menoleh.');
+  } else {
+    frameModel(currentModel);
+  }
+}
+modeSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
+
+const tourBtn = document.getElementById('tour-btn');
+tourBtn.addEventListener('click', () => {
+  if (mode !== 'orbit') setMode('orbit');
+  controls.autoRotate = !controls.autoRotate;
+  controls.autoRotateSpeed = 0.9;
+  tourBtn.classList.toggle('on', controls.autoRotate);
+  tourBtn.textContent = controls.autoRotate ? '⏸ Hentikan tur' : '▶ Tur otomatis';
+});
+document.getElementById('full-btn').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else stage.requestFullscreen?.();
+});
+
+addEventListener('keydown', e => { walk.keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', e => { walk.keys[e.key.toLowerCase()] = false; });
+
+// menoleh: drag di kanvas saat walk
+let lookDrag = null;
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (mode === 'walk') lookDrag = { x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (!lookDrag || mode !== 'walk') return;
+  walk.yaw -= (e.clientX - lookDrag.x) * 0.0042;
+  walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - lookDrag.y) * 0.0042, -1.2, 1.2);
+  lookDrag = { x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', () => lookDrag = null);
+
+// joystick sentuh
+const joy = document.getElementById('joystick'), nub = document.getElementById('joy-nub');
+let joyActive = null;
+joy.addEventListener('pointerdown', e => { joyActive = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === joyActive) joyMove(e); });
+['pointerup', 'pointercancel'].forEach(ev => joy.addEventListener(ev, () => {
+  joyActive = null; walk.joy = { x: 0, y: 0 }; nub.style.transform = '';
+}));
+function joyMove(e) {
+  const r = joy.getBoundingClientRect();
+  let dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+  let dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+  const len = Math.hypot(dx, dy);
+  if (len > 1) { dx /= len; dy /= len; }
+  walk.joy = { x: dx, y: dy };
+  nub.style.transform = 'translate(' + dx * 30 + 'px,' + dy * 30 + 'px)';
+}
+
+function stepWalk(dt) {
+  const speed = Math.max(1.6, modelSize * 0.16) * (walk.keys['shift'] ? 2.2 : 1);
+  const fwd = new THREE.Vector3(-Math.sin(walk.yaw), 0, -Math.cos(walk.yaw));
+  const right = new THREE.Vector3(Math.cos(walk.yaw), 0, -Math.sin(walk.yaw));
+  const move = new THREE.Vector3();
+  if (walk.keys['w'] || walk.keys['arrowup']) move.add(fwd);
+  if (walk.keys['s'] || walk.keys['arrowdown']) move.sub(fwd);
+  if (walk.keys['d'] || walk.keys['arrowright']) move.add(right);
+  if (walk.keys['a'] || walk.keys['arrowleft']) move.sub(right);
+  move.addScaledVector(fwd, -walk.joy.y).addScaledVector(right, walk.joy.x);
+  if (move.lengthSq() > 0) camera.position.addScaledVector(move.normalize(), speed * dt);
+  camera.position.y = 1.6;
+  const look = new THREE.Vector3(
+    -Math.sin(walk.yaw) * Math.cos(walk.pitch),
+    Math.sin(walk.pitch),
+    -Math.cos(walk.yaw) * Math.cos(walk.pitch));
+  camera.lookAt(camera.position.clone().add(look));
+}
+
+// ---------- Preset kualitas ----------
+const PRESETS = {
+  realistik: { pr: Math.min(devicePixelRatio, 2), shadow: 2048, shadows: true, exposure: 1.08 },
+  medium:    { pr: Math.min(devicePixelRatio, 1.5), shadow: 1024, shadows: true, exposure: 1.05 },
+  ringan:    { pr: 1, shadow: 0, shadows: false, exposure: 1.0 }
+};
+function setQuality(name) {
+  const p = PRESETS[name];
+  renderer.setPixelRatio(p.pr);
+  renderer.shadowMap.enabled = p.shadows;
+  renderer.toneMappingExposure = p.exposure;
+  sun.castShadow = p.shadows;
+  if (p.shadows && sun.shadow.mapSize.x !== p.shadow) {
+    sun.shadow.mapSize.set(p.shadow, p.shadow);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  scene.traverse(o => { if (o.isMesh && o.material) o.material.needsUpdate = true; });
+  resize();
+}
+const qSeg = document.getElementById('quality-seg');
+qSeg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  qSeg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  setQuality(b.dataset.q);
+});
+
+// ---------- Tutorial ----------
+const tutorBack = document.getElementById('tutor-back');
+document.getElementById('tutor-open').addEventListener('click', () => tutorBack.classList.add('open'));
+document.getElementById('tutor-close').addEventListener('click', () => tutorBack.classList.remove('open'));
+tutorBack.addEventListener('click', e => { if (e.target === tutorBack) tutorBack.classList.remove('open'); });
+addEventListener('keydown', e => { if (e.key === 'Escape') tutorBack.classList.remove('open'); });
+
+// ---------- Loop / resize ----------
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+document.addEventListener('fullscreenchange', () => setTimeout(resize, 60));
+setQuality('medium');
+resize();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (mode === 'walk') stepWalk(dt);
+  else controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
