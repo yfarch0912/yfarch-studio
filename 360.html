@@ -133,6 +133,7 @@
       <button class="act primary" id="upload-btn" type="button">⬆ Unggah .skp / .glb</button>
       <button class="act" id="tour-btn" type="button">▶ Tur otomatis</button>
       <button class="act" id="full-btn" type="button">⛶ Layar penuh</button>
+      <button class="act" id="save-btn" type="button">📷 Simpan gambar</button>
     </div>
 
     <div class="panel panel-info">
@@ -166,7 +167,7 @@
     <div class="step"><div class="no">1</div><div><h3>Unggah file desain</h3><p>Klik tombol <strong>⬆ Unggah .skp / .glb</strong>, atau seret file dari folder lalu jatuhkan ke area 3D. File SketchUp (.skp) dan GLB sama-sama bisa. Tunggu sebentar sampai model muncul menggantikan model contoh.</p></div></div>
     <div class="step"><div class="no">2</div><div><h3>Mode Orbit 360° — memutari bangunan</h3><p><strong>Komputer:</strong> seret untuk memutar, scroll untuk zoom, klik kanan + seret untuk menggeser. <strong>HP:</strong> usap satu jari untuk memutar, cubit dua jari untuk zoom. Tombol <strong>▶ Tur otomatis</strong> memutar kamera sendiri, enak untuk presentasi.</p></div></div>
     <div class="step"><div class="no">3</div><div><h3>Mode Walkthrough — berjalan di dalam</h3><p>Kamera turun setinggi mata (±1,6 m). <strong>Komputer:</strong> jalan dengan tombol <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau tombol panah, seret mouse untuk menoleh. <strong>HP:</strong> dorong joystick di kanan bawah untuk jalan, usap layar untuk menoleh. Kembali kapan pun lewat tombol Orbit.</p></div></div>
-    <div class="step"><div class="no">4</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore.</p></div></div>
+    <div class="step"><div class="no">4</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore. Tombol <strong>📷 Simpan gambar</strong> menyimpan tampilan 3D saat ini sebagai file PNG, mengikuti preset kualitas yang aktif.</p></div></div>
     <div class="step"><div class="no">5</div><div><h3>Tips agar hasil bagus</h3><p>Beri material dan tekstur pada permukaan di SketchUp (dinding, lantai, atap) — penampil ini menampilkan apa yang ada di model. Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
     <button class="modal-close" id="tutor-close" type="button">Mengerti, mulai melihat</button>
   </div>
@@ -402,6 +403,27 @@ tourBtn.addEventListener('click', () => {
 document.getElementById('full-btn').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else stage.requestFullscreen?.();
+});
+document.getElementById('save-btn').addEventListener('click', () => {
+  try {
+    // Render satu frame lalu tangkap sinkron dalam tugas yang sama:
+    // buffer gambar belum dibersihkan kompositor, jadi tidak perlu
+    // preserveDrawingBuffer (yang membebani performa tiap frame).
+    renderer.render(scene, camera);
+    const url = renderer.domElement.toDataURL('image/png');
+    const raw = document.getElementById('model-name').textContent.replace(/\.[^.]+$/, '');
+    const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'model';
+    const name = 'yfarch-360-' + slug + '.png';
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showStatus('Gambar tersimpan: ' + name);
+  } catch (err) {
+    showStatus('Gagal menyimpan gambar di browser ini. Coba screenshot layar sebagai gantinya.', true);
+  }
 });
 
 addEventListener('keydown', e => { walk.keys[e.key.toLowerCase()] = true; });
