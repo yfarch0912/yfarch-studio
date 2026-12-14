@@ -42,6 +42,9 @@
   .seg button { font: inherit; font-size: 13px; font-weight: 600; border: none; background: transparent; color: #55554E; border-radius: 99px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
   .seg button.active { background: #111; color: #fff; }
   .seg.quality button.active { background: #C2FF0A; color: #111; }
+  .char-row { display: none; }
+  body.game .char-row { display: block; }
+  .seg.char button.active { background: #C2FF0A; color: #111; }
   .seg-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; margin: 0 4px 5px; }
   .panel-actions { right: 14px; top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
   .act { font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 10px 18px; cursor: pointer; border: 1px solid #111; background: #fff; color: #111; text-align: center; }
@@ -124,6 +127,14 @@
           <button type="button" data-mode="game">🎮 Jalan-jalan</button>
         </div>
       </div>
+      <div class="char-row">
+        <div class="seg-label">Karakter</div>
+        <div class="seg char" id="char-seg">
+          <button type="button" data-char="cowok" class="active">🧢 Cowok</button>
+          <button type="button" data-char="cewek">👩 Cewek</button>
+          <button type="button" data-char="berkerudung">🧕 Berkerudung</button>
+        </div>
+      </div>
       <div>
         <div class="seg-label">Kualitas gambar</div>
         <div class="seg quality" id="quality-seg">
@@ -173,7 +184,7 @@
     <div class="step"><div class="no">1</div><div><h3>Unggah file desain</h3><p>Klik tombol <strong>⬆ Unggah .skp / .glb</strong>, atau seret file dari folder lalu jatuhkan ke area 3D. File SketchUp (.skp) dan GLB sama-sama bisa. Tunggu sebentar sampai model muncul menggantikan model contoh.</p></div></div>
     <div class="step"><div class="no">2</div><div><h3>Mode Orbit 360° — memutari bangunan</h3><p><strong>Komputer:</strong> seret untuk memutar, scroll untuk zoom, klik kanan + seret untuk menggeser. <strong>HP:</strong> usap satu jari untuk memutar, cubit dua jari untuk zoom. Tombol <strong>▶ Tur otomatis</strong> memutar kamera sendiri, enak untuk presentasi.</p></div></div>
     <div class="step"><div class="no">3</div><div><h3>Mode Walkthrough — berjalan di dalam</h3><p>Kamera turun setinggi mata (±1,6 m). <strong>Komputer:</strong> jalan dengan tombol <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau tombol panah, seret mouse untuk menoleh. <strong>HP:</strong> dorong joystick di kanan bawah untuk jalan, usap layar untuk menoleh. Kembali kapan pun lewat tombol Orbit.</p></div></div>
-    <div class="step"><div class="no">4</div><div><h3>Mode Jalan-jalan — ala game</h3><p>Sebuah karakter muncul di depan bangunan dan kamera mengikutinya dari belakang. <strong>Komputer:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/panah untuk bergerak, <kbd>Shift</kbd> lari, <kbd>Spasi</kbd> lompat, seret mouse memutar kamera, <kbd>V</kbd> ganti POV orang-pertama. <strong>HP:</strong> joystick untuk bergerak (dorong penuh untuk lari), tombol <strong>⬆ Lompat</strong> dan <strong>👁 POV</strong>, usap layar memutar kamera.</p></div></div>
+    <div class="step"><div class="no">4</div><div><h3>Mode Jalan-jalan — ala game</h3><p>Sebuah karakter muncul di depan bangunan dan kamera mengikutinya dari belakang. Pilih karakternya lewat tombol <strong>🧢 Cowok / 👩 Cewek / 🧕 Berkerudung</strong> di panel kiri atas — bisa diganti kapan pun, pilihanmu diingat browser. <strong>Komputer:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/panah untuk bergerak, <kbd>Shift</kbd> lari, <kbd>Spasi</kbd> lompat, seret mouse memutar kamera, <kbd>V</kbd> ganti POV orang-pertama. <strong>HP:</strong> joystick untuk bergerak (dorong penuh untuk lari), tombol <strong>⬆ Lompat</strong> dan <strong>👁 POV</strong>, usap layar memutar kamera.</p></div></div>
     <div class="step"><div class="no">5</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore. Tombol <strong>📷 Simpan gambar</strong> menyimpan tampilan 3D saat ini sebagai file PNG, mengikuti preset kualitas yang aktif.</p></div></div>
     <div class="step"><div class="no">6</div><div><h3>Tips agar hasil bagus</h3><p>Beri material dan tekstur pada permukaan di SketchUp (dinding, lantai, atap) — penampil ini menampilkan apa yang ada di model. Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
     <button class="modal-close" id="tutor-close" type="button">Mengerti, mulai melihat</button>
@@ -391,42 +402,71 @@ function limb(r, len, color) {
   pivot.add(m);
   return pivot;
 }
-function buildCharacter() {
+// Tiga karakter orisinal prosedural (tanpa aset pihak ketiga): cowok gaya
+// street, cewek kasual, cewek berkerudung. Model CC0 yang dicari (Kenney
+// Blocky/Mini Characters) skin-nya fantasi/chibi dan tanpa animasi lompat,
+// jadi karakter dibangun prosedural agar sesuai + enteng (0 KB unduhan).
+const CHARACTERS = {
+  cowok:       { skin: 0xc68863, top: 0xf4f1e8, sleeve: null,     bottom: 0x33506e, shoe: 0xf2f0e8, hair: 0x1d1712, style: 'street' },
+  cewek:       { skin: 0xe8b48f, top: 0x2e7d74, sleeve: 0x2e7d74, bottom: 0xe6ddcb, shoe: 0x8a5a3b, hair: 0x4a2c1a, style: 'casual' },
+  berkerudung: { skin: 0xe8b48f, top: 0xefe7d8, sleeve: 0xefe7d8, bottom: 0x7d8b74, shoe: 0xf2f0e8, hair: 0x8fa58c, style: 'hijab' }
+};
+function mat(color, rough = 0.8) { return new THREE.MeshStandardMaterial({ color, roughness: rough }); }
+function buildCharacter(kind) {
+  const c = CHARACTERS[kind];
   const g = new THREE.Group();
-  const skin = 0xd9a077, shirt = 0x9be30a, pants = 0x23262b, shoe = 0xf2f0e8, hair = 0x2b2118;
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.42, 8, 18),
-    new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.75 }));
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.42, 8, 18), mat(c.top, 0.75));
   torso.position.y = 1.08; torso.scale.set(1.15, 1, 0.78); torso.castShadow = true; g.add(torso);
-  const hips = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14),
-    new THREE.MeshStandardMaterial({ color: pants, roughness: 0.85 }));
+  if (c.style === 'hijab') { // tunik longgar menutup pinggul
+    const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.33, 0.52, 20), mat(c.top, 0.85));
+    tunic.position.y = 0.86; tunic.scale.set(1.1, 1, 0.82); tunic.castShadow = true; g.add(tunic);
+  }
+  const hips = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), mat(c.bottom, 0.85));
   hips.position.y = 0.82; hips.scale.set(1.1, 0.75, 0.8); hips.castShadow = true; g.add(hips);
   const head = new THREE.Group(); head.position.y = 1.52;
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 18),
-    new THREE.MeshStandardMaterial({ color: skin, roughness: 0.65 }));
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 18), mat(c.skin, 0.65));
   skull.castShadow = true; head.add(skull);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.165, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
-    new THREE.MeshStandardMaterial({ color: hair, roughness: 0.9 }));
-  cap.position.y = 0.018; head.add(cap);
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.025, 20, 1, false, -0.7, 1.4),
-    new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.85 }));
-  brim.position.set(0, 0.055, 0.1); head.add(brim);
+  if (c.style === 'street') {
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.163, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(c.hair, 0.9));
+    hair.position.y = 0.02; head.add(hair);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.025, 20, 1, false, -0.7, 1.4), mat(0x1d3a5f, 0.85));
+    brim.position.set(0, 0.06, 0.1); head.add(brim);
+    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.012, 8, 24), mat(0xd8b34a, 0.35));
+    chain.position.set(0, -0.24, 0.1); chain.rotation.x = 0.5; head.add(chain);
+  } else if (c.style === 'casual') {
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(c.hair, 0.9));
+    hair.position.set(0, 0.025, -0.015); head.add(hair);
+    const back = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.34, 6, 14), mat(c.hair, 0.9));
+    back.position.set(0, -0.28, -0.13); back.scale.set(1.15, 1, 0.55); back.castShadow = true; head.add(back);
+  } else { // hijab: menutup rambut, telinga, leher; wajah tetap terbuka
+    const cover = new THREE.Mesh(new THREE.SphereGeometry(0.185, 28, 20), mat(c.hair, 0.9));
+    cover.position.set(0, 0.015, -0.045); cover.scale.set(1, 1.12, 1.05); cover.castShadow = true; head.add(cover);
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 18), mat(c.skin, 0.65));
+    face.position.set(0, -0.005, 0.045); face.scale.set(0.88, 1, 0.9); head.add(face);
+    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.34, 0.46, 24, 1, true),
+      new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide }));
+    drape.position.set(0, -0.34, -0.01); drape.scale.set(1.05, 1, 0.9); drape.castShadow = true; head.add(drape);
+  }
   [-0.055, 0.055].forEach(x => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8),
-      new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4 }));
-    eye.position.set(x, 0.01, 0.145); head.add(eye);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), mat(0x1a1a1a, 0.4));
+    eye.position.set(x, 0.01, c.style === 'hijab' ? 0.165 : 0.145); head.add(eye);
   });
   g.add(head);
-  const armL = limb(0.062, 0.34, shirt), armR = limb(0.062, 0.34, shirt);
+  const armColor = c.sleeve === null ? c.skin : c.sleeve;
+  const armL = limb(0.062, 0.34, armColor), armR = limb(0.062, 0.34, armColor);
   armL.position.set(-0.3, 1.32, 0); armR.position.set(0.3, 1.32, 0);
   armL.rotation.z = 0.12; armR.rotation.z = -0.12;
+  [armL, armR].forEach(arm => {
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat(c.skin, 0.65));
+    hand.position.y = -0.47; arm.add(hand);
+  });
   g.add(armL, armR);
   // panjang kaki 0.58: ujung kapsul mencapai -0.70 dari pivot, masuk ke
   // sepatu di -0.72 (kaki 0.42 berhenti di -0.54 -> sepatu tampak terlepas)
-  const legL = limb(0.085, 0.58, pants), legR = limb(0.085, 0.58, pants);
+  const legL = limb(0.085, 0.58, c.bottom), legR = limb(0.085, 0.58, c.bottom);
   legL.position.set(-0.11, 0.8, 0); legR.position.set(0.11, 0.8, 0);
   [legL, legR].forEach(leg => {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10),
-      new THREE.MeshStandardMaterial({ color: shoe, roughness: 0.7 }));
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), mat(c.shoe, 0.7));
     s.position.set(0, -0.72, 0.05); s.scale.set(0.85, 0.55, 1.5); s.castShadow = true;
     leg.add(s);
   });
@@ -434,8 +474,33 @@ function buildCharacter() {
   g.visible = false;
   return { group: g, head, armL, armR, legL, legR };
 }
-const character = buildCharacter();
-scene.add(character.group);
+const characters = {};
+for (const kind of Object.keys(CHARACTERS)) {
+  characters[kind] = buildCharacter(kind);
+  scene.add(characters[kind].group);
+}
+let charKind = localStorage.getItem('yf360-character');
+if (!CHARACTERS[charKind]) charKind = 'cowok';
+let character = characters[charKind];
+function setCharacter(kind) {
+  if (!CHARACTERS[kind]) return;
+  charKind = kind;
+  character = characters[kind];
+  localStorage.setItem('yf360-character', kind);
+  for (const [k, ch] of Object.entries(characters)) {
+    ch.group.visible = k === kind && mode === 'game' && game.pov === 'third';
+    ch.group.scale.setScalar(gameUnit());
+    ch.group.position.copy(game.pos);
+    ch.group.rotation.y = game.heading;
+  }
+  document.querySelectorAll('#char-seg button').forEach(b =>
+    b.classList.toggle('active', b.dataset.char === kind));
+}
+document.getElementById('char-seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setCharacter(b.dataset.char);
+  showStatus('Karakter: ' + b.textContent.trim());
+});
 
 // unit: model SKP umumnya meter; model raksasa (cm/mm atau gedung besar)
 // diskalakan proporsional agar karakter tetap masuk akal terhadap bangunan.
@@ -449,16 +514,14 @@ function spawnGame() {
   game.pos.set(modelCenter.x, ground.position.y + 0.01, modelCenter.z + modelSize * 0.55);
   game.vy = 0; game.grounded = true; game.heading = Math.PI;
   game.camYaw = 0; game.camPitch = 0.32; game.speedNow = 0;
-  character.group.scale.setScalar(u);
-  character.group.position.copy(game.pos);
-  character.group.visible = game.pov === 'third';
+  setCharacter(charKind);
 }
 function jumpGame() {
   if (mode === 'game' && game.grounded) { game.vy = 4.4 * gameUnit(); game.grounded = false; }
 }
 function togglePov() {
   game.pov = game.pov === 'third' ? 'first' : 'third';
-  character.group.visible = mode === 'game' && game.pov === 'third';
+  setCharacter(charKind);
   document.getElementById('pov-btn').textContent =
     game.pov === 'third' ? '👁 POV orang-pertama' : '🎮 POV orang-ketiga';
   showStatus(game.pov === 'first' ? 'POV orang-pertama — dari mata karakter.' : 'POV orang-ketiga — kamera di belakang karakter.');
@@ -533,8 +596,9 @@ function stepGame(dt) {
   const swing = Math.min(1, sp / 2.3) * (running ? 0.95 : 0.65);
   const s = Math.sin(game.phase) * swing;
   if (game.grounded) {
+    const idle = sp < 0.05 ? Math.sin(performance.now() * 0.0016) * 0.045 : 0;
     character.legL.rotation.x = s; character.legR.rotation.x = -s;
-    character.armL.rotation.x = -s * 0.85; character.armR.rotation.x = s * 0.85;
+    character.armL.rotation.x = -s * 0.85 + idle; character.armR.rotation.x = s * 0.85 - idle;
   } else {
     character.legL.rotation.x = 0.55; character.legR.rotation.x = -0.35;
     character.armL.rotation.x = -2.6; character.armR.rotation.x = -2.6;
@@ -571,7 +635,7 @@ function setMode(m) {
   mode = m;
   document.body.classList.toggle('walk', m === 'walk');
   document.body.classList.toggle('game', m === 'game');
-  character.group.visible = m === 'game' && game.pov === 'third';
+  setCharacter(charKind);
   modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
   controls.autoRotate = false;
@@ -730,6 +794,7 @@ function resize() {
 addEventListener('resize', resize);
 document.addEventListener('fullscreenchange', () => setTimeout(resize, 60));
 setQuality('medium');
+setCharacter(charKind);
 resize();
 
 const clock = new THREE.Clock();
