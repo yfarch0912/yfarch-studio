@@ -420,7 +420,9 @@ function buildCharacter() {
   armL.position.set(-0.3, 1.32, 0); armR.position.set(0.3, 1.32, 0);
   armL.rotation.z = 0.12; armR.rotation.z = -0.12;
   g.add(armL, armR);
-  const legL = limb(0.085, 0.42, pants), legR = limb(0.085, 0.42, pants);
+  // panjang kaki 0.58: ujung kapsul mencapai -0.70 dari pivot, masuk ke
+  // sepatu di -0.72 (kaki 0.42 berhenti di -0.54 -> sepatu tampak terlepas)
+  const legL = limb(0.085, 0.58, pants), legR = limb(0.085, 0.58, pants);
   legL.position.set(-0.11, 0.8, 0); legR.position.set(0.11, 0.8, 0);
   [legL, legR].forEach(leg => {
     const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10),
