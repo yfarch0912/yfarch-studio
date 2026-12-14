@@ -57,7 +57,11 @@
   .status.error { background: #8F1D1D; }
   .joystick { position: absolute; z-index: 5; right: 22px; bottom: 22px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,.35); border: 1.5px solid rgba(17,17,17,.25); display: none; touch-action: none; }
   .joystick .nub { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(17,17,17,.85); }
-  body.walk .joystick { display: block; }
+  body.walk .joystick, body.game .joystick { display: block; }
+  .game-btns { position: absolute; z-index: 5; right: 18px; bottom: 148px; display: none; flex-direction: column; gap: 8px; }
+  body.game .game-btns { display: flex; }
+  .game-btns button { font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 11px 18px; cursor: pointer; border: 1px solid #111; background: rgba(255,255,255,.92); color: #111; touch-action: none; }
+  .game-btns button:active { background: #C2FF0A; }
   .below { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; padding: 22px 0 8px; }
   .note { background: #fff; border: 1px solid #E5E5E0; border-radius: 20px; padding: 22px; }
   .note h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 8px; }
@@ -79,7 +83,7 @@
   @media (max-width: 640px) {
     .stage { height: 68vh; min-height: 480px; border-radius: 18px; }
     .panel-actions { top: auto; bottom: 14px; right: 14px; flex-direction: row; }
-    body.walk .panel-actions { bottom: 150px; }
+    body.walk .panel-actions, body.game .panel-actions { bottom: 150px; }
     .panel-info { display: none; }
     .seg button { padding: 8px 12px; font-size: 12.5px; }
   }
@@ -105,7 +109,7 @@
   <section class="hero">
     <span class="meta">360 View · Tur 3D Bangunan</span>
     <h1>Putar, lalu <em>masuk ke dalam</em> desain Anda</h1>
-    <p>Unggah file SketchUp (<strong>.skp</strong>) atau <strong>.glb</strong> desain yang sudah jadi, lalu nikmati tur 360° dan walkthrough setinggi mata. File diproses di browser Anda — <strong>tidak dikirim ke server</strong>. Di bawah ini model contoh; ganti dengan file Anda kapan pun.</p>
+    <p>Unggah file SketchUp (<strong>.skp</strong>) atau <strong>.glb</strong> desain yang sudah jadi, lalu nikmati tur 360°, walkthrough setinggi mata, atau jalan-jalan ala game mengelilingi bangunan. File diproses di browser Anda — <strong>tidak dikirim ke server</strong>. Di bawah ini model contoh; ganti dengan file Anda kapan pun.</p>
   </section>
 
   <section class="stage" id="stage" aria-label="Penampil 3D">
@@ -117,6 +121,7 @@
         <div class="seg" id="mode-seg">
           <button type="button" data-mode="orbit" class="active">⟳ Orbit 360°</button>
           <button type="button" data-mode="walk">🚶 Walkthrough</button>
+          <button type="button" data-mode="game">🎮 Jalan-jalan</button>
         </div>
       </div>
       <div>
@@ -143,6 +148,7 @@
     </div>
 
     <div class="joystick" id="joystick" aria-label="Joystick jalan"><div class="nub" id="joy-nub"></div></div>
+    <div class="game-btns"><button type="button" id="pov-btn">👁 POV orang-pertama</button><button type="button" id="jump-btn">⬆ Lompat</button></div>
     <div class="status" id="status" role="status"></div>
     <input type="file" id="file-input" accept=".skp,.glb,.gltf" hidden />
   </section>
@@ -167,8 +173,9 @@
     <div class="step"><div class="no">1</div><div><h3>Unggah file desain</h3><p>Klik tombol <strong>⬆ Unggah .skp / .glb</strong>, atau seret file dari folder lalu jatuhkan ke area 3D. File SketchUp (.skp) dan GLB sama-sama bisa. Tunggu sebentar sampai model muncul menggantikan model contoh.</p></div></div>
     <div class="step"><div class="no">2</div><div><h3>Mode Orbit 360° — memutari bangunan</h3><p><strong>Komputer:</strong> seret untuk memutar, scroll untuk zoom, klik kanan + seret untuk menggeser. <strong>HP:</strong> usap satu jari untuk memutar, cubit dua jari untuk zoom. Tombol <strong>▶ Tur otomatis</strong> memutar kamera sendiri, enak untuk presentasi.</p></div></div>
     <div class="step"><div class="no">3</div><div><h3>Mode Walkthrough — berjalan di dalam</h3><p>Kamera turun setinggi mata (±1,6 m). <strong>Komputer:</strong> jalan dengan tombol <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau tombol panah, seret mouse untuk menoleh. <strong>HP:</strong> dorong joystick di kanan bawah untuk jalan, usap layar untuk menoleh. Kembali kapan pun lewat tombol Orbit.</p></div></div>
-    <div class="step"><div class="no">4</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore. Tombol <strong>📷 Simpan gambar</strong> menyimpan tampilan 3D saat ini sebagai file PNG, mengikuti preset kualitas yang aktif.</p></div></div>
-    <div class="step"><div class="no">5</div><div><h3>Tips agar hasil bagus</h3><p>Beri material dan tekstur pada permukaan di SketchUp (dinding, lantai, atap) — penampil ini menampilkan apa yang ada di model. Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
+    <div class="step"><div class="no">4</div><div><h3>Mode Jalan-jalan — ala game</h3><p>Sebuah karakter muncul di depan bangunan dan kamera mengikutinya dari belakang. <strong>Komputer:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/panah untuk bergerak, <kbd>Shift</kbd> lari, <kbd>Spasi</kbd> lompat, seret mouse memutar kamera, <kbd>V</kbd> ganti POV orang-pertama. <strong>HP:</strong> joystick untuk bergerak (dorong penuh untuk lari), tombol <strong>⬆ Lompat</strong> dan <strong>👁 POV</strong>, usap layar memutar kamera.</p></div></div>
+    <div class="step"><div class="no">5</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore. Tombol <strong>📷 Simpan gambar</strong> menyimpan tampilan 3D saat ini sebagai file PNG, mengikuti preset kualitas yang aktif.</p></div></div>
+    <div class="step"><div class="no">6</div><div><h3>Tips agar hasil bagus</h3><p>Beri material dan tekstur pada permukaan di SketchUp (dinding, lantai, atap) — penampil ini menampilkan apa yang ada di model. Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
     <button class="modal-close" id="tutor-close" type="button">Mengerti, mulai melihat</button>
   </div>
 </div>
@@ -277,6 +284,7 @@ function buildExample() {
 let currentModel = buildExample();
 scene.add(currentModel);
 let modelCenter = new THREE.Vector3(0, 2, 0);
+let colliders = [];
 let modelSize = 14;
 
 function frameModel(obj) {
@@ -303,7 +311,10 @@ function frameModel(obj) {
   sun.target.position.copy(center);
   ground.position.set(center.x, Math.min(0, bb.min.y) - 0.01, center.z);
   let tris = 0, objs = 0;
+  colliders = [];
+  obj.updateMatrixWorld(true);
   obj.traverse(o => {
+    if (o.isMesh && colliders.length < 800) colliders.push(new THREE.Box3().setFromObject(o));
     if (o.isMesh) {
       objs++;
       const geo = o.geometry;
@@ -369,13 +380,196 @@ async function loadFile(file) {
   }
 }
 
-// ---------- Mode orbit / walkthrough ----------
+
+// ---------- Mode Jalan-jalan (ala game) ----------
+function limb(r, len, color) {
+  const pivot = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.8 }));
+  m.position.y = -(len / 2 + r * 0.4);
+  m.castShadow = true;
+  pivot.add(m);
+  return pivot;
+}
+function buildCharacter() {
+  const g = new THREE.Group();
+  const skin = 0xd9a077, shirt = 0x9be30a, pants = 0x23262b, shoe = 0xf2f0e8, hair = 0x2b2118;
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.42, 8, 18),
+    new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.75 }));
+  torso.position.y = 1.08; torso.scale.set(1.15, 1, 0.78); torso.castShadow = true; g.add(torso);
+  const hips = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14),
+    new THREE.MeshStandardMaterial({ color: pants, roughness: 0.85 }));
+  hips.position.y = 0.82; hips.scale.set(1.1, 0.75, 0.8); hips.castShadow = true; g.add(hips);
+  const head = new THREE.Group(); head.position.y = 1.52;
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 18),
+    new THREE.MeshStandardMaterial({ color: skin, roughness: 0.65 }));
+  skull.castShadow = true; head.add(skull);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.165, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
+    new THREE.MeshStandardMaterial({ color: hair, roughness: 0.9 }));
+  cap.position.y = 0.018; head.add(cap);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.025, 20, 1, false, -0.7, 1.4),
+    new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.85 }));
+  brim.position.set(0, 0.055, 0.1); head.add(brim);
+  [-0.055, 0.055].forEach(x => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8),
+      new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4 }));
+    eye.position.set(x, 0.01, 0.145); head.add(eye);
+  });
+  g.add(head);
+  const armL = limb(0.062, 0.34, shirt), armR = limb(0.062, 0.34, shirt);
+  armL.position.set(-0.3, 1.32, 0); armR.position.set(0.3, 1.32, 0);
+  armL.rotation.z = 0.12; armR.rotation.z = -0.12;
+  g.add(armL, armR);
+  const legL = limb(0.085, 0.42, pants), legR = limb(0.085, 0.42, pants);
+  legL.position.set(-0.11, 0.8, 0); legR.position.set(0.11, 0.8, 0);
+  [legL, legR].forEach(leg => {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10),
+      new THREE.MeshStandardMaterial({ color: shoe, roughness: 0.7 }));
+    s.position.set(0, -0.72, 0.05); s.scale.set(0.85, 0.55, 1.5); s.castShadow = true;
+    leg.add(s);
+  });
+  g.add(legL, legR);
+  g.visible = false;
+  return { group: g, head, armL, armR, legL, legR };
+}
+const character = buildCharacter();
+scene.add(character.group);
+
+// unit: model SKP umumnya meter; model raksasa (cm/mm atau gedung besar)
+// diskalakan proporsional agar karakter tetap masuk akal terhadap bangunan.
+const game = {
+  pos: new THREE.Vector3(), vy: 0, grounded: true, heading: Math.PI,
+  camYaw: 0, camPitch: 0.32, pov: 'third', phase: 0, speedNow: 0
+};
+function gameUnit() { return modelSize > 60 ? modelSize / 12 : 1; }
+function spawnGame() {
+  const u = gameUnit();
+  game.pos.set(modelCenter.x, ground.position.y + 0.01, modelCenter.z + modelSize * 0.55);
+  game.vy = 0; game.grounded = true; game.heading = Math.PI;
+  game.camYaw = 0; game.camPitch = 0.32; game.speedNow = 0;
+  character.group.scale.setScalar(u);
+  character.group.position.copy(game.pos);
+  character.group.visible = game.pov === 'third';
+}
+function jumpGame() {
+  if (mode === 'game' && game.grounded) { game.vy = 4.4 * gameUnit(); game.grounded = false; }
+}
+function togglePov() {
+  game.pov = game.pov === 'third' ? 'first' : 'third';
+  character.group.visible = mode === 'game' && game.pov === 'third';
+  document.getElementById('pov-btn').textContent =
+    game.pov === 'third' ? '👁 POV orang-pertama' : '🎮 POV orang-ketiga';
+  showStatus(game.pov === 'first' ? 'POV orang-pertama — dari mata karakter.' : 'POV orang-ketiga — kamera di belakang karakter.');
+}
+document.getElementById('pov-btn').addEventListener('click', togglePov);
+document.getElementById('jump-btn').addEventListener('pointerdown', e => { e.preventDefault(); jumpGame(); });
+
+function collideGame() {
+  const u = gameUnit(), r = 0.34 * u;
+  const feet = game.pos.y, headY = feet + 1.55 * u;
+  for (const b of colliders) {
+    if (b.max.y < feet + 0.45 * u || b.min.y > headY) continue; // bisa dilangkahi / di atas kepala
+    const nx = Math.max(b.min.x, Math.min(game.pos.x, b.max.x));
+    const nz = Math.max(b.min.z, Math.min(game.pos.z, b.max.z));
+    const dx = game.pos.x - nx, dz = game.pos.z - nz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-9) {
+      const d = Math.sqrt(d2);
+      game.pos.x = nx + dx / d * r;
+      game.pos.z = nz + dz / d * r;
+    } else {
+      // pusat karakter di dalam kotak: dorong keluar lewat sisi terdekat
+      const opts = [
+        [game.pos.x - b.min.x, -1, 0], [b.max.x - game.pos.x, 1, 0],
+        [game.pos.z - b.min.z, 0, -1], [b.max.z - game.pos.z, 0, 1]
+      ].sort((a, c) => a[0] - c[0])[0];
+      if (opts[1]) game.pos.x = (opts[1] < 0 ? b.min.x - r : b.max.x + r);
+      else game.pos.z = (opts[2] < 0 ? b.min.z - r : b.max.z + r);
+    }
+  }
+  const lim = Math.max(modelSize * 2.2, 30 * u);
+  game.pos.x = THREE.MathUtils.clamp(game.pos.x, modelCenter.x - lim, modelCenter.x + lim);
+  game.pos.z = THREE.MathUtils.clamp(game.pos.z, modelCenter.z - lim, modelCenter.z + lim);
+}
+
+function stepGame(dt) {
+  const u = gameUnit();
+  const fwd = new THREE.Vector3(-Math.sin(game.camYaw), 0, -Math.cos(game.camYaw));
+  const right = new THREE.Vector3(Math.cos(game.camYaw), 0, -Math.sin(game.camYaw));
+  const move = new THREE.Vector3();
+  if (walk.keys['w'] || walk.keys['arrowup']) move.add(fwd);
+  if (walk.keys['s'] || walk.keys['arrowdown']) move.sub(fwd);
+  if (walk.keys['d'] || walk.keys['arrowright']) move.add(right);
+  if (walk.keys['a'] || walk.keys['arrowleft']) move.sub(right);
+  move.addScaledVector(fwd, -walk.joy.y).addScaledVector(right, walk.joy.x);
+  const joyTilt = Math.hypot(walk.joy.x, walk.joy.y);
+  const running = walk.keys['shift'] || joyTilt > 0.92;
+  const targetSpeed = move.lengthSq() > 0 ? (running ? 4.6 : 2.3) * u * Math.min(1, Math.max(move.length(), joyTilt)) : 0;
+  game.speedNow += (targetSpeed - game.speedNow) * Math.min(1, dt * 10);
+  if (move.lengthSq() > 0) {
+    move.normalize();
+    const want = Math.atan2(move.x, move.z);
+    let diff = want - game.heading;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    game.heading += diff * Math.min(1, dt * 12);
+    game.pos.addScaledVector(move, game.speedNow * dt);
+  }
+  // lompat + gravitasi sederhana, mendarat di tanah
+  const groundY = ground.position.y + 0.01;
+  if (!game.grounded) {
+    game.vy -= 11.5 * u * dt;
+    game.pos.y += game.vy * dt;
+    if (game.pos.y <= groundY) { game.pos.y = groundY; game.vy = 0; game.grounded = true; }
+  } else game.pos.y = groundY;
+  collideGame();
+
+  // animasi ayun lengan/kaki mengikuti kecepatan
+  const sp = game.speedNow / u;
+  game.phase += dt * (2 + sp * 2.6);
+  const swing = Math.min(1, sp / 2.3) * (running ? 0.95 : 0.65);
+  const s = Math.sin(game.phase) * swing;
+  if (game.grounded) {
+    character.legL.rotation.x = s; character.legR.rotation.x = -s;
+    character.armL.rotation.x = -s * 0.85; character.armR.rotation.x = s * 0.85;
+  } else {
+    character.legL.rotation.x = 0.55; character.legR.rotation.x = -0.35;
+    character.armL.rotation.x = -2.6; character.armR.rotation.x = -2.6;
+  }
+  const bob = game.grounded ? Math.abs(Math.cos(game.phase)) * 0.045 * Math.min(1, sp / 2.3) : 0;
+  character.group.position.set(game.pos.x, game.pos.y + bob * u, game.pos.z);
+  character.group.rotation.y = game.heading;
+  character.group.rotation.x = game.grounded ? Math.min(0.14, sp * 0.03) : -0.06;
+
+  // kamera
+  if (game.pov === 'first') {
+    camera.position.set(game.pos.x, game.pos.y + 1.62 * u, game.pos.z);
+    const look = new THREE.Vector3(
+      -Math.sin(game.camYaw) * Math.cos(game.camPitch),
+      -Math.sin(game.camPitch),
+      -Math.cos(game.camYaw) * Math.cos(game.camPitch));
+    camera.lookAt(camera.position.clone().add(look));
+  } else {
+    const dist = 5.4 * u;
+    const target = new THREE.Vector3(game.pos.x, game.pos.y + 1.45 * u, game.pos.z);
+    camera.position.set(
+      target.x + Math.sin(game.camYaw) * Math.cos(game.camPitch) * dist,
+      target.y + Math.sin(game.camPitch) * dist,
+      target.z + Math.cos(game.camYaw) * Math.cos(game.camPitch) * dist);
+    camera.lookAt(target);
+  }
+}
+
+// ---------- Mode orbit / walkthrough / jalan-jalan ----------
 let mode = 'orbit';
 const walk = { yaw: 0, pitch: 0, keys: {}, joy: { x: 0, y: 0 } };
 const modeSeg = document.getElementById('mode-seg');
 function setMode(m) {
   mode = m;
   document.body.classList.toggle('walk', m === 'walk');
+  document.body.classList.toggle('game', m === 'game');
+  character.group.visible = m === 'game' && game.pov === 'third';
   modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
   controls.autoRotate = false;
@@ -386,6 +580,9 @@ function setMode(m) {
     camera.position.set(start.x, 1.6, start.z);
     walk.yaw = 0; walk.pitch = 0;
     showStatus('Walkthrough: WASD/panah untuk jalan, seret untuk menoleh.');
+  } else if (m === 'game') {
+    spawnGame();
+    showStatus('Jalan-jalan: WASD/joystick bergerak, Shift lari, Spasi lompat, seret memutar kamera, V ganti POV.');
   } else {
     frameModel(currentModel);
   }
@@ -426,18 +623,27 @@ document.getElementById('save-btn').addEventListener('click', () => {
   }
 });
 
-addEventListener('keydown', e => { walk.keys[e.key.toLowerCase()] = true; });
+addEventListener('keydown', e => {
+  walk.keys[e.key.toLowerCase()] = true;
+  if (mode === 'game' && e.code === 'Space') { e.preventDefault(); if (!e.repeat) jumpGame(); }
+  if (mode === 'game' && e.key.toLowerCase() === 'v' && !e.repeat) togglePov();
+});
 addEventListener('keyup', e => { walk.keys[e.key.toLowerCase()] = false; });
 
 // menoleh: drag di kanvas saat walk
 let lookDrag = null;
 renderer.domElement.addEventListener('pointerdown', e => {
-  if (mode === 'walk') lookDrag = { x: e.clientX, y: e.clientY };
+  if (mode === 'walk' || mode === 'game') lookDrag = { x: e.clientX, y: e.clientY };
 });
 addEventListener('pointermove', e => {
-  if (!lookDrag || mode !== 'walk') return;
-  walk.yaw -= (e.clientX - lookDrag.x) * 0.0042;
-  walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - lookDrag.y) * 0.0042, -1.2, 1.2);
+  if (!lookDrag || (mode !== 'walk' && mode !== 'game')) return;
+  if (mode === 'game') {
+    game.camYaw -= (e.clientX - lookDrag.x) * 0.005;
+    game.camPitch = THREE.MathUtils.clamp(game.camPitch + (e.clientY - lookDrag.y) * 0.004, -0.35, 1.15);
+  } else {
+    walk.yaw -= (e.clientX - lookDrag.x) * 0.0042;
+    walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - lookDrag.y) * 0.0042, -1.2, 1.2);
+  }
   lookDrag = { x: e.clientX, y: e.clientY };
 });
 addEventListener('pointerup', () => lookDrag = null);
@@ -528,6 +734,7 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (mode === 'walk') stepWalk(dt);
+  else if (mode === 'game') stepGame(dt);
   else controls.update();
   renderer.render(scene, camera);
 });
