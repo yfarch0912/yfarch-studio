@@ -184,7 +184,7 @@
     <div class="step"><div class="no">1</div><div><h3>Unggah file desain</h3><p>Klik tombol <strong>⬆ Unggah .skp / .glb</strong>, atau seret file dari folder lalu jatuhkan ke area 3D. File SketchUp (.skp) dan GLB sama-sama bisa. Tunggu sebentar sampai model muncul menggantikan model contoh.</p></div></div>
     <div class="step"><div class="no">2</div><div><h3>Mode Orbit 360° — memutari bangunan</h3><p><strong>Komputer:</strong> seret untuk memutar, scroll untuk zoom, klik kanan + seret untuk menggeser. <strong>HP:</strong> usap satu jari untuk memutar, cubit dua jari untuk zoom. Tombol <strong>▶ Tur otomatis</strong> memutar kamera sendiri, enak untuk presentasi.</p></div></div>
     <div class="step"><div class="no">3</div><div><h3>Mode Walkthrough — berjalan di dalam</h3><p>Kamera turun setinggi mata (±1,6 m). <strong>Komputer:</strong> jalan dengan tombol <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau tombol panah, seret mouse untuk menoleh. <strong>HP:</strong> dorong joystick di kanan bawah untuk jalan, usap layar untuk menoleh. Kembali kapan pun lewat tombol Orbit.</p></div></div>
-    <div class="step"><div class="no">4</div><div><h3>Mode Jalan-jalan — ala game</h3><p>Sebuah karakter muncul di depan bangunan dan kamera mengikutinya dari belakang. Pilih karakternya lewat tombol <strong>🧢 Cowok / 👩 Cewek / 🧕 Berkerudung</strong> di panel kiri atas — bisa diganti kapan pun, pilihanmu diingat browser. <strong>Komputer:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/panah untuk bergerak, <kbd>Shift</kbd> lari, <kbd>Spasi</kbd> lompat, seret mouse memutar kamera, <kbd>V</kbd> ganti POV orang-pertama. <strong>HP:</strong> joystick untuk bergerak (dorong penuh untuk lari), tombol <strong>⬆ Lompat</strong> dan <strong>👁 POV</strong>, usap layar memutar kamera.</p></div></div>
+    <div class="step"><div class="no">4</div><div><h3>Mode Jalan-jalan — ala game</h3><p>Sebuah karakter muncul di depan bangunan dan kamera mengikutinya dari belakang. Pilih karakternya lewat tombol <strong>🧢 Cowok / 👩 Cewek / 🧕 Berkerudung</strong> di panel kiri atas — bisa diganti kapan pun, pilihanmu diingat browser. <strong>Komputer:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/panah untuk bergerak, <kbd>Shift</kbd> lari, <kbd>Spasi</kbd> lompat, seret mouse memutar kamera, <kbd>V</kbd> ganti POV orang-pertama. <strong>HP:</strong> joystick untuk bergerak (dorong penuh untuk lari), tombol <strong>⬆ Lompat</strong> dan <strong>👁 POV</strong>, usap layar memutar kamera. Model karakter oleh Quaternius (CC0, via Poly Pizza); kerudungnya tambahan orisinal studio.</p></div></div>
     <div class="step"><div class="no">5</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore. Tombol <strong>📷 Simpan gambar</strong> menyimpan tampilan 3D saat ini sebagai file PNG, mengikuti preset kualitas yang aktif.</p></div></div>
     <div class="step"><div class="no">6</div><div><h3>Tips agar hasil bagus</h3><p>Beri material dan tekstur pada permukaan di SketchUp (dinding, lantai, atap) — penampil ini menampilkan apa yang ada di model. Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
     <button class="modal-close" id="tutor-close" type="button">Mengerti, mulai melihat</button>
@@ -195,6 +195,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 const stage = document.getElementById('stage');
 const statusEl = document.getElementById('status');
@@ -493,6 +494,13 @@ function setCharacter(kind) {
     ch.group.position.copy(game.pos);
     ch.group.rotation.y = game.heading;
   }
+  for (const [k, ch] of Object.entries(glbChars)) {
+    ch.group.visible = k === kind && mode === 'game' && game.pov === 'third';
+    ch.group.scale.setScalar(gameUnit());
+    ch.group.position.copy(game.pos);
+    ch.group.rotation.y = game.heading;
+  }
+  if (glbChars[kind]?.ready) characters[kind].group.visible = false;
   document.querySelectorAll('#char-seg button').forEach(b =>
     b.classList.toggle('active', b.dataset.char === kind));
 }
@@ -502,6 +510,97 @@ document.getElementById('char-seg').addEventListener('click', e => {
   showStatus('Karakter: ' + b.textContent.trim());
 });
 
+
+// ---------- Karakter GLB dari internet (Quaternius, CC0 via Poly Pizza) ----------
+// Cowok "Man" poly.pizza/m/HMnuH5geEG, cewek "Woman Casual"
+// poly.pizza/m/jpKRgGDxhk — keduanya Public Domain (CC0) di halaman sumber,
+// klip idle/walk/run/jump bawaan. Berkerudung = basis cewek + kerudung
+// orisinal menempel tulang kepala, rambut disembunyikan. Prosedural di atas
+// tetap tampil sampai GLB siap / bila GLB gagal dimuat.
+const GLB_CHARS = {
+  cowok: { url: 'assets/360/karakter-cowok-v1.glb', prefix: 'Man_' },
+  cewek: { url: 'assets/360/karakter-cewek-v1.glb', prefix: 'HumanArmature|Female_' },
+  berkerudung: { url: 'assets/360/karakter-cewek-v1.glb', prefix: 'HumanArmature|Female_' }
+};
+const glbChars = {}; // kind -> {group, mixer, actions, current, ready, headBone, hijab}
+let glbLoadStarted = false;
+function buildHijab() {
+  const g = new THREE.Group();
+  const cover = new THREE.Mesh(new THREE.SphereGeometry(0.145, 28, 20), mat(0x8fa58c, 0.9));
+  cover.scale.set(1, 1.12, 1.06); cover.position.set(0, 0.015, -0.035);
+  cover.castShadow = true; g.add(cover);
+  const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.27, 0.42, 24, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x8fa58c, roughness: 0.9, side: THREE.DoubleSide }));
+  drape.position.set(0, -0.3, -0.01); drape.scale.set(1.05, 1, 0.92);
+  drape.castShadow = true; g.add(drape);
+  return g;
+}
+function setupGlbChar(kind, gltf) {
+  const cfg = GLB_CHARS[kind];
+  const model = kind === 'berkerudung' ? cloneSkinned(gltf.scene) : gltf.scene;
+  model.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true; o.frustumCulled = false;
+      if (kind === 'berkerudung') {
+        o.material = (Array.isArray(o.material) ? o.material : [o.material]).map(m => {
+          const c = m.clone();
+          if (/hair/i.test(c.name)) c.visible = false;
+          if (c.name === 'Shirt') c.color.set(0xefe7d8);
+          if (c.name === 'Pants') c.color.set(0x7d8b74);
+          return c;
+        });
+        if (o.material.length === 1) o.material = o.material[0];
+      }
+    }
+  });
+  const box = new THREE.Box3().setFromObject(model);
+  const h = box.max.y - box.min.y || 1.7;
+  const inner = new THREE.Group();
+  inner.add(model);
+  inner.scale.setScalar(1.7 / h);
+  inner.position.y = -box.min.y * (1.7 / h);
+  const group = new THREE.Group();
+  group.add(inner);
+  group.visible = false;
+  scene.add(group);
+  const mixer = new THREE.AnimationMixer(model);
+  const actions = {};
+  for (const [key, clipName] of [['idle', 'Idle'], ['walk', 'Walk'], ['run', 'Run'], ['jump', 'Jump']]) {
+    const clip = gltf.animations.find(a => a.name === cfg.prefix + clipName);
+    if (clip) actions[key] = mixer.clipAction(clip);
+  }
+  if (actions.jump) { actions.jump.setLoop(THREE.LoopOnce); actions.jump.clampWhenFinished = true; }
+  let headBone = null;
+  model.traverse(o => { if (o.isBone && o.name === 'Head') headBone = o; });
+  const entry = { group, mixer, actions, current: null, ready: true, headBone, hijab: null };
+  if (kind === 'berkerudung') { entry.hijab = buildHijab(); group.add(entry.hijab); }
+  glbChars[kind] = entry;
+  playGlbAction(entry, 'idle', 0);
+  setCharacter(charKind);
+}
+function playGlbAction(entry, name, fade = 0.22) {
+  const next = entry.actions[name];
+  if (!next || entry.current === name) return;
+  const prev = entry.current ? entry.actions[entry.current] : null;
+  next.reset().setEffectiveWeight(1).play();
+  if (prev && fade > 0) prev.crossFadeTo(next, fade, false);
+  else if (prev) prev.stop();
+  entry.current = name;
+}
+function loadGlbCharacters() {
+  if (glbLoadStarted) return;
+  glbLoadStarted = true;
+  const loader = new GLTFLoader();
+  const cache = {};
+  for (const kind of Object.keys(GLB_CHARS)) {
+    const url = GLB_CHARS[kind].url;
+    if (!cache[url]) cache[url] = loader.loadAsync(url);
+    cache[url].then(gltf => setupGlbChar(kind, gltf))
+      .catch(err => console.warn('Karakter GLB gagal dimuat, pakai prosedural:', kind, err));
+  }
+}
+function activeGlb() { return glbChars[charKind]?.ready ? glbChars[charKind] : null; }
+
 // unit: model SKP umumnya meter; model raksasa (cm/mm atau gedung besar)
 // diskalakan proporsional agar karakter tetap masuk akal terhadap bangunan.
 const game = {
@@ -510,6 +609,7 @@ const game = {
 };
 function gameUnit() { return modelSize > 60 ? modelSize / 12 : 1; }
 function spawnGame() {
+  loadGlbCharacters();
   const u = gameUnit();
   game.pos.set(modelCenter.x, ground.position.y + 0.01, modelCenter.z + modelSize * 0.55);
   game.vy = 0; game.grounded = true; game.heading = Math.PI;
@@ -517,7 +617,7 @@ function spawnGame() {
   setCharacter(charKind);
 }
 function jumpGame() {
-  if (mode === 'game' && game.grounded) { game.vy = 4.4 * gameUnit(); game.grounded = false; }
+  if (mode === 'game' && game.grounded) { game.vy = 4.4 * gameUnit(); game.grounded = false; const g = activeGlb(); if (g) playGlbAction(g, 'jump', 0.08); }
 }
 function togglePov() {
   game.pov = game.pov === 'third' ? 'first' : 'third';
@@ -590,8 +690,28 @@ function stepGame(dt) {
   } else game.pos.y = groundY;
   collideGame();
 
-  // animasi ayun lengan/kaki mengikuti kecepatan
+  // animasi: GLB (AnimationMixer) bila siap, prosedural sebagai fallback
   const sp = game.speedNow / u;
+  const glb = activeGlb();
+  if (glb) {
+    if (game.grounded) {
+      const want = sp < 0.15 ? 'idle' : (running ? 'run' : 'walk');
+      playGlbAction(glb, want);
+      if (glb.actions.walk) glb.actions.walk.timeScale = THREE.MathUtils.clamp(sp / 2.3, 0.6, 1.4);
+      if (glb.actions.run) glb.actions.run.timeScale = THREE.MathUtils.clamp(sp / 4.6, 0.7, 1.3);
+    }
+    glb.mixer.update(dt);
+    glb.group.position.set(game.pos.x, game.pos.y, game.pos.z);
+    glb.group.rotation.y = game.heading;
+    glb.group.scale.setScalar(u);
+    if (glb.hijab && glb.headBone) {
+      const hp = new THREE.Vector3(), hq = new THREE.Quaternion();
+      glb.headBone.getWorldPosition(hp); glb.headBone.getWorldQuaternion(hq);
+      glb.group.worldToLocal(hp);
+      glb.hijab.position.copy(hp);
+      glb.hijab.quaternion.copy(glb.group.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(hq));
+    }
+  }
   game.phase += dt * (2 + sp * 2.6);
   const swing = Math.min(1, sp / 2.3) * (running ? 0.95 : 0.65);
   const s = Math.sin(game.phase) * swing;
@@ -604,9 +724,11 @@ function stepGame(dt) {
     character.armL.rotation.x = -2.6; character.armR.rotation.x = -2.6;
   }
   const bob = game.grounded ? Math.abs(Math.cos(game.phase)) * 0.045 * Math.min(1, sp / 2.3) : 0;
-  character.group.position.set(game.pos.x, game.pos.y + bob * u, game.pos.z);
-  character.group.rotation.y = game.heading;
-  character.group.rotation.x = game.grounded ? Math.min(0.14, sp * 0.03) : -0.06;
+  if (!glb) {
+    character.group.position.set(game.pos.x, game.pos.y + bob * u, game.pos.z);
+    character.group.rotation.y = game.heading;
+    character.group.rotation.x = game.grounded ? Math.min(0.14, sp * 0.03) : -0.06;
+  }
 
   // kamera
   if (game.pov === 'first') {
