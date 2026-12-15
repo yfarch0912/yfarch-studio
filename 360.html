@@ -518,7 +518,7 @@ document.getElementById('char-seg').addEventListener('click', e => {
 // orisinal menempel tulang kepala, rambut disembunyikan. Prosedural di atas
 // tetap tampil sampai GLB siap / bila GLB gagal dimuat.
 const GLB_CHARS = {
-  cowok: { url: 'assets/360/karakter-cowok-v1.glb', prefix: 'Man_' },
+  cowok: { url: 'assets/360/karakter-cowok-v1.glb', prefix: 'HumanArmature|Man_' },
   cewek: { url: 'assets/360/karakter-cewek-v1.glb', prefix: 'HumanArmature|Female_' },
   berkerudung: { url: 'assets/360/karakter-cewek-v1.glb', prefix: 'HumanArmature|Female_' }
 };
@@ -526,12 +526,15 @@ const glbChars = {}; // kind -> {group, mixer, actions, current, ready, headBone
 let glbLoadStarted = false;
 function buildHijab() {
   const g = new THREE.Group();
-  const cover = new THREE.Mesh(new THREE.SphereGeometry(0.145, 28, 20), mat(0x8fa58c, 0.9));
-  cover.scale.set(1, 1.12, 1.06); cover.position.set(0, 0.015, -0.035);
+  // Ukuran dari kepala GLB cewek ternormalisasi 1,7 m: tulang Head di
+  // y±1,51, puncak kepala ±1,69, mata z±0,12 dari tulang. Cover harus
+  // melewati puncak (atas ±1,73) tapi muka tetap di depan cover.
+  const cover = new THREE.Mesh(new THREE.SphereGeometry(0.175, 28, 20), mat(0x8fa58c, 0.9));
+  cover.scale.set(1, 1.12, 1.02); cover.position.set(0, 0.03, -0.07);
   cover.castShadow = true; g.add(cover);
-  const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.27, 0.42, 24, 1, true),
+  const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.3, 0.48, 24, 1, true),
     new THREE.MeshStandardMaterial({ color: 0x8fa58c, roughness: 0.9, side: THREE.DoubleSide }));
-  drape.position.set(0, -0.3, -0.01); drape.scale.set(1.05, 1, 0.92);
+  drape.position.set(0, -0.32, -0.02); drape.scale.set(1.05, 1, 0.92);
   drape.castShadow = true; g.add(drape);
   return g;
 }
@@ -553,6 +556,12 @@ function setupGlbChar(kind, gltf) {
       }
     }
   });
+  // WAJIB sebelum Box3: model belum masuk scene, jadi matrixWorld tulang
+  // belum ter-update dan SkinnedMesh.computeBoundingBox() menghasilkan
+  // kotak raksasa (±82 unit, bukan ±4,8) -> skala normalisasi 17x terlalu
+  // kecil, karakter tampil semut 0,1 m. Cache boundingBox klon juga dibuang.
+  model.traverse(o => { if (o.isSkinnedMesh) o.boundingBox = null; });
+  model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
   const h = box.max.y - box.min.y || 1.7;
   const inner = new THREE.Group();
