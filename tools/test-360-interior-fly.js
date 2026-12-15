@@ -87,12 +87,33 @@ ok('sofa-TV sumbu x (keduanya masuk frame dari selatan)',
 ok('drag menoleh tidak terlalu sensitif',
   /dx \* 0\.0022/.test(html) && /dx \* 0\.0026/.test(html) &&
   !/0\.0042/.test(html) && /clamp\(e\.clientX - lookDrag\.x, -60, 60\)/.test(html));
-ok('karakter spawn di depan kamera dari interior',
-  /DI DEPAN kamera/.test(html) && /\[\[2\.4, 0\], \[1\.6, 0\], \[3\.2, 0\]/.test(html));
+ok('karakter+kamera dicari sebagai pasangan terlihat (placeGameNear)',
+  /function placeGameNear\(eye\)/.test(html) && /dist < 2\.35 \* u/.test(html) &&
+  /enclosedAt\(camX, camZ, feet, u\) < 0\.5/.test(html));
 ok('jarak kamera game adaptif di interior',
   /Jarak kamera adaptif/.test(html) && /wallDist - 0\.35 \* u/.test(html));
 ok('potong atap default membuka atap penuh', /id="cut-range"[^>]*value="40"/.test(html));
 ok('nama berkas simpan gambar unik waktu+urutan',
   /saveCounter \+= 1/.test(html) && /stamp \+ '-' \+ saveCounter \+ '\.png'/.test(html));
+
+// Perbaikan gagal uji ulang browser 16 Des 2026 (spawn terpotong + karakter hilang)
+ok('spawn menilai rentang sudut kotak perabot vs FOV nyata',
+  /const halfH = Math\.atan\(Math\.tan\(camera\.fov/.test(html) &&
+  /lo >= -usable && hi <= usable/.test(html) && /cropPenalty/.test(html) &&
+  /forePenalty/.test(html));
+ok('spawn dua tahap kasar+perhalus (tidak membeku)',
+  /scoreCandidate/.test(html) && /Perhalus sekitar kandidat terbaik/.test(html));
+ok('tanaman bola hijau dikecilkan di sudut',
+  /plant\(-1\.52, -2\.52, 0\.62\)/.test(html));
+ok('FOV lebar mode jalan, orbit tetap 50',
+  /function applyFov\(\)/.test(html) && /mode === 'orbit' \? 50 : \(camera\.aspect < 1 \? 72 : 62\)/.test(html));
+ok('kamera game minimum 0,7 (tidak menembus dinding)',
+  /wallDist - 0\.35 \* u\), 0\.7 \* u, 5\.4 \* u/.test(html) &&
+  !/1\.7 \* u, 5\.4 \* u/.test(html));
+ok('masuk Jalan-jalan selalu orang-ketiga + fallback depan bangunan ber-toast',
+  /game\.pov = 'third'/.test(html) &&
+  /Ruang terlalu sempit untuk kamera orang-ketiga — karakter dipindah ke depan bangunan/.test(html));
+ok('enterInterior mode game memakai placeGameNear',
+  /placeGameNear\(new THREE\.Vector3\(pt\.x/.test(html));
 
 console.log('\n' + passed + '/' + passed + ' lulus');
