@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>360 View — YFArchitect Studio · Tur 3D Bangunan dari File SketchUp</title>
-<meta name="description" content="Unggah file SketchUp (.skp) atau GLB, lalu putar 360° dan berjalan di dalam desain bangunan Anda langsung di browser. File diproses di perangkat Anda, tidak dikirim ke server." />
+<meta name="description" content="Unggah file SketchUp (.skp) atau GLB, lalu putar 360°, masuk tur interior, berjalan dan terbang bebas di dalam desain bangunan Anda langsung di browser. File diproses di perangkat Anda, tidak dikirim ke server." />
 <link rel="canonical" href="https://yfarchstudio.web.id/360" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="360 View — YFArchitect Studio" />
@@ -45,6 +45,18 @@
   .char-row { display: none; }
   body.game .char-row { display: block; }
   .seg.char button.active { background: #C2FF0A; color: #111; }
+  .seg { flex-wrap: wrap; }
+  .interior-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .interior-btns button { font: inherit; font-size: 12.5px; font-weight: 600; border: 1px solid #111; background: #fff; color: #111; border-radius: 99px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  .interior-btns button.primary { background: #C2FF0A; }
+  .interior-btns button.on { background: #111; color: #fff; }
+  .cut-row { display: none; align-items: center; gap: 8px; margin-top: 7px; font-size: 12px; color: #55554E; }
+  .cut-row.show { display: flex; }
+  .cut-row input { flex: 1; accent-color: #111; min-width: 90px; }
+  .fly-btns { position: absolute; z-index: 5; right: 18px; bottom: 148px; display: none; flex-direction: column; gap: 8px; }
+  body.fly .fly-btns { display: flex; }
+  .fly-btns button { font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 11px 18px; cursor: pointer; border: 1px solid #111; background: rgba(255,255,255,.92); color: #111; touch-action: none; }
+  .fly-btns button:active { background: #C2FF0A; }
   .seg-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; margin: 0 4px 5px; }
   .panel-actions { right: 14px; top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
   .act { font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 10px 18px; cursor: pointer; border: 1px solid #111; background: #fff; color: #111; text-align: center; }
@@ -60,7 +72,7 @@
   .status.error { background: #8F1D1D; }
   .joystick { position: absolute; z-index: 5; right: 22px; bottom: 22px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,.35); border: 1.5px solid rgba(17,17,17,.25); display: none; touch-action: none; }
   .joystick .nub { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(17,17,17,.85); }
-  body.walk .joystick, body.game .joystick { display: block; }
+  body.walk .joystick, body.game .joystick, body.fly .joystick { display: block; }
   .game-btns { position: absolute; z-index: 5; right: 18px; bottom: 148px; display: none; flex-direction: column; gap: 8px; }
   body.game .game-btns { display: flex; }
   .game-btns button { font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 11px 18px; cursor: pointer; border: 1px solid #111; background: rgba(255,255,255,.92); color: #111; touch-action: none; }
@@ -86,7 +98,8 @@
   @media (max-width: 640px) {
     .stage { height: 68vh; min-height: 480px; border-radius: 18px; }
     .panel-actions { top: auto; bottom: 14px; right: 14px; flex-direction: row; }
-    body.walk .panel-actions, body.game .panel-actions { bottom: 150px; }
+    body.walk .panel-actions, body.game .panel-actions, body.fly .panel-actions { bottom: 150px; }
+    .panel-actions { flex-wrap: wrap; justify-content: flex-end; }
     .panel-info { display: none; }
     .seg button { padding: 8px 12px; font-size: 12.5px; }
   }
@@ -111,8 +124,8 @@
 <main class="wrap">
   <section class="hero">
     <span class="meta">360 View · Tur 3D Bangunan</span>
-    <h1>Putar, lalu <em>masuk ke dalam</em> desain Anda</h1>
-    <p>Unggah file SketchUp (<strong>.skp</strong>) atau <strong>.glb</strong> desain yang sudah jadi, lalu nikmati tur 360°, walkthrough setinggi mata, atau jalan-jalan ala game mengelilingi bangunan. File diproses di browser Anda — <strong>tidak dikirim ke server</strong>. Di bawah ini model contoh; ganti dengan file Anda kapan pun.</p>
+    <h1>Putar, lalu <em>masuk ke interior</em> desain Anda</h1>
+    <p>Unggah file SketchUp (<strong>.skp</strong>) atau <strong>.glb</strong> desain yang sudah jadi, lalu nikmati tur interiornya: putar 360° dari luar, tekan <strong>🏠 Masuk Interior</strong> untuk langsung berada di dalam ruangan, berjalan setinggi mata, terbang bebas ala drone (mode Fly), atau jalan-jalan ala game — di dalam maupun di luar bangunan, berpindah mode seketika seperti penampil render real-time. File diproses di browser Anda — <strong>tidak dikirim ke server</strong>. Di bawah ini model contoh; ganti dengan file Anda kapan pun.</p>
   </section>
 
   <section class="stage" id="stage" aria-label="Penampil 3D">
@@ -124,6 +137,7 @@
         <div class="seg" id="mode-seg">
           <button type="button" data-mode="orbit" class="active">⟳ Orbit 360°</button>
           <button type="button" data-mode="walk">🚶 Walkthrough</button>
+          <button type="button" data-mode="fly">🕊 Fly (Terbang)</button>
           <button type="button" data-mode="game">🎮 Jalan-jalan</button>
         </div>
       </div>
@@ -134,6 +148,16 @@
           <button type="button" data-char="cewek">👩 Cewek</button>
           <button type="button" data-char="berkerudung">🧕 Berkerudung</button>
         </div>
+      </div>
+      <div>
+        <div class="seg-label">Tur interior</div>
+        <div class="interior-btns">
+          <button type="button" id="enter-btn" class="primary">🏠 Masuk Interior</button>
+          <button type="button" id="ghost-btn" aria-pressed="false">👻 Tembus Dinding</button>
+          <button type="button" id="cut-btn" aria-pressed="false">✂ Potong Atap</button>
+          <button type="button" id="gpu-btn" aria-pressed="false">⚡ Mode GPU</button>
+        </div>
+        <div class="cut-row" id="cut-row"><label for="cut-range">Tinggi potong</label><input id="cut-range" type="range" min="15" max="100" value="68" /></div>
       </div>
       <div>
         <div class="seg-label">Kualitas gambar</div>
@@ -153,12 +177,14 @@
     </div>
 
     <div class="panel panel-info">
-      <strong id="model-name">Model contoh — rumah sederhana</strong><br />
+      <strong id="model-name">Model contoh — rumah berinterior (ruang tamu, kamar, dapur)</strong><br />
       <span id="model-info">Seret untuk memutar · scroll untuk zoom · klik kanan-seret untuk geser. Atau jatuhkan file .skp/.glb ke sini.</span>
       <div class="sun-row"><label for="sun">Matahari</label><input id="sun" type="range" min="0" max="100" value="62" /></div>
+      <div class="meta" id="gpu-info" style="margin-top:7px;text-transform:none;letter-spacing:0">GPU: mendeteksi…</div>
     </div>
 
     <div class="joystick" id="joystick" aria-label="Joystick jalan"><div class="nub" id="joy-nub"></div></div>
+    <div class="fly-btns"><button type="button" id="fly-up-btn">⬆ Naik</button><button type="button" id="fly-down-btn">⬇ Turun</button></div>
     <div class="game-btns"><button type="button" id="pov-btn">👁 POV orang-pertama</button><button type="button" id="jump-btn">⬆ Lompat</button></div>
     <div class="status" id="status" role="status"></div>
     <input type="file" id="file-input" accept=".skp,.glb,.gltf" hidden />
@@ -166,7 +192,7 @@
 
   <section class="below">
     <div class="note"><h2>File Anda tetap di perangkat Anda</h2><p>Model dibaca dan digambar sepenuhnya di browser ini. Tidak ada unggahan ke server kami, jadi desain klien tidak berpindah tangan. Batas ukuran file 60 MB.</p></div>
-    <div class="note"><h2>Seberapa realistis hasilnya?</h2><p>Semakin bagus material dan tekstur di SketchUp, semakin bagus tampilannya di sini — preset Realistik menambah bayangan lembut dan pencahayaan matahari. Ini penampil interaktif, bukan render foto; untuk gambar presentasi tetap gunakan render studio.</p></div>
+    <div class="note"><h2>Seberapa realistis hasilnya?</h2><p>Semakin bagus material dan tekstur di SketchUp, semakin bagus tampilannya di sini. Preset Realistik mendekati render real-time: pantulan lingkungan, kaca/lantai reflektif, detail permukaan halus, bayangan lembut + bayangan kontak SSAO. Tetap penampil interaktif, bukan render offline V-Ray/Enscape penuh — untuk gambar presentasi final gunakan render studio.</p></div>
     <div class="note"><h2>Mau desainnya kami yang buat?</h2><p>Kirim kebutuhan Anda, kami rancang bangunannya — dan Anda bisa meninjau hasilnya di halaman ini. <a href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20konsultasi%20desain%20dan%20melihatnya%20di%20360%20View." target="_blank" rel="noopener">Chat WhatsApp →</a></p></div>
   </section>
 </main>
@@ -183,10 +209,12 @@
     <p class="sub">Tidak perlu install apa pun. Semua berjalan di browser HP atau komputer Anda, dan file Anda tidak dikirim ke server.</p>
     <div class="step"><div class="no">1</div><div><h3>Unggah file desain</h3><p>Klik tombol <strong>⬆ Unggah .skp / .glb</strong>, atau seret file dari folder lalu jatuhkan ke area 3D. File SketchUp (.skp) dan GLB sama-sama bisa. Tunggu sebentar sampai model muncul menggantikan model contoh.</p></div></div>
     <div class="step"><div class="no">2</div><div><h3>Mode Orbit 360° — memutari bangunan</h3><p><strong>Komputer:</strong> seret untuk memutar, scroll untuk zoom, klik kanan + seret untuk menggeser. <strong>HP:</strong> usap satu jari untuk memutar, cubit dua jari untuk zoom. Tombol <strong>▶ Tur otomatis</strong> memutar kamera sendiri, enak untuk presentasi.</p></div></div>
-    <div class="step"><div class="no">3</div><div><h3>Mode Walkthrough — berjalan di dalam</h3><p>Kamera turun setinggi mata (±1,6 m). <strong>Komputer:</strong> jalan dengan tombol <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau tombol panah, seret mouse untuk menoleh. <strong>HP:</strong> dorong joystick di kanan bawah untuk jalan, usap layar untuk menoleh. Kembali kapan pun lewat tombol Orbit.</p></div></div>
+    <div class="step"><div class="no">3</div><div><h3>Mode Walkthrough — berjalan di dalam</h3><p>Kamera turun setinggi mata (±1,6 m) dan bisa masuk lewat pintu yang terbuka; dinding menahan langkahmu seperti sungguhan (kecuali Tembus Dinding menyala). <strong>Komputer:</strong> jalan dengan tombol <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau tombol panah, seret mouse untuk menoleh. <strong>HP:</strong> dorong joystick di kanan bawah untuk jalan, usap layar untuk menoleh. Kembali kapan pun lewat tombol Orbit.</p></div></div>
     <div class="step"><div class="no">4</div><div><h3>Mode Jalan-jalan — ala game</h3><p>Sebuah karakter muncul di depan bangunan dan kamera mengikutinya dari belakang. Pilih karakternya lewat tombol <strong>🧢 Cowok / 👩 Cewek / 🧕 Berkerudung</strong> di panel kiri atas — bisa diganti kapan pun, pilihanmu diingat browser. <strong>Komputer:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/panah untuk bergerak, <kbd>Shift</kbd> lari, <kbd>Spasi</kbd> lompat, seret mouse memutar kamera, <kbd>V</kbd> ganti POV orang-pertama. <strong>HP:</strong> joystick untuk bergerak (dorong penuh untuk lari), tombol <strong>⬆ Lompat</strong> dan <strong>👁 POV</strong>, usap layar memutar kamera. Model karakter oleh Quaternius (CC0, via Poly Pizza); kerudungnya tambahan orisinal studio.</p></div></div>
-    <div class="step"><div class="no">5</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — bayangan paling lembut dan gambar paling tajam, untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah arah cahaya pagi–sore. Tombol <strong>📷 Simpan gambar</strong> menyimpan tampilan 3D saat ini sebagai file PNG, mengikuti preset kualitas yang aktif.</p></div></div>
-    <div class="step"><div class="no">6</div><div><h3>Tips agar hasil bagus</h3><p>Beri material dan tekstur pada permukaan di SketchUp (dinding, lantai, atap) — penampil ini menampilkan apa yang ada di model. Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
+    <div class="step"><div class="no">5</div><div><h3>Tur interior — masuk ke dalam ruangan</h3><p>Ini maksud utama 360 View: melihat <strong>tampak interior</strong> bangunan. Cara tercepat: tekan <strong>🏠 Masuk Interior</strong> — kamera/karakter langsung dipindah ke titik kosong di dalam bangunan setinggi mata, di mode apa pun. Pintu tertutup atau modelnya satu mesh utuh? Nyalakan <strong>👻 Tembus Dinding</strong> (tombol <kbd>G</kbd>) lalu jalan menembus dinding seperti hantu, matikan lagi di dalam. Untuk melihat denah dari atas, nyalakan <strong>✂ Potong Atap</strong> lalu geser <strong>Tinggi potong</strong> — atap dan dinding di atas garis potong disembunyikan, interior terlihat dari mode Orbit. Di dalam ruangan ada cahaya pengisi lembut mengikuti kamera agar interior tidak gelap total. Model contoh bawaan sudah berinterior (ruang tamu, kamar, dapur berperabot) — coba Masuk Interior sebelum mengunggah file sendiri.</p></div></div>
+    <div class="step"><div class="no">6</div><div><h3>Mode Fly — terbang bebas ala drone</h3><p>Kamera terbang bebas tanpa tabrakan, jadi bisa masuk interior lewat pintu, jendela, bahkan menembus atap, dan melihat ruangan dari segala sudut — seperti terbang di penampil render real-time. <strong>Komputer:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/panah bergerak mengikuti arah pandang (menunduk lalu <kbd>W</kbd> = terbang turun ke depan), seret mouse menoleh, <kbd>E</kbd> atau <kbd>Spasi</kbd> naik, <kbd>Q</kbd> turun, tahan <kbd>Shift</kbd> terbang cepat, scroll mouse mengatur kecepatan dasar. <strong>HP:</strong> joystick bergerak, usap layar menoleh, tombol <strong>⬆ Naik / ⬇ Turun</strong> untuk ketinggian. Ganti mode cepat pakai tombol angka: <kbd>1</kbd> Orbit, <kbd>2</kbd> Walkthrough, <kbd>3</kbd> Fly, <kbd>4</kbd> Jalan-jalan — posisi kamera dipertahankan sebisa mungkin, jadi bisa jalan di dalam lalu langsung terbang keluar.</p></div></div>
+    <div class="step"><div class="no">7</div><div><h3>Preset kualitas</h3><p><strong>Realistik</strong> — paling mendekati render real-time: bayangan lembut tajam, pantulan lingkungan langit, kaca reflektif, lantai agak mengkilap, detail permukaan halus, dan bayangan kontak (SSAO) agar sudut ruangan terasa dalam; untuk komputer/HP kencang. <strong>Medium</strong> — seimbang, pilihan aman. <strong>Ringan</strong> — tanpa bayangan, paling lancar untuk HP lama atau model sangat besar. Geser slider <strong>Matahari</strong> untuk mengubah suasana pagi–sore, bayangan ikut bergerak. Hasil akhir tetap bergantung pada tekstur/material di file SketchUp Anda — ini peningkatan render real-time di browser, bukan render offline sekelas V-Ray, jadi permukaan tanpa tekstur di SketchUp tetap tampil polos (hanya diberi detail halus agar tidak flat). <strong>⚡ Mode GPU</strong> untuk laptop ber-GPU (mis. NVIDIA/AMD): browser tidak punya izin khusus GPU, jadi tombol ini yang memicu pengecekan WebGPU + menyalakan preset Realistik dengan GPU performa tinggi. Nama GPU yang terdeteksi tampil di panel kiri bawah. Bila laptopmu dual-GPU dan yang terdeteksi masih GPU hemat daya (Intel/AMD terintegrasi), atur browser memakai GPU diskrit: <strong>Windows</strong> → Pengaturan → Sistem → Tampilan → Grafik → tambahkan browsermu → Opsi → <strong>Performa tinggi</strong>; atau <strong>NVIDIA Control Panel</strong> → Manage 3D Settings → Program Settings → pilih browser → High-performance NVIDIA processor. Lalu muat ulang halaman dan tekan Mode GPU lagi. GPU lemah? Preset Ringan tetap jalan aman.</p><p>Tombol <strong>📷 Simpan gambar</strong> menyimpan tampilan 3D saat ini sebagai file PNG, mengikuti preset kualitas yang aktif.</p></div></div>
+    <div class="step"><div class="no">8</div><div><h3>Tips agar hasil bagus</h3><p>Interior hanya tampil bila memang dimodelkan di SketchUp (ruangan, pintu terbuka, perabot) — penampil ini menampilkan apa yang ada di model, tidak mengarang isi ruangan. Beri material dan tekstur pada permukaan (dinding, lantai, atap). Jaga ukuran file di bawah 60 MB; model yang sangat berat terasa lambat di HP. Bila file .skp gagal dibuka, ekspor dari SketchUp ke format GLB lalu unggah file GLB-nya.</p></div></div>
     <button class="modal-close" id="tutor-close" type="button">Mengerti, mulai melihat</button>
   </div>
 </div>
@@ -208,11 +236,19 @@ function showStatus(msg, isError = false, sticky = false) {
 }
 
 // ---------- Renderer / scene ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// Minta GPU performa tinggi (diskrit) di laptop dual-GPU. Jalur render
+// tetap WebGL2: renderer WebGPU Three.js 0.160 masih eksperimental dan
+// berisiko untuk SSAO/clipping/karakter skinned di halaman ini, jadi
+// WebGPU hanya dideteksi (tombol Mode GPU), bukan dipakai menggambar.
+const renderer = new THREE.WebGLRenderer({
+  antialias: true, powerPreference: 'high-performance',
+  failIfMajorPerformanceCaveat: false
+});
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true; // untuk Potong Atap
 stage.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -232,10 +268,101 @@ const hemi = new THREE.HemisphereLight(0xeaf2ff, 0x9a927e, 0.95);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2dd, 2.6);
 sun.castShadow = true;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
 scene.add(sun); scene.add(sun.target);
+// Cahaya pengisi interior: mengikuti kamera/karakter, menyala lembut hanya
+// saat berada di dalam bounding box model agar ruangan tidak gelap total,
+// tanpa mengubah tampilan eksterior/preset.
+const interiorLight = new THREE.PointLight(0xffe8c8, 0, 0, 1.6);
+scene.add(interiorLight);
+let interiorGlow = 0; // 0 di luar .. 1 di dalam (di-lerp agar halus)
 const fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
 fill.position.set(-30, 20, -25);
 scene.add(fill);
+
+// Lingkungan langit prosedural (gradasi + matahari) untuk pantulan PBR:
+// permukaan kaca/lantai/metal jadi hidup tanpa file HDRI eksternal.
+(function makeSkyEnvironment() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const x = c.getContext('2d');
+  const grad = x.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#7fb2d9'); grad.addColorStop(0.45, '#cfe3ee');
+  grad.addColorStop(0.55, '#eef0e4'); grad.addColorStop(1, '#8a927c');
+  x.fillStyle = grad; x.fillRect(0, 0, 512, 256);
+  const sunGlow = x.createRadialGradient(360, 70, 4, 360, 70, 90);
+  sunGlow.addColorStop(0, 'rgba(255,246,220,1)'); sunGlow.addColorStop(1, 'rgba(255,246,220,0)');
+  x.fillStyle = sunGlow; x.fillRect(0, 0, 512, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  scene.environment = tex;
+})();
+// Tekstur detail halus prosedural (noise) untuk bump permukaan polos besar
+// agar tidak flat; TIDAK dipasang ke material yang sudah bertekstur.
+const detailBump = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
+  let seed = 1234567;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (let i = 0; i < 9000; i++) {
+    const v = 108 + Math.floor(rnd() * 40);
+    x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+    x.fillRect(rnd() * 256, rnd() * 256, 1.6, 1.6);
+  }
+  for (let i = 0; i < 260; i++) { // bercak lembut skala lebih besar
+    const v = 116 + Math.floor(rnd() * 24);
+    x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.35)';
+    x.beginPath(); x.arc(rnd() * 256, rnd() * 256, 4 + rnd() * 14, 0, 7); x.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(7, 7);
+  return tex;
+})();
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+function enhanceMaterials(obj) {
+  // Perbaikan PBR otomatis saat model dimuat, tanpa mengubah warna desain:
+  // anisotropy + colorSpace tekstur, roughness/metalness wajar per jenis
+  // permukaan (dari nama material/objek), bump halus khusus permukaan polos.
+  obj.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m || m.userData.yfEnhanced) continue;
+      m.userData.yfEnhanced = true;
+      const name = ((m.name || '') + ' ' + (o.name || '')).toLowerCase();
+      for (const key of ['map', 'emissiveMap']) {
+        if (m[key]) { m[key].anisotropy = maxAniso; m[key].colorSpace = THREE.SRGBColorSpace; }
+      }
+      for (const key of ['normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'aoMap']) {
+        if (m[key]) m[key].anisotropy = maxAniso;
+      }
+      let envBase = 0.45;
+      const isGlass = /glass|kaca|window|jendela|glazing/.test(name) ||
+        (m.transparent && m.opacity < 0.85 && /trans|clear/.test(name));
+      if (isGlass && 'roughness' in m) {
+        m.transparent = true; m.opacity = Math.min(m.opacity, 0.42);
+        m.roughness = 0.08; m.metalness = 0.1; m.depthWrite = false; envBase = 1.3;
+      } else if (/floor|lantai|parquet|parket|wood|kayu|tile|keramik|marble|marmer|granit/.test(name) && 'roughness' in m) {
+        m.roughness = Math.min(m.roughness, 0.42); envBase = 0.75; // lantai agak glossy
+      } else if (/metal|besi|steel|aluminium|aluminum|chrome|stainless|iron/.test(name) && 'metalness' in m) {
+        m.metalness = Math.max(m.metalness, 0.85); m.roughness = Math.min(m.roughness, 0.38); envBase = 1.0;
+      } else if (/wall|dinding|paint|cat|plaster|beton|concrete|gypsum/.test(name) && 'roughness' in m) {
+        m.roughness = Math.max(m.roughness, 0.88); envBase = 0.35; // dinding matte
+      } else if ('roughness' in m) {
+        m.roughness = THREE.MathUtils.clamp(m.roughness, 0.5, 0.95);
+      }
+      if (!m.map && !m.normalMap && !m.bumpMap && 'bumpMap' in m && !isGlass) {
+        m.bumpMap = detailBump; m.bumpScale = 0.16;
+      }
+      m.userData.envBase = envBase;
+      if ('envMapIntensity' in m) m.envMapIntensity = envBase;
+      m.needsUpdate = true;
+    }
+  });
+}
 
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(140, 48),
@@ -264,42 +391,158 @@ function box(w, h, d, color, x, y, z, rough = 0.85) {
   return m;
 }
 function buildExample() {
+  // Rumah contoh BERINTERIOR: dinding berlubang pintu/jendela sungguhan,
+  // ruang tamu + kamar + dapur berperabot prosedural, agar tur interior
+  // langsung terbukti tanpa unggah file. Pintu depan terbuka.
   const g = new THREE.Group();
-  g.add(box(10, 0.3, 8, 0xd8d2c4, 0, 0.15, 0));                 // plat
-  g.add(box(6.4, 3.1, 5.6, 0xf3efe4, -1.2, 1.85, 0));           // badan utama
-  g.add(box(3.4, 2.5, 4.4, 0xe7ddc9, 3.1, 1.55, 0.4));          // sayap
+  const WALL = 0xf3efe4, ACCENT = 0xd9e2d0, WOOD = 0x8a6b48, DARK = 0x3c3833;
+  const add = (m, opts = {}) => {
+    if (opts.noCollide) m.userData.noCollide = true;
+    if (opts.roof) m.userData.roof = true;
+    g.add(m); return m;
+  };
+  const B = (w, h, d, c, x, y, z, rough = 0.85, opts) => add(box(w, h, d, c, x, y, z, rough), opts);
+  // segmen dinding sepanjang sumbu x (di z tetap) / sumbu z (di x tetap)
+  const segX = (x1, x2, y1, y2, z, c = WALL) => B(x2 - x1, y2 - y1, 0.16, c, (x1 + x2) / 2, (y1 + y2) / 2, z);
+  const segZ = (z1, z2, y1, y2, x, c = WALL) => B(0.16, y2 - y1, z2 - z1, c, x, (y1 + y2) / 2, (z1 + z2) / 2);
+  const glassMat = new THREE.MeshStandardMaterial({ name: 'kaca', color: 0x9fc4d4, roughness: 0.12, metalness: 0.35, transparent: true, opacity: 0.38, depthWrite: false });
+  const glassX = (x1, x2, y1, y2, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, y2 - y1, 0.05), glassMat);
+    m.position.set((x1 + x2) / 2, (y1 + y2) / 2, z); return add(m, { noCollide: true });
+  };
+  const glassZ = (z1, z2, y1, y2, x) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, y2 - y1, z2 - z1), glassMat);
+    m.position.set(x, (y1 + y2) / 2, (z1 + z2) / 2); return add(m, { noCollide: true });
+  };
+  const winX = (x1, x2, z) => { segX(x1, x2, 0.42, 1.1, z); segX(x1, x2, 2.5, 3.42, z); glassX(x1, x2, 1.1, 2.5, z); };
+  const winZ = (z1, z2, x, top = 3.42) => { segZ(z1, z2, 0.42, 1.1, x); segZ(z1, z2, 2.5, top, x); glassZ(z1, z2, 1.1, 2.5, x); };
+
+  B(10.6, 0.3, 8.4, 0xd8d2c4, 0.2, 0.15, 0);                    // plat
+  B(6.4, 0.12, 5.6, 0xb98d5f, -1.2, 0.36, 0, 0.7);             // lantai kayu utama (atas 0,42)
+  B(3.4, 0.12, 4.4, 0xcbb894, 3.1, 0.36, 0.4, 0.7);            // lantai dapur
+
+  // Dinding depan utama (z=2,8): jendela kamar + pintu depan TERBUKA x0,7..1,7
+  segX(-4.4, -3.9, 0.42, 3.42, 2.8); winX(-3.9, -2.5, 2.8);
+  segX(-2.5, 0.7, 0.42, 3.42, 2.8); segX(0.7, 1.7, 2.52, 3.42, 2.8); segX(1.7, 2.0, 0.42, 3.42, 2.8);
+  const door = B(0.95, 2.05, 0.06, 0x6b4a2f, 0.28, 1.45, 2.52, 0.7, { noCollide: true });
+  door.rotation.y = 1.15;                                       // daun pintu terbuka ke dalam
+  // Dinding belakang utama (z=-2,8): jendela kamar + ruang tamu
+  segX(-4.4, -3.8, 0.42, 3.42, -2.8); winX(-3.8, -2.6, -2.8);
+  segX(-2.6, -0.2, 0.42, 3.42, -2.8); winX(-0.2, 1.0, -2.8); segX(1.0, 2.0, 0.42, 3.42, -2.8);
+  // Dinding kiri kamar (x=-4,4) + partisi kamar/ruang tamu (x=-1,8, pintu z0,2..1,1)
+  segZ(-2.8, -0.6, 0.42, 3.42, -4.4); winZ(-0.6, 0.8, -4.4); segZ(0.8, 2.8, 0.42, 3.42, -4.4);
+  segZ(-2.8, 0.2, 0.42, 3.42, -1.8, ACCENT); segZ(0.2, 1.1, 2.52, 3.42, -1.8, ACCENT); segZ(1.1, 2.8, 0.42, 3.42, -1.8, ACCENT);
+  // Dinding pemisah ruang tamu/dapur (x=2,0, bukaan lebar z-0,1..1,1)
+  segZ(-2.8, -0.1, 0.42, 3.42, 2.0); segZ(-0.1, 1.1, 2.52, 3.42, 2.0); segZ(1.1, 2.8, 0.42, 3.42, 2.0);
+  // Sayap dapur: depan z=2,6 / belakang z=-1,8 / kanan x=4,8 (tinggi 2,92)
+  segX(2.0, 2.7, 0.42, 2.92, 2.6); segX(2.7, 4.1, 0.42, 1.1, 2.6); segX(2.7, 4.1, 2.3, 2.92, 2.6);
+  glassX(2.7, 4.1, 1.1, 2.3, 2.6); segX(4.1, 4.8, 0.42, 2.92, 2.6);
+  segX(2.0, 3.0, 0.42, 2.92, -1.8); segX(3.0, 4.2, 0.42, 1.1, -1.8); segX(3.0, 4.2, 2.3, 2.92, -1.8);
+  glassX(3.0, 4.2, 1.1, 2.3, -1.8); segX(4.2, 4.8, 0.42, 2.92, -1.8);
+  segZ(-1.8, 0.0, 0.42, 2.92, 4.8); winZ(0.0, 1.0, 4.8, 2.92); segZ(1.0, 2.6, 0.42, 2.92, 4.8);
+
+  // Atap (ditandai roof; Potong Atap memakai clipping plane) + kanopi teras
   const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a4238, roughness: 0.9 });
   const roof = new THREE.Mesh(new THREE.ConeGeometry(5.4, 2.2, 4), roofMat);
   roof.position.set(-1.2, 4.5, 0); roof.rotation.y = Math.PI / 4; roof.scale.set(1.15, 1, 1);
-  roof.castShadow = true; g.add(roof);
+  roof.castShadow = true; add(roof, { roof: true, noCollide: true });
   const roof2 = new THREE.Mesh(new THREE.ConeGeometry(3.6, 1.7, 4), roofMat);
-  roof2.position.set(3.1, 3.65, 0.4); roof2.rotation.y = Math.PI / 4; roof2.castShadow = true; g.add(roof2);
-  const glass = new THREE.MeshStandardMaterial({ color: 0x9fc4d4, roughness: 0.12, metalness: 0.35 });
-  [[-3.2, 1.9, 2.82, 1.5, 1.5], [-0.6, 1.9, 2.82, 1.5, 1.5], [3.1, 1.6, 2.62, 1.9, 1.4]].forEach(([x, y, z, w, h]) => {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), glass);
-    win.position.set(x, y, z); g.add(win);
+  roof2.position.set(3.1, 3.7, 0.4); roof2.rotation.y = Math.PI / 4; roof2.castShadow = true;
+  add(roof2, { roof: true, noCollide: true });
+  B(3.8, 0.12, 1.5, WOOD, 0.2, 3.02, 3.55, 0.8, { roof: true, noCollide: true });
+  [[-1.5, 4.15], [1.9, 4.15]].forEach(([x, z]) => B(0.14, 2.7, 0.14, DARK, x, 1.65, z));
+  B(1.5, 0.16, 0.8, 0xcac2b0, 1.2, 0.38, 3.35);                 // undakan pintu
+  [-3.4, -1.2, 1.0].forEach(x => B(0.16, 0.14, 5.4, WOOD, x, 3.34, 0, 0.8, { noCollide: true })); // balok plafon
+
+  // ---- Ruang tamu: sofa menghadap TV, karpet, meja kopi, lukisan ----
+  B(2.9, 0.04, 2.2, 0x9db08c, 0.1, 0.45, 0.15, 1, { noCollide: true });   // karpet
+  B(2.3, 0.45, 0.95, 0x5d7d74, -0.2, 0.68, 1.45, 0.95);                    // sofa dasar
+  B(2.3, 0.75, 0.25, 0x527068, -0.2, 1.05, 1.85, 0.95);                    // sandaran sofa
+  B(0.28, 0.62, 0.95, 0x527068, -1.42, 0.85, 1.45, 0.95); B(0.28, 0.62, 0.95, 0x527068, 1.02, 0.85, 1.45, 0.95);
+  B(1.0, 0.16, 0.8, 0x7fa092, -0.75, 0.96, 1.4, 1); B(1.0, 0.16, 0.8, 0x7fa092, 0.35, 0.96, 1.4, 1);
+  B(0.45, 0.45, 0.16, 0xe8c87a, -1.05, 1.12, 1.68, 1); B(0.45, 0.45, 0.16, 0xc96f4a, 0.65, 1.12, 1.68, 1);
+  B(1.25, 0.08, 0.65, WOOD, -0.2, 0.72, 0.35, 0.7);                        // meja kopi
+  [[-0.75, 0.12], [0.35, 0.12], [-0.75, 0.58], [0.35, 0.58]].forEach(([x, z]) => B(0.07, 0.3, 0.07, DARK, x, 0.57, z));
+  B(1.9, 0.45, 0.42, WOOD, 0.1, 0.66, -2.5, 0.75);                        // konsol TV
+  B(1.55, 0.9, 0.06, 0x14181c, 0.1, 1.45, -2.62, 0.35, { noCollide: true }); // TV
+  B(1.1, 0.8, 0.05, 0xc96f4a, -1.68, 1.95, -1.6, 0.9, { noCollide: true });  // lukisan partisi
+  B(0.9, 0.65, 0.05, 0x7d9db5, -1.68, 1.9, 2.0, 0.9, { noCollide: true });
+  const plant = (x, z, s = 1) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.15 * s, 0.36 * s, 12), mat0(0xb56545));
+    pot.position.set(x, 0.42 + 0.18 * s, z); pot.castShadow = true; add(pot);
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.42 * s, 16, 12), mat0(0x5d7d43));
+    leaf.position.set(x, 0.42 + 0.95 * s, z); leaf.castShadow = true; add(leaf, { noCollide: true });
+  };
+  function mat0(c) { return new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }); }
+  plant(-1.35, -2.35); plant(-1.45, 2.35, 0.8);
+
+  // ---- Kamar: ranjang, bantal, lemari, meja + lampu ----
+  B(2.2, 0.04, 1.7, 0xd8c9a8, -3.1, 0.45, 0.9, 1, { noCollide: true });   // karpet kamar
+  B(1.7, 0.42, 2.25, WOOD, -3.35, 0.66, -1.45, 0.8);                      // ranjang
+  B(1.6, 0.24, 2.1, 0xf1ead8, -3.35, 0.98, -1.45, 1);                     // kasur
+  B(1.6, 0.14, 1.35, 0x7d9db5, -3.35, 1.12, -1.05, 1);                    // selimut
+  B(1.7, 1.05, 0.14, WOOD, -3.35, 1.05, -2.62, 0.8);                      // sandaran kepala
+  B(0.62, 0.16, 0.42, 0xffffff, -3.72, 1.16, -2.28, 1); B(0.62, 0.16, 0.42, 0xffffff, -2.98, 1.16, -2.28, 1);
+  B(1.7, 2.15, 0.55, 0x9a7a54, -2.75, 1.5, 2.45, 0.8);                    // lemari
+  B(0.05, 1.9, 0.04, DARK, -2.75, 1.5, 2.16, 0.7, { noCollide: true });
+  B(0.5, 0.5, 0.42, WOOD, -2.25, 0.67, -2.45, 0.8);                       // nakas
+  const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.24, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffd9a3, emissive: 0xffb45e, emissiveIntensity: 0.9 }));
+  lampShade.position.set(-2.25, 1.22, -2.45); add(lampShade, { noCollide: true });
+  B(1.3, 0.07, 0.6, WOOD, -3.3, 1.18, 2.42, 0.7);                         // meja belajar
+  [[-3.88, 2.2], [-2.72, 2.2], [-3.88, 2.64], [-2.72, 2.64]].forEach(([x, z]) => B(0.06, 0.74, 0.06, DARK, x, 0.79, z));
+  B(0.48, 0.08, 0.48, 0x5d7d74, -3.3, 0.9, 1.95, 0.95); B(0.48, 0.55, 0.08, 0x5d7d74, -3.3, 1.2, 1.74, 0.95); // kursi
+
+  // ---- Dapur: kabinet L, kompor, wastafel, kulkas, island + stool ----
+  B(0.62, 0.92, 3.6, 0xe8e0cc, 4.42, 0.88, 0.35, 0.8);                   // kabinet bawah kanan
+  B(0.68, 0.07, 3.66, 0x6e6257, 4.42, 1.37, 0.35, 0.5);                  // top table
+  B(2.2, 0.92, 0.62, 0xe8e0cc, 3.55, 0.88, -1.42, 0.8);                  // kabinet bawah belakang
+  B(2.26, 0.07, 0.68, 0x6e6257, 3.55, 1.37, -1.42, 0.5);
+  B(0.5, 0.05, 0.72, 0x22262a, 4.42, 1.43, -0.75, 0.4, { noCollide: true }); // kompor
+  B(0.44, 0.06, 0.6, 0xb9c4c9, 4.42, 1.42, 1.15, 0.35, { noCollide: true }); // wastafel
+  B(0.42, 0.85, 2.4, 0xdccfb2, 4.55, 2.25, 0.2, 0.85, { noCollide: true });  // kabinet atas
+  B(0.78, 1.9, 0.72, 0xc9d2d6, 2.48, 1.37, -1.35, 0.45);                  // kulkas
+  B(1.7, 0.92, 0.8, 0xe8e0cc, 3.25, 0.88, 1.55, 0.8);                     // island
+  B(1.82, 0.07, 0.92, WOOD, 3.25, 1.37, 1.55, 0.65);
+  [2.75, 3.75].forEach(x => {
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.08, 16), mat0(WOOD));
+    seat.position.set(x, 1.02, 2.28); seat.castShadow = true; add(seat);
+    B(0.07, 0.58, 0.07, DARK, x, 0.71, 2.28);
   });
-  g.add(box(1.1, 2.2, 0.08, 0x6b4a2f, 1.4, 1.4, 2.82, 0.7));    // pintu
-  g.add(box(4.6, 0.12, 1.6, 0x8a6b48, -1.2, 3.15, 3.4, 0.8));   // kanopi teras
-  [[-3.2, 4.05], [0.8, 4.05]].forEach(([x, z]) => g.add(box(0.14, 3.0, 0.14, 0x3c3833, x, 1.65, z)));
-  const trunk = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 1 });
-  const leaf = new THREE.MeshStandardMaterial({ color: 0x5d7d43, roughness: 1 });
+  // lampu gantung tiap ruang (emissive, tanpa tabrakan)
+  [[0.1, 0.2], [-3.1, 0.2], [3.3, 0.5]].forEach(([x, z]) => {
+    B(0.04, 0.5, 0.04, DARK, x, 3.05, z, 0.7, { noCollide: true });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc06a, emissiveIntensity: 1.4 }));
+    bulb.position.set(x, 2.72, z); add(bulb, { noCollide: true });
+  });
+
+  // pohon + semak luar
+  const trunk = mat0(0x6b4a2f), leafM = mat0(0x5d7d43);
   [[-7.5, 3.5], [7.8, -2.5], [-6.8, -4.2]].forEach(([x, z]) => {
     const t = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.8, 8), trunk);
-    t.position.set(x, 0.9, z); t.castShadow = true; g.add(t);
-    const c = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 16), leaf);
-    c.position.set(x, 2.9, z); c.castShadow = true; g.add(c);
+    t.position.set(x, 0.9, z); t.castShadow = true; add(t);
+    const c = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 16), leafM);
+    c.position.set(x, 2.9, z); c.castShadow = true; add(c, { noCollide: true });
+  });
+  [[-4.9, 3.3], [5.3, 3.1], [5.3, -2.3]].forEach(([x, z]) => {
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), leafM);
+    bush.position.set(x, 0.5, z); bush.castShadow = true; add(bush);
   });
   return g;
 }
-
 let currentModel = buildExample();
 scene.add(currentModel);
 let modelCenter = new THREE.Vector3(0, 2, 0);
-let colliders = [];
+let modelBox = new THREE.Box3(new THREE.Vector3(-5, 0, -4), new THREE.Vector3(5, 5.6, 4));
+let colliders = [];   // Box3 mesh yang menahan langkah (dinding/perabot)
 let modelSize = 14;
+let ghostOn = false;  // Tembus Dinding
+let cutOn = false;    // Potong Atap (clipping plane)
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 4);
 
 function frameModel(obj) {
+  enhanceMaterials(obj);
   const bb = new THREE.Box3().setFromObject(obj);
   const size = bb.getSize(new THREE.Vector3());
   const center = bb.getCenter(new THREE.Vector3());
@@ -311,6 +554,7 @@ function frameModel(obj) {
     center.y -= bb.min.y;
     modelCenter = center.clone();
   }
+  modelBox = new THREE.Box3().setFromObject(obj);
   const dist = modelSize * 1.55;
   camera.position.set(center.x + dist * 0.75, center.y + dist * 0.45, center.z + dist * 0.85);
   controls.target.copy(center);
@@ -325,8 +569,18 @@ function frameModel(obj) {
   let tris = 0, objs = 0;
   colliders = [];
   obj.updateMatrixWorld(true);
+  const footArea = Math.max(0.01, (modelBox.max.x - modelBox.min.x) * (modelBox.max.z - modelBox.min.z));
   obj.traverse(o => {
-    if (o.isMesh && colliders.length < 800) colliders.push(new THREE.Box3().setFromObject(o));
+    if (o.isMesh && colliders.length < 800 && !o.userData.noCollide) {
+      const b = new THREE.Box3().setFromObject(o);
+      const area = (b.max.x - b.min.x) * (b.max.z - b.min.z);
+      const hgt = b.max.y - b.min.y;
+      // Mesh raksasa yang menutupi hampir seluruh tapak + setinggi bangunan
+      // = cangkang satu mesh utuh: mengabaikannya membuat interior bisa
+      // dimasuki (dinding aslinya memang tak terpisah di model seperti itu).
+      const wholeShell = area > footArea * 0.82 && hgt > modelSize * 0.22;
+      if (!wholeShell && area > 0) colliders.push(b);
+    }
     if (o.isMesh) {
       objs++;
       const geo = o.geometry;
@@ -337,7 +591,7 @@ function frameModel(obj) {
   return { tris: Math.round(tris), objs };
 }
 let info = frameModel(currentModel);
-updateInfo('Model contoh — rumah sederhana', info);
+updateInfo('Model contoh — rumah berinterior (ruang tamu, kamar, dapur)', info);
 
 function updateInfo(name, inf) {
   document.getElementById('model-name').textContent = name;
@@ -353,6 +607,7 @@ function replaceModel(obj, name) {
   scene.add(obj);
   info = frameModel(obj);
   updateInfo(name, info);
+  setGhost(false); setCut(false);
   setMode('orbit');
   showStatus('Model dimuat: ' + name);
 }
@@ -392,6 +647,120 @@ async function loadFile(file) {
   }
 }
 
+
+// ---------- Tur interior: Masuk Interior / Tembus Dinding / Potong Atap ----------
+function supportY(x, z, feetY) {
+  // Permukaan pijakan tertinggi di bawah titik (lantai interior/undakan),
+  // hanya yang bisa dilangkahi naik dari posisi kaki sekarang.
+  let y = ground.position.y + 0.01;
+  for (const b of colliders) {
+    if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z) continue;
+    if (b.max.y <= feetY + 0.52 && b.max.y > y) y = b.max.y;
+  }
+  return y;
+}
+function collideAt(pos, feetY, r) {
+  // Dorong keluar horizontal dari kotak dinding/perabot. Kepala = kaki+1,7.
+  if (ghostOn) return;
+  const headY = feetY + 1.7;
+  for (const b of colliders) {
+    if (b.max.y < feetY + 0.45 || b.min.y > headY) continue; // dilangkahi / di atas kepala
+    const nx = Math.max(b.min.x, Math.min(pos.x, b.max.x));
+    const nz = Math.max(b.min.z, Math.min(pos.z, b.max.z));
+    const dx = pos.x - nx, dz = pos.z - nz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-9) {
+      const d = Math.sqrt(d2);
+      pos.x = nx + dx / d * r;
+      pos.z = nz + dz / d * r;
+    } else {
+      const opts = [
+        [pos.x - b.min.x, -1, 0], [b.max.x - pos.x, 1, 0],
+        [pos.z - b.min.z, 0, -1], [b.max.z - pos.z, 0, 1]
+      ].sort((a, c) => a[0] - c[0])[0];
+      if (opts[1]) pos.x = (opts[1] < 0 ? b.min.x - r : b.max.x + r);
+      else pos.z = (opts[2] < 0 ? b.min.z - r : b.max.z + r);
+    }
+  }
+}
+function pointBlocked(x, z, feetY, r) {
+  for (const b of colliders) {
+    if (b.max.y <= feetY + 0.08 || b.min.y > feetY + 1.7) continue; // lantai/karpet saja yang diabaikan
+    if (x > b.min.x - r && x < b.max.x + r && z > b.min.z - r && z < b.max.z + r) return true;
+  }
+  return false;
+}
+function findInteriorPoint() {
+  // Titik kosong terdekat dari tengah bangunan: cari spiral kotak membesar.
+  const cx = modelCenter.x, cz = modelCenter.z;
+  const feet0 = ground.position.y + 0.01;
+  const step = Math.max(0.35, modelSize * 0.035);
+  const maxR = Math.max(modelBox.max.x - modelBox.min.x, modelBox.max.z - modelBox.min.z) * 0.42;
+  for (let ring = 0; ring * step <= maxR; ring++) {
+    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+      const x = cx + i * step, z = cz + j * step;
+      if (x < modelBox.min.x + 0.4 || x > modelBox.max.x - 0.4 ||
+          z < modelBox.min.z + 0.4 || z > modelBox.max.z - 0.4) continue;
+      const feet = supportY(x, z, feet0 + 0.6);
+      if (!pointBlocked(x, z, feet, 0.38)) return { x, z, feet };
+    }
+  }
+  return { x: cx, z: cz, feet: supportY(cx, cz, feet0 + 0.6) };
+}
+function enterInterior() {
+  const pt = findInteriorPoint();
+  if (mode === 'game') {
+    game.pos.set(pt.x, pt.feet, pt.z);
+    game.vy = 0; game.grounded = true; game.heading = Math.PI;
+    game.camYaw = 0; game.camPitch = 0.18; game.speedNow = 0;
+    setCharacter(charKind);
+  } else {
+    if (mode !== 'walk') setMode('walk');
+    camera.position.set(pt.x, pt.feet + 1.6, pt.z);
+    walk.yaw = 0; walk.pitch = 0;
+  }
+  showStatus('Di dalam interior — WASD/joystick jalan antar-ruang, seret menoleh. 👻 Tembus Dinding bila pintu tertutup.');
+}
+function setGhost(on) {
+  ghostOn = on;
+  const b = document.getElementById('ghost-btn');
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+}
+function applyCut() {
+  const t = document.getElementById('cut-range').value / 100;
+  cutPlane.constant = modelBox.min.y + (modelBox.max.y - modelBox.min.y) * t;
+  renderer.clippingPlanes = cutOn ? [cutPlane] : [];
+}
+function setCut(on) {
+  cutOn = on;
+  const b = document.getElementById('cut-btn');
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  document.getElementById('cut-row').classList.toggle('show', on);
+  applyCut();
+}
+document.getElementById('enter-btn').addEventListener('click', enterInterior);
+document.getElementById('ghost-btn').addEventListener('click', () => {
+  setGhost(!ghostOn);
+  showStatus(ghostOn ? '👻 Tembus Dinding NYALA — jalan menembus dinding/pintu tertutup.' : 'Tembus Dinding mati — dinding menahan langkah lagi.');
+});
+document.getElementById('cut-btn').addEventListener('click', () => {
+  setCut(!cutOn);
+  showStatus(cutOn ? '✂ Potong Atap NYALA — geser Tinggi potong; lihat interior dari Orbit atas.' : 'Potong Atap mati — bangunan utuh lagi.');
+});
+document.getElementById('cut-range').addEventListener('input', applyCut);
+function updateInteriorLight(dt) {
+  const focus = mode === 'game' ? game.pos : camera.position;
+  const inside = focus.x > modelBox.min.x && focus.x < modelBox.max.x &&
+    focus.z > modelBox.min.z && focus.z < modelBox.max.z &&
+    focus.y < modelBox.max.y + 0.5;
+  interiorGlow += ((inside ? 1 : 0) - interiorGlow) * Math.min(1, dt * 5);
+  interiorLight.position.set(camera.position.x, camera.position.y + 0.55, camera.position.z);
+  const u = Math.max(1, modelSize / 12);
+  interiorLight.intensity = interiorGlow * 15 * u * u;
+  interiorLight.distance = modelSize * 1.6;
+}
 
 // ---------- Mode Jalan-jalan (ala game) ----------
 function limb(r, len, color) {
@@ -639,29 +1008,8 @@ document.getElementById('pov-btn').addEventListener('click', togglePov);
 document.getElementById('jump-btn').addEventListener('pointerdown', e => { e.preventDefault(); jumpGame(); });
 
 function collideGame() {
-  const u = gameUnit(), r = 0.34 * u;
-  const feet = game.pos.y, headY = feet + 1.55 * u;
-  for (const b of colliders) {
-    if (b.max.y < feet + 0.45 * u || b.min.y > headY) continue; // bisa dilangkahi / di atas kepala
-    const nx = Math.max(b.min.x, Math.min(game.pos.x, b.max.x));
-    const nz = Math.max(b.min.z, Math.min(game.pos.z, b.max.z));
-    const dx = game.pos.x - nx, dz = game.pos.z - nz;
-    const d2 = dx * dx + dz * dz;
-    if (d2 >= r * r) continue;
-    if (d2 > 1e-9) {
-      const d = Math.sqrt(d2);
-      game.pos.x = nx + dx / d * r;
-      game.pos.z = nz + dz / d * r;
-    } else {
-      // pusat karakter di dalam kotak: dorong keluar lewat sisi terdekat
-      const opts = [
-        [game.pos.x - b.min.x, -1, 0], [b.max.x - game.pos.x, 1, 0],
-        [game.pos.z - b.min.z, 0, -1], [b.max.z - game.pos.z, 0, 1]
-      ].sort((a, c) => a[0] - c[0])[0];
-      if (opts[1]) game.pos.x = (opts[1] < 0 ? b.min.x - r : b.max.x + r);
-      else game.pos.z = (opts[2] < 0 ? b.min.z - r : b.max.z + r);
-    }
-  }
+  const u = gameUnit();
+  collideAt(game.pos, game.pos.y, 0.34 * u);
   const lim = Math.max(modelSize * 2.2, 30 * u);
   game.pos.x = THREE.MathUtils.clamp(game.pos.x, modelCenter.x - lim, modelCenter.x + lim);
   game.pos.z = THREE.MathUtils.clamp(game.pos.z, modelCenter.z - lim, modelCenter.z + lim);
@@ -690,8 +1038,8 @@ function stepGame(dt) {
     game.heading += diff * Math.min(1, dt * 12);
     game.pos.addScaledVector(move, game.speedNow * dt);
   }
-  // lompat + gravitasi sederhana, mendarat di tanah
-  const groundY = ground.position.y + 0.01;
+  // lompat + gravitasi sederhana, mendarat di tanah/lantai interior
+  const groundY = supportY(game.pos.x, game.pos.z, game.pos.y + 0.05);
   if (!game.grounded) {
     game.vy -= 11.5 * u * dt;
     game.pos.y += game.vy * dt;
@@ -761,28 +1109,61 @@ function stepGame(dt) {
 // ---------- Mode orbit / walkthrough / jalan-jalan ----------
 let mode = 'orbit';
 const walk = { yaw: 0, pitch: 0, keys: {}, joy: { x: 0, y: 0 } };
+// Fly: terbang bebas ala drone/penampil render real-time, TANPA tabrakan
+// (masuk interior lewat pintu/jendela/atap). E/Spasi naik, Q turun,
+// Shift cepat, scroll mengatur kecepatan dasar.
+const fly = { yaw: 0, pitch: 0, speedMul: 1, up: false, down: false };
 const modeSeg = document.getElementById('mode-seg');
 function setMode(m) {
+  const prev = mode;
+  // Posisi mata saat ini, agar ganti Walk/Fly/Jalan-jalan terasa seketika
+  // dan kamera tidak tersangkut tabrakan saat masuk interior.
+  const eye = prev === 'game'
+    ? new THREE.Vector3(game.pos.x, game.pos.y + 1.62 * gameUnit(), game.pos.z)
+    : camera.position.clone();
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
   mode = m;
   document.body.classList.toggle('walk', m === 'walk');
   document.body.classList.toggle('game', m === 'game');
-  setCharacter(charKind);
+  document.body.classList.toggle('fly', m === 'fly');
   modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
   controls.autoRotate = false;
   document.getElementById('tour-btn').classList.remove('on');
   if (m === 'walk') {
-    const start = modelCenter.clone();
-    start.z += modelSize * 0.55;
-    camera.position.set(start.x, 1.6, start.z);
-    walk.yaw = 0; walk.pitch = 0;
-    showStatus('Walkthrough: WASD/panah untuk jalan, seret untuk menoleh.');
+    if (prev === 'fly' || prev === 'game') {
+      const feet = supportY(eye.x, eye.z, eye.y);
+      camera.position.set(eye.x, feet + 1.6, eye.z);
+      walk.yaw = Math.atan2(-dir.x, -dir.z); walk.pitch = 0;
+    } else {
+      const start = modelCenter.clone();
+      start.z += modelSize * 0.55;
+      camera.position.set(start.x, supportY(start.x, start.z, 2) + 1.6, start.z);
+      walk.yaw = 0; walk.pitch = 0;
+    }
+    showStatus('Walkthrough: WASD/panah jalan, seret menoleh, 🏠 Masuk Interior untuk langsung ke dalam.');
+  } else if (m === 'fly') {
+    loadGlbCharacters();
+    camera.position.copy(eye);
+    fly.yaw = Math.atan2(-dir.x, -dir.z);
+    fly.pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1));
+    showStatus('🕊 Fly: WASD mengikuti arah pandang, seret menoleh, E/Spasi naik, Q turun, Shift cepat, scroll kecepatan.');
   } else if (m === 'game') {
-    spawnGame();
+    if (prev === 'fly' || prev === 'walk') {
+      loadGlbCharacters();
+      const feet = supportY(eye.x, eye.z, eye.y);
+      game.pos.set(eye.x, feet, eye.z);
+      game.vy = 0; game.grounded = true; game.speedNow = 0;
+      game.heading = Math.atan2(dir.x, dir.z);
+      game.camYaw = Math.atan2(-dir.x, -dir.z); game.camPitch = 0.18;
+      setCharacter(charKind);
+    } else spawnGame();
     showStatus('Jalan-jalan: WASD/joystick bergerak, Shift lari, Spasi lompat, seret memutar kamera, V ganti POV.');
   } else {
     frameModel(currentModel);
   }
+  setCharacter(charKind);
 }
 modeSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
 
@@ -803,7 +1184,7 @@ document.getElementById('save-btn').addEventListener('click', () => {
     // Render satu frame lalu tangkap sinkron dalam tugas yang sama:
     // buffer gambar belum dibersihkan kompositor, jadi tidak perlu
     // preserveDrawingBuffer (yang membebani performa tiap frame).
-    renderer.render(scene, camera);
+    renderFrame();
     const url = renderer.domElement.toDataURL('image/png');
     const raw = document.getElementById('model-name').textContent.replace(/\.[^.]+$/, '');
     const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'model';
@@ -822,21 +1203,30 @@ document.getElementById('save-btn').addEventListener('click', () => {
 
 addEventListener('keydown', e => {
   walk.keys[e.key.toLowerCase()] = true;
-  if (mode === 'game' && e.code === 'Space') { e.preventDefault(); if (!e.repeat) jumpGame(); }
+  if ((mode === 'game' || mode === 'fly') && e.code === 'Space') e.preventDefault();
+  if (mode === 'game' && e.code === 'Space' && !e.repeat) jumpGame();
   if (mode === 'game' && e.key.toLowerCase() === 'v' && !e.repeat) togglePov();
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || e.repeat) return;
+  const quick = { 1: 'orbit', 2: 'walk', 3: 'fly', 4: 'game' }[e.key];
+  if (quick && quick !== mode) setMode(quick);
+  if (e.key.toLowerCase() === 'g') document.getElementById('ghost-btn').click();
 });
 addEventListener('keyup', e => { walk.keys[e.key.toLowerCase()] = false; });
 
 // menoleh: drag di kanvas saat walk
 let lookDrag = null;
 renderer.domElement.addEventListener('pointerdown', e => {
-  if (mode === 'walk' || mode === 'game') lookDrag = { x: e.clientX, y: e.clientY };
+  if (mode === 'walk' || mode === 'game' || mode === 'fly') lookDrag = { x: e.clientX, y: e.clientY };
 });
 addEventListener('pointermove', e => {
-  if (!lookDrag || (mode !== 'walk' && mode !== 'game')) return;
+  if (!lookDrag || (mode !== 'walk' && mode !== 'game' && mode !== 'fly')) return;
   if (mode === 'game') {
     game.camYaw -= (e.clientX - lookDrag.x) * 0.005;
     game.camPitch = THREE.MathUtils.clamp(game.camPitch + (e.clientY - lookDrag.y) * 0.004, -0.35, 1.15);
+  } else if (mode === 'fly') {
+    fly.yaw -= (e.clientX - lookDrag.x) * 0.0042;
+    fly.pitch = THREE.MathUtils.clamp(fly.pitch - (e.clientY - lookDrag.y) * 0.0042, -1.45, 1.45);
   } else {
     walk.yaw -= (e.clientX - lookDrag.x) * 0.0042;
     walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - lookDrag.y) * 0.0042, -1.2, 1.2);
@@ -874,7 +1264,9 @@ function stepWalk(dt) {
   if (walk.keys['a'] || walk.keys['arrowleft']) move.sub(right);
   move.addScaledVector(fwd, -walk.joy.y).addScaledVector(right, walk.joy.x);
   if (move.lengthSq() > 0) camera.position.addScaledVector(move.normalize(), speed * dt);
-  camera.position.y = 1.6;
+  const feetNow = camera.position.y - 1.6;
+  collideAt(camera.position, feetNow, 0.3);
+  camera.position.y = supportY(camera.position.x, camera.position.z, feetNow + 0.05) + 1.6;
   const look = new THREE.Vector3(
     -Math.sin(walk.yaw) * Math.cos(walk.pitch),
     Math.sin(walk.pitch),
@@ -882,13 +1274,89 @@ function stepWalk(dt) {
   camera.lookAt(camera.position.clone().add(look));
 }
 
+function stepFly(dt) {
+  const base = THREE.MathUtils.clamp(modelSize * 0.32, 2.6, 26) * fly.speedMul;
+  const speed = base * (walk.keys['shift'] ? 3 : 1);
+  const fwd = new THREE.Vector3(
+    -Math.sin(fly.yaw) * Math.cos(fly.pitch), Math.sin(fly.pitch),
+    -Math.cos(fly.yaw) * Math.cos(fly.pitch));
+  const right = new THREE.Vector3(Math.cos(fly.yaw), 0, -Math.sin(fly.yaw));
+  const move = new THREE.Vector3();
+  if (walk.keys['w'] || walk.keys['arrowup']) move.add(fwd);
+  if (walk.keys['s'] || walk.keys['arrowdown']) move.sub(fwd);
+  if (walk.keys['d'] || walk.keys['arrowright']) move.add(right);
+  if (walk.keys['a'] || walk.keys['arrowleft']) move.sub(right);
+  move.addScaledVector(fwd, -walk.joy.y).addScaledVector(right, walk.joy.x);
+  if (walk.keys['e'] || walk.keys[' '] || fly.up) move.y += 1;
+  if (walk.keys['q'] || fly.down) move.y -= 1;
+  if (move.lengthSq() > 0) camera.position.addScaledVector(move.normalize(), speed * dt);
+  const lim = Math.max(modelSize * 2.4, 34);
+  camera.position.x = THREE.MathUtils.clamp(camera.position.x, modelCenter.x - lim, modelCenter.x + lim);
+  camera.position.z = THREE.MathUtils.clamp(camera.position.z, modelCenter.z - lim, modelCenter.z + lim);
+  camera.position.y = THREE.MathUtils.clamp(camera.position.y, ground.position.y + 0.3, modelBox.max.y + modelSize * 2.2);
+  camera.lookAt(camera.position.clone().add(fwd));
+}
+[['fly-up-btn', 'up'], ['fly-down-btn', 'down']].forEach(([id, key]) => {
+  const b = document.getElementById(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); fly[key] = true; });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+    b.addEventListener(ev, () => { fly[key] = false; }));
+});
+let flyScrollNote = 0;
+renderer.domElement.addEventListener('wheel', e => {
+  if (mode !== 'fly') return;
+  e.preventDefault();
+  fly.speedMul = THREE.MathUtils.clamp(fly.speedMul * (e.deltaY < 0 ? 1.18 : 0.85), 0.2, 5);
+  const now = performance.now();
+  if (now - flyScrollNote > 700) {
+    flyScrollNote = now;
+    showStatus('Kecepatan Fly: ' + fly.speedMul.toFixed(1).replace('.', ',') + '× (scroll untuk mengatur, Shift untuk ngebut)');
+  }
+}, { passive: false });
+
 // ---------- Preset kualitas ----------
 const PRESETS = {
-  realistik: { pr: Math.min(devicePixelRatio, 2), shadow: 2048, shadows: true, exposure: 1.08 },
-  medium:    { pr: Math.min(devicePixelRatio, 1.5), shadow: 1024, shadows: true, exposure: 1.05 },
-  ringan:    { pr: 1, shadow: 0, shadows: false, exposure: 1.0 }
+  // Realistik: SSAO + bayangan 2048 + pantulan lingkungan penuh.
+  // Medium/Ringan tanpa postprocessing agar tetap lancar.
+  realistik: { pr: Math.min(devicePixelRatio, 1.75), shadow: 2048, shadows: true, exposure: 1.12, env: 1.3, ssao: true },
+  medium:    { pr: Math.min(devicePixelRatio, 1.5), shadow: 1024, shadows: true, exposure: 1.05, env: 1.0, ssao: false },
+  ringan:    { pr: 1, shadow: 0, shadows: false, exposure: 1.0, env: 0.65, ssao: false }
 };
+let currentQuality = 'medium';
+let composer = null, composerLoading = false;
+async function ensureComposer() {
+  if (composer || composerLoading) return;
+  composerLoading = true;
+  try {
+    const [{ EffectComposer }, { RenderPass }, { SSAOPass }, { OutputPass }] = await Promise.all([
+      import('three/addons/postprocessing/EffectComposer.js'),
+      import('three/addons/postprocessing/RenderPass.js'),
+      import('three/addons/postprocessing/SSAOPass.js'),
+      import('three/addons/postprocessing/OutputPass.js')
+    ]);
+    const rt = new THREE.WebGLRenderTarget(stage.clientWidth, stage.clientHeight,
+      { samples: 4, type: THREE.HalfFloatType }); // MSAA di composer
+    composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    const ssao = new SSAOPass(scene, camera, stage.clientWidth, stage.clientHeight);
+    ssao.kernelRadius = 0.55;
+    ssao.minDistance = 0.0015;
+    ssao.maxDistance = 0.12;
+    composer.addPass(ssao);
+    composer.addPass(new OutputPass());
+    resize();
+  } catch (err) {
+    console.warn('SSAO gagal dimuat, Realistik tanpa postprocessing:', err);
+    composer = null;
+  }
+  composerLoading = false;
+}
+function renderFrame() {
+  if (currentQuality === 'realistik' && composer) composer.render();
+  else renderer.render(scene, camera);
+}
 function setQuality(name) {
+  currentQuality = name;
   const p = PRESETS[name];
   renderer.setPixelRatio(p.pr);
   renderer.shadowMap.enabled = p.shadows;
@@ -898,7 +1366,18 @@ function setQuality(name) {
     sun.shadow.mapSize.set(p.shadow, p.shadow);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   }
-  scene.traverse(o => { if (o.isMesh && o.material) o.material.needsUpdate = true; });
+  scene.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (m && 'envMapIntensity' in m) {
+        const base = m.userData.envBase !== undefined ? m.userData.envBase : 0.5;
+        m.envMapIntensity = base * p.env;
+      }
+      if (m) m.needsUpdate = true;
+    }
+  });
+  if (p.ssao) ensureComposer();
   resize();
 }
 const qSeg = document.getElementById('quality-seg');
@@ -906,6 +1385,61 @@ qSeg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   qSeg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
   setQuality(b.dataset.q);
+});
+
+// ---------- Mode GPU (laptop ber-GPU) ----------
+let gpuModeOn = false;
+function webglRendererName() {
+  try {
+    const gl = renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (ext) return gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+    return gl.getParameter(gl.VERSION);
+  } catch (e) { return null; }
+}
+function showGpuInfo(extra) {
+  const name = webglRendererName();
+  document.getElementById('gpu-info').textContent =
+    'GPU: ' + (name || 'tidak diizinkan browser ditampilkan') +
+    ' · WebGL2 performa tinggi' + (extra ? ' · ' + extra : '');
+}
+showGpuInfo('tekan ⚡ Mode GPU untuk cek WebGPU');
+function setQualityUi(name) {
+  document.querySelectorAll('#quality-seg button').forEach(x =>
+    x.classList.toggle('active', x.dataset.q === name));
+  setQuality(name);
+}
+document.getElementById('gpu-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('gpu-btn');
+  if (gpuModeOn) {
+    gpuModeOn = false;
+    btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
+    setQualityUi('medium');
+    showGpuInfo('Mode GPU mati');
+    showStatus('Mode GPU mati — kembali ke preset Medium.');
+    return;
+  }
+  gpuModeOn = true;
+  btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
+  setQualityUi('realistik');
+  let webgpuNote = 'WebGPU tidak tersedia di browser ini';
+  try {
+    if (navigator.gpu) {
+      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+      if (adapter) {
+        let info = adapter.info || null;
+        if (!info && adapter.requestAdapterInfo) info = await adapter.requestAdapterInfo();
+        const label = info ? [info.vendor, info.architecture, info.device, info.description]
+          .filter(Boolean).join(' ') : '';
+        webgpuNote = 'WebGPU tersedia' + (label ? ' (' + label + ')' : '') +
+          ', render tetap WebGL2 GPU diskrit demi kestabilan';
+      } else webgpuNote = 'WebGPU ada tapi adapter tidak diberikan browser';
+    }
+  } catch (err) {
+    webgpuNote = 'cek WebGPU gagal: ' + (err && err.message ? err.message : err);
+  }
+  showGpuInfo(webgpuNote);
+  showStatus('⚡ Mode GPU NYALA — preset Realistik + GPU performa tinggi. ' + webgpuNote + '.');
 });
 
 // ---------- Tutorial ----------
@@ -919,6 +1453,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') tutorBack.classList.r
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   renderer.setSize(w, h);
+  if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -933,8 +1468,10 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (mode === 'walk') stepWalk(dt);
   else if (mode === 'game') stepGame(dt);
+  else if (mode === 'fly') stepFly(dt);
   else controls.update();
-  renderer.render(scene, camera);
+  updateInteriorLight(dt);
+  renderFrame();
 });
 </script>
 </body>
