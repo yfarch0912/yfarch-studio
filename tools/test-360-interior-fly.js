@@ -30,7 +30,7 @@ ok('slider tinggi potong', html.includes('id="cut-range"'));
 ok('info GPU di panel', html.includes('id="gpu-info"'));
 
 // Logika interior
-ok('findInteriorPoint spiral dari tengah', /function findInteriorPoint\(\)/.test(html));
+ok('findInteriorPoint ada', /function findInteriorPoint\(\)/.test(html));
 ok('enterInterior walk+game', /function enterInterior\(\)/.test(html) && /mode === 'game'/.test(html));
 ok('ghost mematikan tabrakan', /function collideAt\([^)]*\) \{\s*\/\/[^\n]*\n\s*if \(ghostOn\) return;/.test(html));
 ok('cangkang satu mesh diabaikan', /wholeShell = area > footArea \* 0\.82/.test(html));
@@ -70,5 +70,29 @@ ok('Mode GPU menyalakan Realistik', /setQualityUi\('realistik'\)/.test(html));
 ok('tutorial GPU dual-GPU Windows/NVIDIA', html.includes('NVIDIA Control Panel') && html.includes('Performa tinggi'));
 ok('tutorial jujur bukan render offline', html.includes('bukan render offline'));
 ok('tutorial tur interior + fly', html.includes('Tur interior — masuk ke dalam ruangan') && html.includes('Mode Fly — terbang bebas'));
+
+// Perbaikan temuan uji browser live 16 Des 2026
+ok('spawn interior dinilai (lapang+terkurung+pemandangan)',
+  /function rayBoxDist\(/.test(html) && /enclosed \* 7/.test(html) &&
+  /s\.enclosed >= 0\.75 && s\.clearance >= 0\.5/.test(html));
+ok('interest perabot termasuk TV noCollide + oklusi dinding',
+  /interestBoxes/.test(html) && /tallRel/.test(html) && /occl < d \* u - 0\.35 \* u/.test(html));
+ok('spawn tidak berdiri di atas meja', /tablePenalty/.test(html) && /\* 25;/.test(html));
+ok('enterInterior menghadap arah pandang terbaik',
+  /walk\.yaw = yaw/.test(html) && /game\.camYaw = yaw/.test(html) &&
+  /game\.heading = Math\.atan2\(pt\.dx, pt\.dz\)/.test(html));
+ok('sofa-TV sumbu x (keduanya masuk frame dari selatan)',
+  /sofa menghadap TV \(sumbu sofa-TV sepanjang x/.test(html) &&
+  /konsol TV/.test(html) && /0x14181c, -1\.66, 1\.45, -0\.6/.test(html));
+ok('drag menoleh tidak terlalu sensitif',
+  /dx \* 0\.0022/.test(html) && /dx \* 0\.0026/.test(html) &&
+  !/0\.0042/.test(html) && /clamp\(e\.clientX - lookDrag\.x, -60, 60\)/.test(html));
+ok('karakter spawn di depan kamera dari interior',
+  /DI DEPAN kamera/.test(html) && /\[\[2\.4, 0\], \[1\.6, 0\], \[3\.2, 0\]/.test(html));
+ok('jarak kamera game adaptif di interior',
+  /Jarak kamera adaptif/.test(html) && /wallDist - 0\.35 \* u/.test(html));
+ok('potong atap default membuka atap penuh', /id="cut-range"[^>]*value="40"/.test(html));
+ok('nama berkas simpan gambar unik waktu+urutan',
+  /saveCounter \+= 1/.test(html) && /stamp \+ '-' \+ saveCounter \+ '\.png'/.test(html));
 
 console.log('\n' + passed + '/' + passed + ' lulus');

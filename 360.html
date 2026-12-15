@@ -157,7 +157,7 @@
           <button type="button" id="cut-btn" aria-pressed="false">✂ Potong Atap</button>
           <button type="button" id="gpu-btn" aria-pressed="false">⚡ Mode GPU</button>
         </div>
-        <div class="cut-row" id="cut-row"><label for="cut-range">Tinggi potong</label><input id="cut-range" type="range" min="15" max="100" value="68" /></div>
+        <div class="cut-row" id="cut-row"><label for="cut-range">Tinggi potong</label><input id="cut-range" type="range" min="15" max="100" value="40" /></div>
       </div>
       <div>
         <div class="seg-label">Kualitas gambar</div>
@@ -453,19 +453,21 @@ function buildExample() {
   B(1.5, 0.16, 0.8, 0xcac2b0, 1.2, 0.38, 3.35);                 // undakan pintu
   [-3.4, -1.2, 1.0].forEach(x => B(0.16, 0.14, 5.4, WOOD, x, 3.34, 0, 0.8, { noCollide: true })); // balok plafon
 
-  // ---- Ruang tamu: sofa menghadap TV, karpet, meja kopi, lukisan ----
-  B(2.9, 0.04, 2.2, 0x9db08c, 0.1, 0.45, 0.15, 1, { noCollide: true });   // karpet
-  B(2.3, 0.45, 0.95, 0x5d7d74, -0.2, 0.68, 1.45, 0.95);                    // sofa dasar
-  B(2.3, 0.75, 0.25, 0x527068, -0.2, 1.05, 1.85, 0.95);                    // sandaran sofa
-  B(0.28, 0.62, 0.95, 0x527068, -1.42, 0.85, 1.45, 0.95); B(0.28, 0.62, 0.95, 0x527068, 1.02, 0.85, 1.45, 0.95);
-  B(1.0, 0.16, 0.8, 0x7fa092, -0.75, 0.96, 1.4, 1); B(1.0, 0.16, 0.8, 0x7fa092, 0.35, 0.96, 1.4, 1);
-  B(0.45, 0.45, 0.16, 0xe8c87a, -1.05, 1.12, 1.68, 1); B(0.45, 0.45, 0.16, 0xc96f4a, 0.65, 1.12, 1.68, 1);
-  B(1.25, 0.08, 0.65, WOOD, -0.2, 0.72, 0.35, 0.7);                        // meja kopi
-  [[-0.75, 0.12], [0.35, 0.12], [-0.75, 0.58], [0.35, 0.58]].forEach(([x, z]) => B(0.07, 0.3, 0.07, DARK, x, 0.57, z));
-  B(1.9, 0.45, 0.42, WOOD, 0.1, 0.66, -2.5, 0.75);                        // konsol TV
-  B(1.55, 0.9, 0.06, 0x14181c, 0.1, 1.45, -2.62, 0.35, { noCollide: true }); // TV
-  B(1.1, 0.8, 0.05, 0xc96f4a, -1.68, 1.95, -1.6, 0.9, { noCollide: true });  // lukisan partisi
-  B(0.9, 0.65, 0.05, 0x7d9db5, -1.68, 1.9, 2.0, 0.9, { noCollide: true });
+  // ---- Ruang tamu: sofa menghadap TV (sumbu sofa-TV sepanjang x, TV di
+  // partisi barat, sofa di timur) agar dari titik lapang selatan ruangan
+  // sofa + TV sama-sama masuk frame saat Masuk Interior ----
+  B(2.7, 0.04, 2.9, 0x9db08c, 0.05, 0.45, -0.6, 1, { noCollide: true });  // karpet
+  B(0.95, 0.45, 2.3, 0x5d7d74, 0.6, 0.68, -0.6, 0.95);                     // sofa dasar
+  B(0.25, 0.75, 2.3, 0x527068, 1.0, 1.05, -0.6, 0.95);                     // sandaran sofa
+  B(0.95, 0.62, 0.28, 0x527068, 0.6, 0.85, -1.62, 0.95); B(0.95, 0.62, 0.28, 0x527068, 0.6, 0.85, 0.42, 0.95);
+  B(0.8, 0.16, 1.0, 0x7fa092, 0.55, 0.96, -1.15, 1); B(0.8, 0.16, 1.0, 0x7fa092, 0.55, 0.96, -0.05, 1);
+  B(0.16, 0.45, 0.45, 0xe8c87a, 0.82, 1.12, -1.35, 1); B(0.16, 0.45, 0.45, 0xc96f4a, 0.82, 1.12, 0.15, 1);
+  B(0.65, 0.08, 1.25, WOOD, -0.45, 0.72, -0.6, 0.7);                       // meja kopi
+  [[-0.68, -1.15], [-0.22, -1.15], [-0.68, -0.05], [-0.22, -0.05]].forEach(([x, z]) => B(0.07, 0.3, 0.07, DARK, x, 0.57, z));
+  B(0.42, 0.45, 1.9, WOOD, -1.52, 0.66, -0.6, 0.75);                       // konsol TV
+  B(0.06, 0.9, 1.55, 0x14181c, -1.66, 1.45, -0.6, 0.35, { noCollide: true }); // TV
+  B(1.1, 0.8, 0.05, 0xc96f4a, 0.35, 1.95, -2.68, 0.9, { noCollide: true });  // lukisan dinding belakang
+  B(0.9, 0.65, 0.05, 0x7d9db5, 1.45, 1.9, -2.68, 0.9, { noCollide: true });
   const plant = (x, z, s = 1) => {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.15 * s, 0.36 * s, 12), mat0(0xb56545));
     pot.position.set(x, 0.42 + 0.18 * s, z); pot.castShadow = true; add(pot);
@@ -535,6 +537,7 @@ scene.add(currentModel);
 let modelCenter = new THREE.Vector3(0, 2, 0);
 let modelBox = new THREE.Box3(new THREE.Vector3(-5, 0, -4), new THREE.Vector3(5, 5.6, 4));
 let colliders = [];   // Box3 mesh yang menahan langkah (dinding/perabot)
+let interestBoxes = []; // Box3 semua mesh (termasuk TV/lukisan noCollide) untuk menilai pemandangan spawn interior
 let modelSize = 14;
 let ghostOn = false;  // Tembus Dinding
 let cutOn = false;    // Potong Atap (clipping plane)
@@ -567,6 +570,7 @@ function frameModel(obj) {
   ground.position.set(center.x, Math.min(0, bb.min.y) - 0.01, center.z);
   let tris = 0, objs = 0;
   colliders = [];
+  interestBoxes = [];
   obj.updateMatrixWorld(true);
   const footArea = Math.max(0.01, (modelBox.max.x - modelBox.min.x) * (modelBox.max.z - modelBox.min.z));
   obj.traverse(o => {
@@ -580,6 +584,7 @@ function frameModel(obj) {
       const wholeShell = area > footArea * 0.82 && hgt > modelSize * 0.22;
       if (!wholeShell && area > 0) colliders.push(b);
     }
+    if (o.isMesh && interestBoxes.length < 400) interestBoxes.push(new THREE.Box3().setFromObject(o));
     if (o.isMesh) {
       objs++;
       const geo = o.geometry;
@@ -690,35 +695,121 @@ function pointBlocked(x, z, feetY, r) {
   }
   return false;
 }
+function rayBoxDist(x, z, dx, dz, boxes) {
+  // Jarak horizontal terdekat ke kotak-kotak (slab 2D), Infinity bila bebas.
+  let best = Infinity;
+  for (const b of boxes) {
+    let tmin = 0, tmax = Infinity;
+    const axes = [[x, dx, b.min.x, b.max.x], [z, dz, b.min.z, b.max.z]];
+    for (const [p, d, lo, hi] of axes) {
+      if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) { tmax = -1; break; } }
+      else {
+        let t1 = (lo - p) / d, t2 = (hi - p) / d;
+        if (t1 > t2) { const t = t1; t1 = t2; t2 = t; }
+        tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+        if (tmin > tmax) break;
+      }
+    }
+    if (tmax >= tmin && tmax > 0 && tmin < best) best = tmin;
+  }
+  return best;
+}
 function findInteriorPoint() {
-  // Titik kosong terdekat dari tengah bangunan: cari spiral kotak membesar.
-  const cx = modelCenter.x, cz = modelCenter.z;
+  // Spawn di titik LAPANG ruang terbesar menghadap pemandangan interior
+  // terbaik — bukan sekadar titik kosong pertama dekat tengah (yang dulu
+  // sering sempit menghadap partisi/tanaman, TV terpotong). Setiap kandidat
+  // dinilai: keterkurungan (dikelilingi dinding = benar di dalam, bukan
+  // halaman), jarak bebas ke perabot/dinding terdekat, luas pandang, dan
+  // arah pandang dengan perabot terbanyak masuk frame (sofa/TV/meja).
+  const u = gameUnit();
   const feet0 = ground.position.y + 0.01;
-  const step = Math.max(0.35, modelSize * 0.035);
-  const maxR = Math.max(modelBox.max.x - modelBox.min.x, modelBox.max.z - modelBox.min.z) * 0.42;
-  for (let ring = 0; ring * step <= maxR; ring++) {
-    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) {
-      if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
-      const x = cx + i * step, z = cz + j * step;
-      if (x < modelBox.min.x + 0.4 || x > modelBox.max.x - 0.4 ||
-          z < modelBox.min.z + 0.4 || z > modelBox.max.z - 0.4) continue;
-      const feet = supportY(x, z, feet0 + 0.6);
-      if (!pointBlocked(x, z, feet, 0.38)) return { x, z, feet };
+  const step = Math.max(0.3 * u, modelSize / 60);
+  const furnAll = interestBoxes.filter(b => {
+    const h = b.max.y - b.min.y;
+    return h <= 1.9 * u && h > 0.15 * u &&
+      (b.max.x - b.min.x) <= 4 * u && (b.max.z - b.min.z) <= 4 * u &&
+      (b.max.x - b.min.x) > 0.15 * u;
+  });
+  const scored = [];
+  for (let x = modelBox.min.x + 0.4 * u; x < modelBox.max.x - 0.4 * u; x += step) {
+    for (let z = modelBox.min.z + 0.4 * u; z < modelBox.max.z - 0.4 * u; z += step) {
+      const feet = supportY(x, z, feet0 + 0.6 * u);
+      if (pointBlocked(x, z, feet, 0.38 * u)) continue;
+      const rel = colliders.filter(b => b.max.y > feet + 0.45 * u && b.min.y < feet + 1.7 * u);
+      let clearance = Infinity;
+      for (const b of rel) {
+        const nx = Math.max(b.min.x, Math.min(x, b.max.x));
+        const nz = Math.max(b.min.z, Math.min(z, b.max.z));
+        clearance = Math.min(clearance, Math.hypot(x - nx, z - nz));
+      }
+      const R = 6 * u;
+      let hits = 0, areaSum = 0;
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * Math.PI * 2;
+        const d = Math.min(rayBoxDist(x, z, Math.cos(a), Math.sin(a), rel), R);
+        if (d < R) hits++;
+        areaSum += d * d;
+      }
+      const enclosed = hits / 12, visArea = areaSum / 12 / (u * u);
+      const furn = furnAll.filter(b => b.max.y > feet + 0.25 * u && b.min.y < feet + 1.7 * u);
+      const tallRel = rel.filter(b => b.max.y > feet + 1.35 * u);
+      let best = null;
+      for (let i = 0; i < 24; i++) {
+        const a = i / 24 * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a);
+        const vd = Math.min(rayBoxDist(x, z, dx, dz, rel), 8 * u) / u;
+        let interest = 0;
+        for (const b of furn) {
+          const cx = (b.min.x + b.max.x) / 2 - x, cz = (b.min.z + b.max.z) / 2 - z;
+          const d = Math.hypot(cx, cz) / u;
+          if (d < 0.8 || d > 5) continue;
+          const cos = (cx * dx + cz * dz) / (d * u);
+          if (cos < Math.cos(0.65)) continue;
+          // Perabot di balik dinding tidak terlihat — jangan dihitung,
+          // kalau tidak arah pandang menang karena ruangan sebelah. Hanya
+          // penghalang setinggi mata (dinding/partisi/lemari tinggi) yang
+          // menghalangi; perabot rendah terlihat dari atasnya.
+          const occl = rayBoxDist(x, z, cx / (d * u), cz / (d * u), tallRel);
+          if (occl < d * u - 0.35 * u) continue;
+          const vol = (b.max.x - b.min.x) * (b.max.z - b.min.z) / (u * u);
+          interest += Math.min(vol, 2.5) / d * cos;
+        }
+        const ys = Math.min(vd, 6) * 0.55 + interest * 1.4 - (vd < 1.2 ? 2 : 0);
+        if (!best || ys > best.ys) best = { dx, dz, ys };
+      }
+      // Berdiri di atas meja/perabot (feet jauh di atas lantai) dihukum.
+      const tablePenalty = Math.max(0, feet - (ground.position.y + 0.65 * u)) / u * 25;
+      const total = enclosed * 7 + Math.min(clearance / u, 2) * 1.6 +
+        visArea * 0.22 + best.ys + (feet > ground.position.y + 0.15 * u ? 0.8 : 0) - tablePenalty;
+      scored.push({ x, z, feet, clearance: clearance / u, enclosed, dx: best.dx, dz: best.dz, total });
     }
   }
-  return { x: cx, z: cz, feet: supportY(cx, cz, feet0 + 0.6) };
+  // Utamakan benar-benar di dalam ruangan dan tidak sempit; longgarkan
+  // bertahap untuk model yang interiornya memang sempit/tanpa perabot.
+  const tiers = [
+    s => s.enclosed >= 0.75 && s.clearance >= 0.5,
+    s => s.enclosed >= 0.6 && s.clearance >= 0.35,
+    () => true
+  ];
+  for (const tier of tiers) {
+    const pool = scored.filter(tier).sort((a, b) => b.total - a.total);
+    if (pool.length) return pool[0];
+  }
+  const cx = modelCenter.x, cz = modelCenter.z;
+  return { x: cx, z: cz, feet: supportY(cx, cz, feet0 + 0.6 * u), dx: 0, dz: -1 };
 }
 function enterInterior() {
   const pt = findInteriorPoint();
+  const yaw = Math.atan2(-pt.dx, -pt.dz); // arah pandang terbaik hasil penilaian
   if (mode === 'game') {
     game.pos.set(pt.x, pt.feet, pt.z);
-    game.vy = 0; game.grounded = true; game.heading = Math.PI;
-    game.camYaw = 0; game.camPitch = 0.18; game.speedNow = 0;
+    game.vy = 0; game.grounded = true;
+    game.heading = Math.atan2(pt.dx, pt.dz);
+    game.camYaw = yaw; game.camPitch = 0.18; game.speedNow = 0;
     setCharacter(charKind);
   } else {
     if (mode !== 'walk') setMode('walk');
-    camera.position.set(pt.x, pt.feet + 1.6, pt.z);
-    walk.yaw = 0; walk.pitch = 0;
+    camera.position.set(pt.x, pt.feet + 1.6 * gameUnit(), pt.z);
+    walk.yaw = yaw; walk.pitch = -0.04;
   }
   showStatus('Di dalam interior — WASD/joystick jalan antar-ruang, seret menoleh. 👻 Tembus Dinding bila pintu tertutup.');
 }
@@ -728,6 +819,9 @@ function setGhost(on) {
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
 }
 function applyCut() {
+  // Default slider 40%: garis potong di bawah lisplang pada rumah 1 lantai
+  // umumnya, jadi atap langsung terbuka penuh (default lama 68% hanya
+  // memotong puncak atap). Geser naik untuk memotong lebih tinggi.
   const t = document.getElementById('cut-range').value / 100;
   cutPlane.constant = modelBox.min.y + (modelBox.max.y - modelBox.min.y) * t;
   renderer.clippingPlanes = cutOn ? [cutPlane] : [];
@@ -1102,8 +1196,13 @@ function stepGame(dt) {
       -Math.cos(game.camYaw) * Math.cos(game.camPitch));
     camera.lookAt(camera.position.clone().add(look));
   } else {
-    const dist = 5.4 * u;
     const target = new THREE.Vector3(game.pos.x, game.pos.y + 1.45 * u, game.pos.z);
+    // Jarak kamera adaptif: di interior kamera tidak mundur menembus
+    // dinding (yang menyembunyikan karakter), melainkan mendekat secukupnya.
+    const backX = Math.sin(game.camYaw), backZ = Math.cos(game.camYaw);
+    const wallDist = rayBoxDist(target.x, target.z, backX, backZ,
+      colliders.filter(b => b.max.y > game.pos.y + 0.45 * u && b.min.y < game.pos.y + 1.9 * u));
+    const dist = THREE.MathUtils.clamp(Math.min(5.4 * u, wallDist - 0.35 * u), 1.7 * u, 5.4 * u);
     camera.position.set(
       target.x + Math.sin(game.camYaw) * Math.cos(game.camPitch) * dist,
       target.y + Math.sin(game.camPitch) * dist,
@@ -1157,11 +1256,27 @@ function setMode(m) {
   } else if (m === 'game') {
     if (prev === 'fly' || prev === 'walk') {
       loadGlbCharacter(charKind);
-      const feet = supportY(eye.x, eye.z, eye.y);
-      game.pos.set(eye.x, feet, eye.z);
+      // Karakter ditaruh DI DEPAN kamera (bukan tepat di titik mata, yang
+      // membuat kamera orang-ketiga mundur menembus dinding dan karakter
+      // tak terlihat dari interior). Coba beberapa jarak/geseran samping
+      // sampai ketemu titik bebas yang masih terlihat dari posisi mata.
+      const u = gameUnit();
+      const flat = new THREE.Vector3(dir.x, 0, dir.z);
+      if (flat.lengthSq() < 0.01) flat.set(0, 0, -1);
+      flat.normalize();
+      const side = new THREE.Vector3(-flat.z, 0, flat.x);
+      let placed = null;
+      for (const [ahead, aside] of [[2.4, 0], [1.6, 0], [3.2, 0], [2.4, 0.9], [2.4, -0.9], [1.2, 0]]) {
+        const px = eye.x + flat.x * ahead * u + side.x * aside * u;
+        const pz = eye.z + flat.z * ahead * u + side.z * aside * u;
+        const feet = supportY(px, pz, eye.y);
+        if (!pointBlocked(px, pz, feet, 0.38 * u)) { placed = { px, pz, feet }; break; }
+      }
+      if (!placed) placed = { px: eye.x, pz: eye.z, feet: supportY(eye.x, eye.z, eye.y) };
+      game.pos.set(placed.px, placed.feet, placed.pz);
       game.vy = 0; game.grounded = true; game.speedNow = 0; game.jumpDelay = 0;
-      game.heading = Math.atan2(dir.x, dir.z);
-      game.camYaw = Math.atan2(-dir.x, -dir.z); game.camPitch = 0.18;
+      game.heading = Math.atan2(flat.x, flat.z);
+      game.camYaw = Math.atan2(-flat.x, -flat.z); game.camPitch = 0.18;
       setCharacter(charKind);
     } else spawnGame();
     showStatus('Jalan-jalan: WASD/joystick bergerak, Shift lari, Spasi lompat, seret memutar kamera, V ganti POV.');
@@ -1184,6 +1299,7 @@ document.getElementById('full-btn').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else stage.requestFullscreen?.();
 });
+let saveCounter = 0;
 document.getElementById('save-btn').addEventListener('click', () => {
   try {
     // Render satu frame lalu tangkap sinkron dalam tugas yang sama:
@@ -1193,7 +1309,14 @@ document.getElementById('save-btn').addEventListener('click', () => {
     const url = renderer.domElement.toDataURL('image/png');
     const raw = document.getElementById('model-name').textContent.replace(/\.[^.]+$/, '');
     const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'model';
-    const name = 'yfarch-360-' + slug + '.png';
+    // Nama unik per simpan (waktu + urutan) agar tangkapan berikutnya
+    // tidak menimpa berkas sebelumnya di folder unduhan.
+    saveCounter += 1;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
+      '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    const name = 'yfarch-360-' + slug + '-' + stamp + '-' + saveCounter + '.png';
     const a = document.createElement('a');
     a.href = url;
     a.download = name;
@@ -1226,15 +1349,20 @@ renderer.domElement.addEventListener('pointerdown', e => {
 });
 addEventListener('pointermove', e => {
   if (!lookDrag || (mode !== 'walk' && mode !== 'game' && mode !== 'fly')) return;
+  // Sensitivitas wajar ala penampil render real-time: seret ±800 px ≈
+  // menoleh ±100°, bukan berputar penuh. Delta per event dibatasi agar
+  // lompatan pointer (mis. keluar-masuk jendela) tidak memutar kamera.
+  const dx = THREE.MathUtils.clamp(e.clientX - lookDrag.x, -60, 60);
+  const dy = THREE.MathUtils.clamp(e.clientY - lookDrag.y, -60, 60);
   if (mode === 'game') {
-    game.camYaw -= (e.clientX - lookDrag.x) * 0.005;
-    game.camPitch = THREE.MathUtils.clamp(game.camPitch + (e.clientY - lookDrag.y) * 0.004, -0.35, 1.15);
+    game.camYaw -= dx * 0.0026;
+    game.camPitch = THREE.MathUtils.clamp(game.camPitch + dy * 0.002, -0.35, 1.15);
   } else if (mode === 'fly') {
-    fly.yaw -= (e.clientX - lookDrag.x) * 0.0042;
-    fly.pitch = THREE.MathUtils.clamp(fly.pitch - (e.clientY - lookDrag.y) * 0.0042, -1.45, 1.45);
+    fly.yaw -= dx * 0.0022;
+    fly.pitch = THREE.MathUtils.clamp(fly.pitch - dy * 0.002, -1.45, 1.45);
   } else {
-    walk.yaw -= (e.clientX - lookDrag.x) * 0.0042;
-    walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - lookDrag.y) * 0.0042, -1.2, 1.2);
+    walk.yaw -= dx * 0.0022;
+    walk.pitch = THREE.MathUtils.clamp(walk.pitch - dy * 0.002, -1.2, 1.2);
   }
   lookDrag = { x: e.clientX, y: e.clientY };
 });
