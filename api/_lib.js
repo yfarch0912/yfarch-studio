@@ -24,8 +24,8 @@ const CATEGORIES = [
 // dipercaya soal harga). Cara menambah produk: docs/STORE-PRODUK.md.
 // type 'license'  = kode aktivasi terikat Machine ID (plugin).
 // type 'download' = tautan unduh file setelah lunas.
-// Harga final keputusan user 12 Des 2026: YF EZTexture Rp65.000
-// (diskon dari Rp110.000). Kategori lain belum ada produk dari user —
+// Harga keputusan user 16 Des 2026: YF EZTexture Rp99.000
+// (diskon dari Rp150.000, hemat 34%). Kategori lain belum ada produk dari user —
 // jangan mengarang produk/harga.
 const PRODUCTS = {
   'yf-eztexture': {
@@ -33,8 +33,8 @@ const PRODUCTS = {
     name: 'YF EZTexture',
     category: 'plugins',
     type: 'license',
-    price_idr: 65000,
-    price_was_idr: 110000,
+    price_idr: 99000,
+    price_was_idr: 150000,
     download_file: 'downloads/YF-EZTexture.rbz',
   },
 };

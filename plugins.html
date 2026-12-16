@@ -39,6 +39,12 @@
   .chip.active { background: #111; color: #fff; border-color: #111; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
   .card { background: #fff; border: 1px solid #E5E5E0; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; }
+  .card-media { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 16px; background: #0B0B0C; aspect-ratio: 16/9; cursor: pointer; }
+  .card-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-media .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity .25s; }
+  .card-media .play span { width: 58px; height: 58px; border-radius: 50%; background: #C2FF0A; color: #0B0B0C; display: flex; align-items: center; justify-content: center; font-size: 20px; padding-left: 4px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+  .card-media.playing .play { opacity: 0; pointer-events: none; }
+  .card-media .media-tag { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.65); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; padding: 4px 9px; border-radius: 99px; }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; background: #111; color: #fff; border-radius: 99px; padding: 5px 11px; }
   .badge.soft { background: #F6F5F0; color: #44443E; border: 1px solid #E5E5E0; }
@@ -64,6 +70,9 @@
   .flow ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; padding: 0; }
   .flow li { border-top: 2px solid #111; padding-top: 10px; font-size: 13px; line-height: 1.55; color: #44443E; }
   .flow li b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 4px; font-weight: 500; }
+  .checkout.highlight { border-color: #9BD400; box-shadow: 0 0 0 3px rgba(194,255,10,.45); }
+  .from-plugin { display:none; background:#0B0B0C; color:#F6F5F0; border-radius:14px; padding:14px 16px; margin-bottom:16px; font-size:14px; line-height:1.6; }
+  .from-plugin b { color:#C2FF0A; }
   .checkout { background: #fff; border: 1px solid #E5E5E0; border-radius: 20px; padding: 28px; margin: 28px 0 16px; }
   .checkout h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 6px; }
   .checkout .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 18px; }
@@ -182,6 +191,7 @@
   <section class="checkout" id="checkout">
     <span class="meta">Checkout</span>
     <h2 style="margin-top:8px">Bayar QRIS, aktif otomatis</h2>
+    <div class="from-plugin" id="from-plugin"></div>
     <p class="hint">Isi nama dan email. Kolom <strong>Machine ID</strong> hanya muncul bila keranjang berisi plugin lisensi — Machine ID tampil di jendela aktivasi plugin. Scan QRIS dari e-wallet/m-banking apa pun; kode lisensi dan tautan unduhan muncul di sini setelah lunas.</p>
     <div class="summary" id="summary"></div>
     <div class="voucher" id="voucher-box">
@@ -271,10 +281,12 @@
   var PRODUCTS = [
     {
       id: 'yf-eztexture', name: 'YF EZTexture', category: 'plugins', type: 'license',
-      price_idr: 65000, price_was_idr: 110000,
+      price_idr: 99000, price_was_idr: 150000,
       desc: 'Plugin katalog material & tekstur untuk SketchUp v1.0.0: 76.761 produk dari 194 merek (cat, HPL & panel, keramik & batu, kaca, fasad, kain & kulit). Cari produk/SKU/ukuran, terapkan ke bidang dengan ukuran asli, pola & nat, bentuk 3D (WPC, genteng & atap, batu alam, paving), bandingkan, buat PBR, palet proyek, dan estimasi kebutuhan material dari model. Unduh gratis terkunci — aktifkan dengan kode lisensi 1 PC.',
       download_file: 'downloads/YF-EZTexture.rbz',
-      download_label: 'Unduh YF EZTexture (terkunci) ↓'
+      download_label: 'Unduh YF EZTexture (terkunci) ↓',
+      media_video: 'assets/store/eztexture-mockup-v1.mp4',
+      media_poster: 'assets/store/eztexture-mockup-v1-poster.webp'
     }
   ];
   var TYPE_LABEL = { license: 'Lisensi 1 PC', download: 'Unduhan digital' };
@@ -393,7 +405,13 @@
         : '<a class="dl-btn" href="' + p.download_file + '" download>' + p.download_label + '</a>' +
           '<p class="dl-note">Gratis diunduh. Tool-nya terbuka setelah aktivasi lisensi.</p>';
     }
-    return '<article class="card" data-product="' + p.id + '">' +
+    var media = p.media_video
+      ? '<div class="card-media" data-media="' + p.id + '" role="button" aria-label="Putar mockup video ' + p.name + '">' +
+        '<video muted loop playsinline preload="none" poster="' + p.media_poster + '" src="' + p.media_video + '"></video>' +
+        '<div class="play"><span>\u25B6</span></div>' +
+        '<div class="media-tag">MOCKUP VIDEO \u00B7 ILUSTRASI</div></div>'
+      : '';
+    return '<article class="card" data-product="' + p.id + '">' + media +
       '<div class="badges"><span class="badge">' + CAT_NAME[p.category] + '</span>' +
       '<span class="badge soft">' + TYPE_LABEL[p.type] + '</span></div>' +
       '<h2>' + p.name + '</h2>' +
@@ -420,6 +438,14 @@
     }
     Array.prototype.forEach.call(grid.querySelectorAll('[data-add]'), function (btn) {
       btn.addEventListener('click', function () { addToCart(btn.getAttribute('data-add')); });
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll('[data-media]'), function (box) {
+      var vid = box.querySelector('video');
+      function play() { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); box.classList.add('playing'); }
+      function pause() { vid.pause(); box.classList.remove('playing'); }
+      box.addEventListener('mouseenter', play);
+      box.addEventListener('mouseleave', pause);
+      box.addEventListener('click', function () { vid.paused ? play() : pause(); });
     });
   }
 
@@ -690,6 +716,40 @@
   renderChips();
   renderGrid();
   renderCart();
+
+  // Datang dari plugin (tombol Beli di dialog aktivasi):
+  // /plugins?machine=YF-XXXX-XXXX&product=yf-eztexture#checkout
+  // Machine ID terisi otomatis, produk masuk keranjang, checkout disorot —
+  // pembeli tinggal isi nama/email, bayar QRIS, salin kode ke plugin.
+  (function fromPlugin() {
+    var params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    var machine = (params.get('machine') || '').trim().toUpperCase();
+    var productId = (params.get('product') || '').trim();
+    if (!machine && !productId) return;
+    var product = byId(productId) || (machine ? byId('yf-eztexture') : null);
+    if (product && cart.indexOf(product.id) === -1) {
+      cart.push(product.id);
+      saveCart();
+      renderGrid();
+      renderCart();
+    }
+    var validMachine = /^YF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(machine);
+    if (validMachine) {
+      document.getElementById('co-machine').value = machine;
+      document.getElementById('machine-field').style.display = '';
+    }
+    var banner = document.getElementById('from-plugin');
+    banner.innerHTML = 'Kamu datang dari plugin <b>' + (product ? product.name : 'YFArch') + '</b>.' +
+      (validMachine ? ' Machine ID <b>' + machine + '</b> sudah terisi otomatis.' : '') +
+      ' Tinggal isi nama &amp; email, bayar QRIS, lalu salin kode aktivasi yang muncul ke jendela aktivasi plugin.';
+    banner.style.display = 'block';
+    var co = document.getElementById('checkout');
+    co.classList.add('highlight');
+    co.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var nameInput = document.getElementById('co-name');
+    if (nameInput && !nameInput.value) nameInput.focus({ preventScroll: true });
+  })();
 })();
 </script>
 </body>

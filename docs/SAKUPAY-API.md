@@ -61,7 +61,7 @@ halaman sakupay.site. Skema di bawah sesuai dokumentasi resmi, bukan karangan.
 3. Uji sandbox end-to-end (sk_test_): checkout -> payment_url -> "Saya sudah bayar"
    -> webhook -> kode lisensi muncul di halaman plugins.
 4. Ganti ke sk_live_. Harga final dari katalog di api/_lib.js
-   (YF EZTexture Rp65.000, diskon dari Rp110.000; keputusan user
+   (YF EZTexture Rp99.000, diskon dari Rp150.000; keputusan user
    12 Des 2026 — YF Builder dihapus dulu dari store). Pengaman di kode:
    checkout mode live menolak membuat tagihan (503) bila LICENSE_SECRET
    atau BLOB_READ_WRITE_TOKEN belum terpasang.
@@ -69,7 +69,7 @@ halaman sakupay.site. Skema di bawah sesuai dokumentasi resmi, bukan karangan.
 ## Model penjualan EZTexture (12 Des 2026)
 Unduh dulu terkunci + Machine ID: pembeli mengunduh
 `downloads/YF-EZTexture.rbz` gratis (tool terkunci), plugin menampilkan
-Machine ID, pembeli checkout QRIS Rp65.000, kode aktivasi muncul setelah
+Machine ID, pembeli checkout QRIS Rp99.000, kode aktivasi muncul setelah
 lunas. Spesifikasi aktivasi plugin: `docs/LISENSI-EZTEXTURE.md`.
 PERHATIAN: file `downloads/YF-EZTexture.rbz` BELUM ADA (menyusul dari
 user) — halaman /plugins tidak boleh deploy sebelum file terpasang.

@@ -36,8 +36,8 @@ function mockRes() {
 ok('license vector cocok Python', lib.licenseKey('YF-ABCD-1234', 'test-secret') === '3982-A423-C4D0-60DA');
 ok('license normalisasi format', lib.licenseKey('yf abcd 1234', 'test-secret') === '3982-A423-C4D0-60DA');
 ok('license beda machine beda kode', lib.licenseKey('YF-ABCD-1235', 'test-secret') !== '3982-A423-C4D0-60DA');
-ok('katalog EZTexture Rp65.000 dari Rp110.000',
-  lib.PRODUCT.id === 'yf-eztexture' && lib.PRODUCT.price_idr === 65000 && lib.PRODUCT.price_was_idr === 110000);
+ok('katalog EZTexture Rp99.000 dari Rp150.000',
+  lib.PRODUCT.id === 'yf-eztexture' && lib.PRODUCT.price_idr === 99000 && lib.PRODUCT.price_was_idr === 150000);
 ok('validMachineId', lib.validMachineId('YF-ABCD-1234') && !lib.validMachineId('ABCD-1234'));
 ok('kategori marketplace 6', lib.CATEGORIES.length === 6
   && lib.CATEGORIES.map((c) => c.name).join('|') === 'Plugins|Landing Page|Aset 3D|Tekstur|Blok CAD (DWG)|Template RAB');
@@ -61,7 +61,7 @@ const mixed = lib.resolveItems(
   fixtureCatalog,
 );
 ok('keranjang multi-item total dari katalog server (harga klien diabaikan, duplikat digabung)',
-  mixed.total === 90000 && mixed.items.length === 2 && mixed.needsMachineId === true);
+  mixed.total === 124000 && mixed.items.length === 2 && mixed.needsMachineId === true);
 const downloadOnly = lib.resolveItems([{ id: 'fixture-unduhan' }], fixtureCatalog);
 ok('keranjang unduhan saja tidak butuh Machine ID',
   downloadOnly.total === 25000 && downloadOnly.needsMachineId === false);
@@ -144,7 +144,7 @@ let lastOrderId;
   let res = mockRes();
   await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234' } }, res);
   ok('checkout 201', res.statusCode === 201);
-  ok('checkout ada qr + payable 65000+kode unik', res.body.qr_string && res.body.payable_amount === 65000 + 37);
+  ok('checkout ada qr + payable 99000+kode unik', res.body.qr_string && res.body.payable_amount === 99000 + 37);
   lastOrderId = res.body.order_id;
 
   // checkout validasi
@@ -162,7 +162,7 @@ let lastOrderId;
     items: [{ id: 'yf-eztexture', price_idr: 1 }],
   } }, res);
   ok('checkout keranjang harga klien diabaikan',
-    res.statusCode === 201 && res.body.amount === 65000 && res.body.payable_amount === 65000 + 37);
+    res.statusCode === 201 && res.body.amount === 99000 && res.body.payable_amount === 99000 + 37);
   // item lisensi tanpa Machine ID -> 400
   res = mockRes();
   await checkout({ method: 'POST', body: {
@@ -186,7 +186,7 @@ let lastOrderId;
     } }, res);
     ok('endpoint voucher valid: subtotal/potongan/total dari server',
       res.statusCode === 200 && res.body.valid === true
-      && res.body.subtotal === 65000 && res.body.discount === 6500 && res.body.total === 58500);
+      && res.body.subtotal === 99000 && res.body.discount === 9900 && res.body.total === 89100);
     res = mockRes();
     await voucherHandler({ method: 'POST', body: {
       code: 'NGARANG', items: [{ id: 'yf-eztexture' }],
@@ -204,14 +204,14 @@ let lastOrderId;
       name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
       items: [{ id: 'yf-eztexture' }], voucher_code: 'UJI10',
     } }, res);
-    ok('checkout voucher persen: amount 58500, payable +kode unik',
-      res.statusCode === 201 && res.body.subtotal === 65000
-      && res.body.voucher_code === 'UJI10' && res.body.voucher_discount === 6500
-      && res.body.amount === 58500 && res.body.payable_amount === 58500 + 37);
+    ok('checkout voucher persen: amount 89100, payable +kode unik',
+      res.statusCode === 201 && res.body.subtotal === 99000
+      && res.body.voucher_code === 'UJI10' && res.body.voucher_discount === 9900
+      && res.body.amount === 89100 && res.body.payable_amount === 89100 + 37);
     const voucherOrder = await lib.getOrder(res.body.order_id);
     ok('order menyimpan voucher + potongan + total akhir',
-      voucherOrder.voucher_code === 'UJI10' && voucherOrder.voucher_discount === 6500
-      && voucherOrder.subtotal === 65000 && voucherOrder.amount === 58500);
+      voucherOrder.voucher_code === 'UJI10' && voucherOrder.voucher_discount === 9900
+      && voucherOrder.subtotal === 99000 && voucherOrder.amount === 89100);
 
     // checkout voucher nominal
     res = mockRes();
@@ -219,8 +219,8 @@ let lastOrderId;
       name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
       items: [{ id: 'yf-eztexture' }], voucher_code: 'UJI50RB',
     } }, res);
-    ok('checkout voucher nominal: amount 15000',
-      res.statusCode === 201 && res.body.amount === 15000 && res.body.voucher_discount === 50000);
+    ok('checkout voucher nominal: amount 49000',
+      res.statusCode === 201 && res.body.amount === 49000 && res.body.voucher_discount === 50000);
 
     // voucher salah/kedaluwarsa/minimal -> 400, tagihan tidak dibuat
     for (const bad of ['NGARANG', 'UJIKEDALUWARSA', 'UJIMIN', 'UJIMATI']) {

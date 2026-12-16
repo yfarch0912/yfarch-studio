@@ -10,9 +10,13 @@ Kode yang dibagikan ke PC lain tidak akan valid.
 
 1. Unduh `YF-EZTexture.rbz` dari halaman `/plugins` (versi terkunci).
 2. Install di SketchUp (Extensions → Extension Manager → Install Extension).
-3. Buka plugin — jendela aktivasi menampilkan **Machine ID** PC tersebut.
-4. Isi form checkout di `/plugins` dengan Machine ID itu, bayar QRIS
-   Rp65.000 (diskon dari Rp110.000).
+3. Buka plugin — dialog aktivasi HtmlDialog (gelap/lime sebrand YFArch)
+   menampilkan **Machine ID** besar + tombol Salin.
+4. Klik **Beli Kode Aktivasi — Rp99.000** di dialog: browser membuka
+   `/plugins?machine=YF-XXXX-XXXX&product=yf-eztexture#checkout`, Machine ID
+   terisi otomatis, produk masuk keranjang, checkout disorot. Pembeli
+   tinggal isi nama/email, bayar QRIS Rp99.000 (diskon dari Rp150.000,
+   hemat 34%).
 5. Kode aktivasi muncul di halaman setelah lunas; pembeli menempelkannya
    di jendela aktivasi plugin — aktif permanen di PC itu.
 
@@ -23,7 +27,9 @@ Kode yang dibagikan ke PC lain tidak akan valid.
   kapital). Harus sama setiap plugin dibuka di PC yang sama, dan berbeda
   antar-PC. Server memvalidasi format `^YF-[A-Z0-9]{4}-[A-Z0-9]{4}$`
   (lihat `validMachineId` di `api/_lib.js`).
-- **Dialog aktivasi** berisi:
+- **Dialog aktivasi** HtmlDialog berisi tombol beli yang membuka Store
+  dengan Machine ID terbawa di URL (fallback `UI.inputbox` bila HtmlDialog
+  gagal), plus:
   - Machine ID PC ini (tampil, bisa disalin pembeli),
   - kolom **Nama**,
   - kolom **Email**,
@@ -57,7 +63,7 @@ Kode yang dibagikan ke PC lain tidak akan valid.
 Kode plugin SketchUp bisa dibaca orang yang paham pemrograman, jadi
 sistem ini penghalang berbagi kasual (satu beli dipakai rame-rame),
 bukan anti-bobol mutlak. Itu standar plugin SketchUp pada umumnya;
-harga Rp65.000 membuat beli resmi lebih mudah daripada mencari bajakan.
+harga Rp99.000 membuat beli resmi lebih mudah daripada mencari bajakan.
 
 ## Sisa langkah sebelum tayang
 
