@@ -129,4 +129,20 @@ ok('pilihan hide diingat localStorage',
   /localStorage\.getItem\('yf360-ui-hidden'\) === '1'/.test(html));
 ok('panel kiri lebih ringkas', /width: min\(428px/.test(html) && /max-width: min\(360px/.test(html));
 
+// Tekstur asli SketchUp + pintu otomatis (arahan user 16 Des 2026)
+ok('skp dimuat instanced + textures:true (tekstur asli tampil)',
+  /toInstancedGLB\(new openskp\.SkpFile\(buf\)\.buildInstancedScene\(\), \{ textures: true \}\)/.test(html));
+ok('fallback merged tetap textures:true',
+  /toGLB\(new openskp\.SkpFile\(buf\)\.buildScene\(\), \{ textures: true \}\)/.test(html));
+ok('deteksi pintu bernama pintu/door, kusen/handle dikecualikan',
+  /function detectDoors\(obj\)/.test(html) && /pintu\|door/.test(html) &&
+  /kusen\|frame\|handle\|gagang\|engsel\|hinge/.test(html));
+ok('pintu berputar di engsel pivot', /pivot\.attach\(node\)/.test(html) && /d\.pivot\.rotation\.y = d\.sign \* d\.angle/.test(html));
+ok('pintu membuka saat aktor mendekat, menutup saat menjauh',
+  /dist < 1\.7 \* d\.u/.test(html) && /function updateDoors\(dt\)/.test(html) && /updateDoors\(dt\);/.test(html));
+ok('klik pintu buka/tutup manual', /door\.manual = !/.test(html) && /Raycaster/.test(html));
+ok('daun pintu tidak jadi penahan langkah', /!o\.userData\.doorLeaf/.test(html));
+ok('blok ruangan besar tidak mengunci interior', /roomShell/.test(html));
+ok('model contoh pintu depan tertutup bernama', /door\.name = 'Pintu depan'/.test(html));
+
 console.log('\n' + passed + '/' + passed + ' lulus');
