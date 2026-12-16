@@ -34,7 +34,7 @@ function load(headStatus, url) {
               status: 200, ok: true,
               json: () => Promise.resolve({
                 valid: true, code: 'HEMAT10', type: 'percent', value: 10,
-                min_spend_idr: 0, subtotal: 2000, discount: 200, total: 1800,
+                min_spend_idr: 0, subtotal: 1000, discount: 100, total: 900,
               }),
             });
           }
@@ -62,8 +62,8 @@ function load(headStatus, url) {
     .map((c) => c.textContent).join('|')
     === 'Semua|Plugins|Landing Page|Aset 3D|Tekstur|Blok CAD (DWG)|Template RAB');
   const card = doc.querySelector('[data-product="yf-eztexture"]');
-  ok('kartu EZTexture tampil harga uji Rp2.000', !!card
-    && card.textContent.includes('Rp2.000') && card.textContent.toLowerCase().includes('harga uji'));
+  ok('kartu EZTexture tampil harga uji Rp1.000', !!card
+    && card.textContent.includes('Rp1.000') && card.textContent.toLowerCase().includes('harga uji'));
   ok('mockup video thumbnail + poster + label ilustrasi',
     !!card.querySelector('.card-media video')
     && card.querySelector('.card-media video').getAttribute('poster').includes('eztexture-mockup-v1-poster.webp')
@@ -107,15 +107,15 @@ function load(headStatus, url) {
   ok('aktif: tombol keranjang bisa diklik', !add.disabled);
   add.click();
   ok('keranjang berisi 1 item', doc.getElementById('cart-count').textContent === '1');
-  ok('subtotal keranjang Rp2.000', doc.getElementById('cart-subtotal').textContent === 'Rp2.000');
+  ok('subtotal keranjang Rp1.000', doc.getElementById('cart-subtotal').textContent === 'Rp1.000');
   ok('drawer keranjang terbuka', doc.getElementById('drawer').classList.contains('open'));
   ok('keranjang tersimpan localStorage',
     JSON.parse(dom.window.localStorage.getItem('yf-store-cart')).join() === 'yf-eztexture');
   ok('ringkasan checkout total + Machine ID tampil (item lisensi)',
-    doc.getElementById('summary').textContent.includes('Rp2.000')
+    doc.getElementById('summary').textContent.includes('Rp1.000')
     && doc.getElementById('machine-field').style.display !== 'none');
   ok('tombol checkout menyebut total',
-    doc.getElementById('co-submit').textContent.includes('Rp2.000'));
+    doc.getElementById('co-submit').textContent.includes('Rp1.000'));
 
   // --- voucher: kotak input, kode salah, terapkan, batalkan ---
   const voucherInput = doc.getElementById('voucher-code');
@@ -127,7 +127,7 @@ function load(headStatus, url) {
   await tick();
   ok('voucher salah: pesan jelas, total tidak berubah',
     doc.getElementById('voucher-msg').textContent.includes('tidak dikenal')
-    && doc.getElementById('summary').textContent.includes('Rp2.000')
+    && doc.getElementById('summary').textContent.includes('Rp1.000')
     && !doc.getElementById('summary').textContent.includes('Potongan voucher'));
   voucherInput.value = 'hemat10';
   doc.getElementById('voucher-apply').click();
@@ -135,23 +135,23 @@ function load(headStatus, url) {
   ok('voucher terpasang: kode + potongan tampil',
     doc.getElementById('voucher-applied').style.display === 'flex'
     && doc.getElementById('voucher-applied-code').textContent === 'HEMAT10'
-    && doc.getElementById('voucher-applied-cut').textContent.includes('Rp200'));
+    && doc.getElementById('voucher-applied-cut').textContent.includes('Rp100'));
   ok('ringkasan: subtotal, potongan, total terpisah',
     doc.getElementById('summary').textContent.includes('Subtotal')
     && doc.getElementById('summary').textContent.includes('Potongan voucher (HEMAT10)')
-    && doc.getElementById('summary').textContent.includes('−Rp200')
-    && doc.getElementById('summary').textContent.includes('Rp1.800'));
+    && doc.getElementById('summary').textContent.includes('−Rp100')
+    && doc.getElementById('summary').textContent.includes('Rp900'));
   ok('keranjang drawer: potongan + total akhir',
-    doc.getElementById('cart-discount').textContent.includes('Rp200')
-    && doc.getElementById('cart-total').textContent === 'Rp1.800'
-    && doc.getElementById('cart-subtotal').textContent === 'Rp2.000');
+    doc.getElementById('cart-discount').textContent.includes('Rp100')
+    && doc.getElementById('cart-total').textContent === 'Rp900'
+    && doc.getElementById('cart-subtotal').textContent === 'Rp1.000');
   ok('tombol bayar menyebut total setelah voucher',
-    doc.getElementById('co-submit').textContent.includes('Rp1.800'));
+    doc.getElementById('co-submit').textContent.includes('Rp900'));
   doc.getElementById('voucher-cancel').click();
-  ok('voucher dibatalkan: total kembali Rp2.000',
+  ok('voucher dibatalkan: total kembali Rp1.000',
     doc.getElementById('voucher-applied').style.display === 'none'
-    && doc.getElementById('cart-total').textContent === 'Rp2.000'
-    && doc.getElementById('co-submit').textContent.includes('Rp2.000')
+    && doc.getElementById('cart-total').textContent === 'Rp1.000'
+    && doc.getElementById('co-submit').textContent.includes('Rp1.000')
     && !doc.getElementById('summary').textContent.includes('Potongan voucher'));
 
   doc.querySelector('[data-remove="yf-eztexture"]').click();
@@ -168,7 +168,7 @@ function load(headStatus, url) {
   await tick();
   ok('dari plugin: EZTexture otomatis di keranjang',
     doc.getElementById('cart-count').textContent === '1'
-    && doc.getElementById('cart-subtotal').textContent === 'Rp2.000');
+    && doc.getElementById('cart-subtotal').textContent === 'Rp1.000');
   ok('dari plugin: Machine ID terisi otomatis + kolom tampil',
     doc.getElementById('co-machine').value === 'YF-9816-3949'
     && doc.getElementById('machine-field').style.display !== 'none');
@@ -220,8 +220,8 @@ function load(headStatus, url) {
     ddoc.body.textContent.includes('1 PC')
     && !/trial/i.test(ddoc.body.textContent)
     && !ddoc.body.textContent.includes('2 PC'));
-  ok('detail: harga uji Rp2.000 + harga jual final disebut',
-    ddoc.body.textContent.includes('Rp2.000')
+  ok('detail: harga uji Rp1.000 + harga jual final disebut',
+    ddoc.body.textContent.includes('Rp1.000')
     && ddoc.body.textContent.includes('HARGA UJI')
     && ddoc.body.textContent.includes('Rp99.000'));
   ok('detail: CTA beli ke checkout Store keranjang terisi',
