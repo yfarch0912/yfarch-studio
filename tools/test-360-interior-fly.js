@@ -116,4 +116,17 @@ ok('masuk Jalan-jalan selalu orang-ketiga + fallback depan bangunan ber-toast',
 ok('enterInterior mode game memakai placeGameNear',
   /placeGameNear\(new THREE\.Vector3\(pt\.x/.test(html));
 
+// Sembunyikan panel (arahan user 16 Des 2026: panel menutupi canvas)
+ok('tombol sembunyikan/tampilkan panel ada',
+  html.includes('id="ui-toggle"') && html.includes('Sembunyikan panel') &&
+  html.includes('Tampilkan panel'));
+ok('ui-hidden menyembunyikan panel+joystick+tombol aksi',
+  /body\.ui-hidden \.panel, body\.ui-hidden \.joystick, body\.ui-hidden \.fly-btns, body\.ui-hidden \.game-btns/.test(html));
+ok('toggle tersisa saat panel hilang', /\.ui-toggle \{ position: absolute; z-index: 8;/.test(html));
+ok('keyboard H toggle panel', /e\.key\.toLowerCase\(\) === 'h'\) uiToggle\.click\(\)/.test(html));
+ok('pilihan hide diingat localStorage',
+  /localStorage\.setItem\('yf360-ui-hidden'/.test(html) &&
+  /localStorage\.getItem\('yf360-ui-hidden'\) === '1'/.test(html));
+ok('panel kiri lebih ringkas', /width: min\(428px/.test(html) && /max-width: min\(360px/.test(html));
+
 console.log('\n' + passed + '/' + passed + ' lulus');
