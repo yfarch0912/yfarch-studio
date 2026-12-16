@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YF EZTexture — Plugin Katalog Material SketchUp · YFArchitect Studio</title>
+<meta name="description" content="YF EZTexture memasukkan 76.761 produk material merek asli dari 194 merek ke dalam SketchUp: ukuran asli, bentuk 3D nyata, PBR siap render, paket material offline. Rp2.000 harga uji pembayaran sementara (harga jual Rp99.000), lisensi permanen 1 PC, bayar QRIS, kode aktivasi otomatis." />
+<link rel="canonical" href="https://yfarchstudio.web.id/plugins/yf-eztexture" />
+<meta property="og:type" content="product" />
+<meta property="og:title" content="YF EZTexture — Masih cari tekstur material satu-satu di Google?" />
+<meta property="og:description" content="76.761 produk material merek asli di dalam SketchUp. Klik bidang, pilih material, terapkan ukuran asli — atau generate jadi bentuk 3D nyata." />
+<meta property="og:url" content="https://yfarchstudio.web.id/plugins/yf-eztexture" />
+<meta property="og:image" content="https://yfarchstudio.web.id/assets/store/eztexture-mockup-v1-poster.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"YF EZTexture","description":"Plugin katalog material & tekstur untuk SketchUp: 76.761 produk dari 194 merek, ukuran asli, bentuk 3D, PBR, paket material offline.","brand":{"@type":"Brand","name":"YFArchitect Studio"},"offers":{"@type":"Offer","url":"https://yfarchstudio.web.id/plugins/yf-eztexture","priceCurrency":"IDR","price":"2000","availability":"https://schema.org/InStock"}}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111111; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8E8E88; }
+  header { padding: 22px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 600; letter-spacing: -0.02em; color: #111; text-decoration: none; font-size: 16px; }
+  .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .back { font-size: 13.5px; color: #44443E; text-decoration: none; border: 1px solid #D8D8D2; border-radius: 99px; padding: 7px 16px; background: #fff; }
+  .back:hover { border-color: #111; }
+  .hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 44px; align-items: center; padding: 40px 0 56px; }
+  h1 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.12; margin: 14px 0 18px; }
+  h1 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .hero p.lead { font-size: 16.5px; line-height: 1.65; color: #44443E; }
+  .hero p.lead strong { color: #111; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 26px; }
+  .pill { font-size: 13px; font-weight: 500; color: #44443E; background: #fff; border: 1px solid #E5E5E0; border-radius: 99px; padding: 8px 15px; }
+  .pill b { color: #111; }
+  .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  .price { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+  .price-was { font-size: 17px; color: #8E8E88; text-decoration: line-through; }
+  .price-off { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; background: #C2FF0A; color: #111; border-radius: 99px; padding: 5px 11px; }
+  .price-note { font-size: 13.5px; color: #767672; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .cta { display: inline-block; background: #111; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; border-radius: 99px; padding: 15px 30px; }
+  .cta:hover { background: #26261F; }
+  .cta.lime { background: #C2FF0A; color: #111; border: 1px solid #111; }
+  .cta.lime:hover { background: #D4FF4D; }
+  .cta.ghost { background: #fff; color: #111; border: 1.5px solid #111; }
+  .cta.ghost:hover { background: #111; color: #fff; }
+  .cta-note { font-size: 12.5px; color: #767672; line-height: 1.55; margin-top: 12px; max-width: 460px; }
+  .media { position: relative; border-radius: 20px; overflow: hidden; background: #0B0B0C; aspect-ratio: 16/9; cursor: pointer; border: 1px solid #E5E5E0; }
+  .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity .25s; }
+  .media .play span { width: 64px; height: 64px; border-radius: 50%; background: #C2FF0A; color: #0B0B0C; display: flex; align-items: center; justify-content: center; font-size: 22px; padding-left: 4px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+  .media.playing .play { opacity: 0; pointer-events: none; }
+  .media .media-tag { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.65); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; padding: 4px 9px; border-radius: 99px; }
+  section.block { padding: 8px 0 52px; }
+  h2 { font-size: clamp(24px, 3.4vw, 34px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; margin: 10px 0 12px; }
+  h2 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .sub { font-size: 15.5px; line-height: 1.65; color: #44443E; max-width: 720px; margin-bottom: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .feat { background: #fff; border: 1px solid #E5E5E0; border-radius: 18px; padding: 24px; }
+  .feat .big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .feat .big span { background: linear-gradient(transparent 62%, #C2FF0A 62%); padding: 0 2px; }
+  .feat h3 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .feat p { font-size: 14px; line-height: 1.65; color: #44443E; }
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .vs { border-radius: 18px; padding: 24px; font-size: 14.5px; line-height: 1.7; }
+  .vs.before { background: #fff; border: 1px solid #E5E5E0; color: #44443E; }
+  .vs.after { background: #0B0B0C; color: #EDEDE6; }
+  .vs b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; font-weight: 500; }
+  .vs.before b { color: #B3261E; }
+  .vs.after b { color: #C2FF0A; }
+  blockquote { border-left: 3px solid #C2FF0A; background: #fff; border-radius: 0 18px 18px 0; padding: 24px 28px; font-size: clamp(17px, 2.4vw, 21px); line-height: 1.55; letter-spacing: -0.01em; margin-top: 14px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step { background: #fff; border: 1px solid #E5E5E0; border-radius: 18px; padding: 24px; }
+  .step-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E8E88; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .step h3 { font-size: 16.5px; font-weight: 600; margin-bottom: 8px; }
+  .step p { font-size: 14px; line-height: 1.65; color: #44443E; }
+  .faq { border-top: 1px solid #E5E5E0; }
+  .faq details { border-bottom: 1px solid #E5E5E0; padding: 18px 2px; }
+  .faq summary { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; font-weight: 400; color: #8E8E88; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq p { font-size: 14.5px; line-height: 1.7; color: #44443E; margin-top: 10px; max-width: 760px; }
+  .final { background: #0B0B0C; color: #F6F5F0; border-radius: 24px; padding: 44px 40px; margin: 4px 0 64px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  .final h2 { color: #fff; margin: 0 0 8px; }
+  .final p { font-size: 15px; line-height: 1.65; color: #C9C9C0; max-width: 560px; }
+  .final .price { color: #fff; }
+  .final .price-was { color: #8E8E88; }
+  footer { border-top: 1px solid #E5E5E0; padding: 28px 0 40px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+  footer span, footer a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #8E8E88; text-decoration: none; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 24px; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .versus { grid-template-columns: 1fr; }
+    .final { padding: 32px 24px; }
+    .cta { width: 100%; text-align: center; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">YFArchitect Studio</a>
+    <div class="top-actions">
+      <a class="back" href="/plugins">← Store</a>
+      <a class="back" href="/360">360 View</a>
+      <a class="back" href="/">Beranda</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="meta">Plugin SketchUp · YF EZTexture v1.0.0</span>
+      <h1>Masih cari tekstur material <em>satu-satu di Google?</em></h1>
+      <p class="lead">YF EZTexture memasukkan <strong>76.761 produk material merek asli</strong> ke dalam SketchUp kamu. Klik bidang, pilih material, terapkan ukuran asli — atau generate jadi <strong>bentuk 3D nyata</strong>. Tanpa download gambar acak, tanpa skala ngawur, tanpa tekstur belang.</p>
+      <div class="pills">
+        <span class="pill"><b>76.761</b> produk</span>
+        <span class="pill"><b>194</b> merek</span>
+        <span class="pill">Lisensi permanen · <b>1 PC</b></span>
+        <span class="pill">Unduh terkunci <b>gratis</b></span>
+      </div>
+      <div class="price-row">
+        <span class="price">Rp2.000</span>
+        <span class="price-off">HARGA UJI</span>
+        <span class="price-note">harga uji pembayaran sementara · harga jual Rp99.000 (coret Rp150.000) setelah pengujian</span>
+      </div>
+      <div class="cta-row">
+        <a class="cta lime" href="/plugins?product=yf-eztexture#checkout">Beli sekarang — Rp2.000 (harga uji) →</a>
+        <a class="cta ghost" href="/downloads/YF-EZTexture.rbz" download>Unduh plugin (.rbz) ↓</a>
+      </div>
+      <p class="cta-note">Bayar QRIS langsung di Store, kode aktivasi muncul otomatis setelah lunas. File plugin gratis diunduh dalam keadaan terkunci — install dulu, lihat jendela aktivasinya, bayar saat siap.</p>
+    </div>
+    <div class="media" id="media" role="button" aria-label="Putar mockup video YF EZTexture">
+      <video muted loop playsinline preload="none" poster="/assets/store/eztexture-mockup-v1-poster.webp" src="/assets/store/eztexture-mockup-v1.mp4"></video>
+      <div class="play"><span>▶</span></div>
+      <div class="media-tag">MOCKUP VIDEO · ILUSTRASI</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <span class="meta">Kenapa beralih</span>
+    <h2>Kenapa arsitek &amp; drafter <em>beralih?</em></h2>
+    <p class="sub">Karena waktu modeling habis bukan di desain — tapi di cari tekstur, betulkan skala, dan bikin detail yang klien minta terlihat nyata.</p>
+    <div class="grid">
+      <div class="feat"><div class="big"><span>76.761</span></div><h3>Katalog merek asli</h3><p>Cat, keramik, HPL, WPC/PVC, lantai, atap, batu alam, paving, kain, kaca — spesifikasi dan sumber resmi, bukan gambar comotan.</p></div>
+      <div class="feat"><div class="big"><span>1 klik</span></div><h3>Ukuran asli, bukan kira-kira</h3><p>Keramik 300×600 tampil 300×600. Papan kayu tampil selebar papan aslinya. Klien melihat skala yang benar sejak presentasi pertama.</p></div>
+      <div class="feat"><div class="big"><span>3D</span></div><h3>Bentuk nyata, bukan gambar datar</h3><p>Alur WPC 6 bentuk, genteng tanah liat/beton/metal/bitumen, spandek, batu alam, paving block — terpotong otomatis mengikuti bentuk bidangmu, bahkan lingkaran.</p></div>
+      <div class="feat"><div class="big"><span>Offline</span></div><h3>Paket material per kategori</h3><p>Unduh sekali kategori yang kamu pakai, sesudah itu material jalan tanpa internet. Di lokasi proyek pun tetap bisa revisi.</p></div>
+      <div class="feat"><div class="big"><span>PBR</span></div><h3>Siap render</h3><p>Peta Normal/Roughness/AO dibuat otomatis dari tekstur asli. Masuk V-Ray/Enscape/D5 tanpa utak-atik manual.</p></div>
+      <div class="feat"><div class="big"><span>Live</span></div><h3>Atur tanpa ribet</h3><p>Lebar, tinggi, geser X/Y/Z, putar gambar — geser slider, hasil langsung berubah di model. Bandingkan produk, buat palet, hitung pemakaian.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <span class="meta">Sebelum vs sesudah</span>
+    <h2>Dari berburu gambar, <em>jadi memilih material</em></h2>
+    <div class="versus" style="margin-top:22px">
+      <div class="vs before"><b>Sebelum</b>Cari tekstur di Google, resolusi pecah, skala ditebak, warna beda dari katalog, genteng cuma gambar datar, revisi material makan waktu berjam-jam.</div>
+      <div class="vs after"><b>Sesudah</b>Buka plugin, filter merek/jenis/corak, klik terapkan ukuran asli, generate 3D bila perlu, presentasi ke klien dengan material yang benar-benar bisa dibeli di toko.</div>
+    </div>
+    <blockquote>“Material yang kamu tunjukkan ke klien adalah material yang benar-benar ada di pasaran — lengkap merek dan ukurannya. Itu yang membuat presentasi terasa meyakinkan.”</blockquote>
+  </section>
+
+  <section class="block">
+    <span class="meta">Cara mulai</span>
+    <h2>Cara mulai, <em>3 langkah</em></h2>
+    <div class="steps" style="margin-top:22px">
+      <div class="step"><div class="step-num">1 · Unduh &amp; install</div><h3>Pasang plugin-nya</h3><p>Unduh file .rbz gratis, install lewat <strong>Extensions → Extension Manager</strong> di SketchUp. Jendela aktivasi menampilkan <strong>Machine ID</strong> PC-mu.</p></div>
+      <div class="step"><div class="step-num">2 · Bayar QRIS</div><h3>Kode keluar otomatis</h3><p>Klik tombol beli di plugin atau di halaman ini — Machine ID terisi otomatis di checkout Store. Bayar QRIS Rp2.000 (harga uji pembayaran sementara), kode aktivasi langsung muncul.</p></div>
+      <div class="step"><div class="step-num">3 · Tempel &amp; pakai</div><h3>Katalog langsung terbuka</h3><p>Salin kode aktivasi ke jendela plugin, klik Aktifkan — lisensi permanen untuk PC itu, seluruh katalog material terbuka.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <span class="meta">Sering ditanyakan</span>
+    <h2>Pertanyaan <em>umum</em></h2>
+    <div class="faq" style="margin-top:18px">
+      <details open><summary>SketchUp versi apa?</summary><p>Dibuat dan diuji untuk SketchUp 2026, Windows &amp; macOS.</p></details>
+      <details><summary>Lisensinya bagaimana?</summary><p>Sekali bayar — saat ini Rp2.000 harga uji pembayaran sementara, harga jualnya Rp99.000 — lisensi permanen untuk <strong>1 PC</strong> — kode aktivasi terikat Machine ID komputer yang kamu daftarkan saat checkout, dan nama serta emailmu tampil di plugin. Pindah PC? Chat WhatsApp, kami bantu pindahkan.</p></details>
+      <details><summary>Bayarnya bagaimana?</summary><p>QRIS langsung di Store YFArchitect Studio — scan dari e-wallet atau m-banking apa pun. Begitu lunas, kode aktivasi muncul otomatis di halaman checkout; tinggal salin-tempel ke jendela aktivasi plugin.</p></details>
+      <details><summary>Bisa coba dulu sebelum beli?</summary><p>File plugin gratis diunduh dan diinstall dalam keadaan terkunci, jadi kamu bisa melihat jendela aktivasinya dan memastikan plugin terpasang rapi di SketchUp-mu. Katalog materialnya terbuka setelah aktivasi lisensi.</p></details>
+      <details><summary>Perlu internet saat memakai?</summary><p>Katalog dan paket material per kategori diunduh sekali, sesudah itu material bisa dipakai offline — termasuk revisi di lokasi proyek.</p></details>
+      <details><summary>Bagaimana cara install file .rbz?</summary><p>Di SketchUp buka <strong>Extensions → Extension Manager → Install Extension</strong>, lalu pilih file <strong>YF-EZTexture.rbz</strong> yang sudah kamu unduh. Buka plugin-nya, jendela aktivasi akan menampilkan Machine ID PC-mu.</p></details>
+    </div>
+  </section>
+
+  <div class="final">
+    <div>
+      <h2>Berhenti berburu tekstur <em>satu-satu.</em></h2>
+      <p>76.761 produk material merek asli, ukuran asli, bentuk 3D nyata — langsung di dalam SketchUp kamu.</p>
+      <div class="price-row" style="margin:18px 0 0">
+        <span class="price">Rp2.000</span>
+        <span class="price-off">HARGA UJI</span>
+      </div>
+    </div>
+    <div class="cta-row" style="flex-direction:column;align-items:stretch">
+      <a class="cta lime" href="/plugins?product=yf-eztexture#checkout">Beli sekarang — Rp2.000 (harga uji) →</a>
+      <a class="cta ghost" href="/downloads/YF-EZTexture.rbz" download>Unduh plugin (.rbz) ↓</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 YFARCHITECT STUDIO — PROBOLINGGO, JAWA TIMUR</span>
+    <a href="/plugins">← KEMBALI KE STORE</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('media');
+  var vid = box.querySelector('video');
+  function play() { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); box.classList.add('playing'); }
+  function pause() { vid.pause(); box.classList.remove('playing'); }
+  box.addEventListener('mouseenter', play);
+  box.addEventListener('mouseleave', pause);
+  box.addEventListener('click', function () { vid.paused ? play() : pause(); });
+})();
+</script>
+</body>
+</html>

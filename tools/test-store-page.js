@@ -34,7 +34,7 @@ function load(headStatus, url) {
               status: 200, ok: true,
               json: () => Promise.resolve({
                 valid: true, code: 'HEMAT10', type: 'percent', value: 10,
-                min_spend_idr: 0, subtotal: 99000, discount: 9900, total: 89100,
+                min_spend_idr: 0, subtotal: 2000, discount: 200, total: 1800,
               }),
             });
           }
@@ -62,14 +62,15 @@ function load(headStatus, url) {
     .map((c) => c.textContent).join('|')
     === 'Semua|Plugins|Landing Page|Aset 3D|Tekstur|Blok CAD (DWG)|Template RAB');
   const card = doc.querySelector('[data-product="yf-eztexture"]');
-  ok('kartu EZTexture tampil harga + coret', !!card
-    && card.textContent.includes('Rp99.000') && card.textContent.includes('Rp150.000'));
+  ok('kartu EZTexture tampil harga uji Rp2.000', !!card
+    && card.textContent.includes('Rp2.000') && card.textContent.toLowerCase().includes('harga uji'));
   ok('mockup video thumbnail + poster + label ilustrasi',
     !!card.querySelector('.card-media video')
     && card.querySelector('.card-media video').getAttribute('poster').includes('eztexture-mockup-v1-poster.webp')
     && card.querySelector('.card-media video').getAttribute('src').includes('eztexture-mockup-v1.mp4')
     && card.textContent.includes('MOCKUP VIDEO'));
-  ok('hemat 34% dari 150rb ke 99rb', card.textContent.includes('HEMAT 34%'));
+  ok('harga uji: coret/hemat disembunyikan', !card.textContent.includes('HEMAT')
+    && !card.textContent.includes('Rp150.000'));
   ok('badge kategori + tipe lisensi', card.textContent.includes('Plugins')
     && card.textContent.includes('Lisensi 1 PC'));
   const addBtn = card.querySelector('[data-add]');
@@ -106,15 +107,15 @@ function load(headStatus, url) {
   ok('aktif: tombol keranjang bisa diklik', !add.disabled);
   add.click();
   ok('keranjang berisi 1 item', doc.getElementById('cart-count').textContent === '1');
-  ok('subtotal keranjang Rp99.000', doc.getElementById('cart-subtotal').textContent === 'Rp99.000');
+  ok('subtotal keranjang Rp2.000', doc.getElementById('cart-subtotal').textContent === 'Rp2.000');
   ok('drawer keranjang terbuka', doc.getElementById('drawer').classList.contains('open'));
   ok('keranjang tersimpan localStorage',
     JSON.parse(dom.window.localStorage.getItem('yf-store-cart')).join() === 'yf-eztexture');
   ok('ringkasan checkout total + Machine ID tampil (item lisensi)',
-    doc.getElementById('summary').textContent.includes('Rp99.000')
+    doc.getElementById('summary').textContent.includes('Rp2.000')
     && doc.getElementById('machine-field').style.display !== 'none');
   ok('tombol checkout menyebut total',
-    doc.getElementById('co-submit').textContent.includes('Rp99.000'));
+    doc.getElementById('co-submit').textContent.includes('Rp2.000'));
 
   // --- voucher: kotak input, kode salah, terapkan, batalkan ---
   const voucherInput = doc.getElementById('voucher-code');
@@ -126,7 +127,7 @@ function load(headStatus, url) {
   await tick();
   ok('voucher salah: pesan jelas, total tidak berubah',
     doc.getElementById('voucher-msg').textContent.includes('tidak dikenal')
-    && doc.getElementById('summary').textContent.includes('Rp99.000')
+    && doc.getElementById('summary').textContent.includes('Rp2.000')
     && !doc.getElementById('summary').textContent.includes('Potongan voucher'));
   voucherInput.value = 'hemat10';
   doc.getElementById('voucher-apply').click();
@@ -134,23 +135,23 @@ function load(headStatus, url) {
   ok('voucher terpasang: kode + potongan tampil',
     doc.getElementById('voucher-applied').style.display === 'flex'
     && doc.getElementById('voucher-applied-code').textContent === 'HEMAT10'
-    && doc.getElementById('voucher-applied-cut').textContent.includes('Rp9.900'));
+    && doc.getElementById('voucher-applied-cut').textContent.includes('Rp200'));
   ok('ringkasan: subtotal, potongan, total terpisah',
     doc.getElementById('summary').textContent.includes('Subtotal')
     && doc.getElementById('summary').textContent.includes('Potongan voucher (HEMAT10)')
-    && doc.getElementById('summary').textContent.includes('−Rp9.900')
-    && doc.getElementById('summary').textContent.includes('Rp89.100'));
+    && doc.getElementById('summary').textContent.includes('−Rp200')
+    && doc.getElementById('summary').textContent.includes('Rp1.800'));
   ok('keranjang drawer: potongan + total akhir',
-    doc.getElementById('cart-discount').textContent.includes('Rp9.900')
-    && doc.getElementById('cart-total').textContent === 'Rp89.100'
-    && doc.getElementById('cart-subtotal').textContent === 'Rp99.000');
+    doc.getElementById('cart-discount').textContent.includes('Rp200')
+    && doc.getElementById('cart-total').textContent === 'Rp1.800'
+    && doc.getElementById('cart-subtotal').textContent === 'Rp2.000');
   ok('tombol bayar menyebut total setelah voucher',
-    doc.getElementById('co-submit').textContent.includes('Rp89.100'));
+    doc.getElementById('co-submit').textContent.includes('Rp1.800'));
   doc.getElementById('voucher-cancel').click();
-  ok('voucher dibatalkan: total kembali Rp99.000',
+  ok('voucher dibatalkan: total kembali Rp2.000',
     doc.getElementById('voucher-applied').style.display === 'none'
-    && doc.getElementById('cart-total').textContent === 'Rp99.000'
-    && doc.getElementById('co-submit').textContent.includes('Rp99.000')
+    && doc.getElementById('cart-total').textContent === 'Rp2.000'
+    && doc.getElementById('co-submit').textContent.includes('Rp2.000')
     && !doc.getElementById('summary').textContent.includes('Potongan voucher'));
 
   doc.querySelector('[data-remove="yf-eztexture"]').click();
@@ -167,7 +168,7 @@ function load(headStatus, url) {
   await tick();
   ok('dari plugin: EZTexture otomatis di keranjang',
     doc.getElementById('cart-count').textContent === '1'
-    && doc.getElementById('cart-subtotal').textContent === 'Rp99.000');
+    && doc.getElementById('cart-subtotal').textContent === 'Rp2.000');
   ok('dari plugin: Machine ID terisi otomatis + kolom tampil',
     doc.getElementById('co-machine').value === 'YF-9816-3949'
     && doc.getElementById('machine-field').style.display !== 'none');
@@ -176,6 +177,77 @@ function load(headStatus, url) {
     && doc.getElementById('from-plugin').textContent.includes('YF-9816-3949')
     && doc.getElementById('checkout').classList.contains('highlight'));
   dom.window.close();
+
+  // --- kartu bisa diklik ke halaman detail produk ---
+  dom = load(200);
+  doc = dom.window.document;
+  await tick();
+  const dcard = doc.querySelector('[data-product="yf-eztexture"]');
+  ok('kartu: judul tautan ke detail', !!dcard.querySelector('h2 a')
+    && dcard.querySelector('h2 a').getAttribute('href') === '/plugins/yf-eztexture');
+  ok('kartu: thumbnail mockup tautan ke detail',
+    dcard.querySelector('.card-media').tagName === 'A'
+    && dcard.querySelector('.card-media').getAttribute('href') === '/plugins/yf-eztexture');
+  ok('kartu: tautan Lihat detail produk', [...dcard.querySelectorAll('a')]
+    .some((a) => a.getAttribute('href') === '/plugins/yf-eztexture'
+      && a.textContent.includes('Lihat detail produk')));
+  dom.window.close();
+
+  // --- datang dari halaman detail: ?product= masuk keranjang ---
+  dom = load(200, 'https://yfarchstudio.web.id/plugins?product=yf-eztexture#checkout');
+  doc = dom.window.document;
+  await tick();
+  ok('dari detail: EZTexture di keranjang + banner jujur',
+    doc.getElementById('cart-count').textContent === '1'
+    && doc.getElementById('from-plugin').textContent.includes('sudah masuk keranjang')
+    && doc.getElementById('checkout').classList.contains('highlight'));
+  dom.window.close();
+
+  // --- halaman detail produk (plugins/yf-eztexture.html) ---
+  const detail = fs.readFileSync(
+    path.join(__dirname, '..', 'plugins', 'yf-eztexture.html'), 'utf8');
+  const ddom = new JSDOM(detail, { url: 'https://yfarchstudio.web.id/plugins/yf-eztexture' });
+  const ddoc = ddom.window.document;
+  ok('detail: judul + kata-kata screenshot',
+    ddoc.querySelector('h1').textContent.includes('satu-satu di Google')
+    && ddoc.body.textContent.includes('76.761')
+    && ddoc.body.textContent.includes('Kenapa arsitek')
+    && ddoc.body.textContent.includes('Sebelum')
+    && ddoc.body.textContent.includes('Cara mulai, 3 langkah'));
+  ok('detail: 194 merek terverifikasi, bukan 188',
+    ddoc.body.textContent.includes('194') && !ddoc.body.textContent.includes('188 merek'));
+  ok('detail: lisensi 1 PC, tanpa janji trial/2 PC',
+    ddoc.body.textContent.includes('1 PC')
+    && !/trial/i.test(ddoc.body.textContent)
+    && !ddoc.body.textContent.includes('2 PC'));
+  ok('detail: harga uji Rp2.000 + harga jual final disebut',
+    ddoc.body.textContent.includes('Rp2.000')
+    && ddoc.body.textContent.includes('HARGA UJI')
+    && ddoc.body.textContent.includes('Rp99.000'));
+  ok('detail: CTA beli ke checkout Store keranjang terisi',
+    [...ddoc.querySelectorAll('a')].some((a) =>
+      a.getAttribute('href') === '/plugins?product=yf-eztexture#checkout'
+      && a.textContent.includes('Beli sekarang')));
+  ok('detail: CTA unduh .rbz',
+    [...ddoc.querySelectorAll('a')].some((a) =>
+      a.getAttribute('href') === '/downloads/YF-EZTexture.rbz'));
+  ok('detail: mockup video + poster + label ilustrasi',
+    !!ddoc.querySelector('.media video')
+    && ddoc.querySelector('.media video').getAttribute('src').includes('eztexture-mockup-v1.mp4')
+    && ddoc.querySelector('.media video').getAttribute('poster').includes('eztexture-mockup-v1-poster.webp')
+    && ddoc.body.textContent.includes('MOCKUP VIDEO'));
+  ok('detail: canonical + OG produk',
+    ddoc.querySelector('link[rel="canonical"]').getAttribute('href')
+      === 'https://yfarchstudio.web.id/plugins/yf-eztexture'
+    && ddoc.querySelector('meta[property="og:type"]').getAttribute('content') === 'product');
+  ok('detail: FAQ SketchUp 2026 + aktivasi/pembayaran',
+    ddoc.body.textContent.includes('SketchUp 2026')
+    && ddoc.body.textContent.includes('QRIS')
+    && ddoc.body.textContent.includes('Machine ID'));
+  ok('detail: tautan balik Store + menu konsisten',
+    [...ddoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/plugins')
+    && [...ddoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/360'));
+  ddom.window.close();
 
   console.log(`\nSEMUA LULUS (${passed} pemeriksaan)`);
 })().catch((err) => {
