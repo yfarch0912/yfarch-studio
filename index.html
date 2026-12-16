@@ -595,9 +595,6 @@
     .abt-stage { position: relative; }
     .abt-portrait { position: relative; display: block; width: min(94%, 400px); margin: 0 auto; }
     .abt-portrait img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 28px rgba(17, 17, 17, 0.14)); }
-    .abt-portrait .abt-helmet { position: absolute; left: 50%; bottom: 0; width: auto; height: 100%; transform: translateX(-50%); opacity: 0; transition: opacity 0.45s ease; }
-    .abt-stage:hover .abt-helmet { opacity: 1; }
-    @media (prefers-reduced-motion: reduce) { .abt-portrait .abt-helmet { transition: none; } }
     .abt-stage figcaption { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #8E8E88; text-align: center; padding: 16px 0 0; }
     .abt-intro { font-size: 17px; line-height: 1.65; color: #33332E; margin: 0 0 22px; }
     .abt-quote { font-family: var(--font-serif, 'Instrument Serif', serif); font-style: italic; font-size: 23px; line-height: 1.4; color: #26261F; margin: 0 0 20px; }
@@ -2335,7 +2332,6 @@
         <figure class="abt-stage" style="margin:0">
           <span class="abt-portrait">
             <img src="assets/about/principal-polo-v2.webp" alt="Ahmad Yusuf Fahrezzi — Principal YFArchitect Studio" data-cursor="lens" />
-            <img class="abt-helmet" src="assets/about/principal-helmet-v2.webp" alt="" aria-hidden="true" loading="lazy" />
           </span>
           <figcaption>PRINCIPAL — YFARCHITECT STUDIO</figcaption>
         </figure>
