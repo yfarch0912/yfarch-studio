@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Cari Order · Owner YFArch Store</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; }
+  header { padding: 22px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 600; letter-spacing: -.02em; color: #111; text-decoration: none; }
+  .back { font-size: 13.5px; color: #44443E; text-decoration: none; border: 1px solid #D8D8D2; border-radius: 99px; padding: 7px 16px; background: #fff; cursor: pointer; font: inherit; }
+  main { padding: 28px 0 72px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 500; letter-spacing: -.03em; margin: 12px 0 12px; }
+  .lead { font-size: 15.5px; line-height: 1.65; color: #44443E; max-width: 640px; }
+  .card { background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 26px; margin-top: 26px; }
+  .card h2 { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 18px; }
+  .field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; margin-bottom: 6px; }
+  .field input { width: 100%; font: inherit; font-size: 15px; padding: 13px 15px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; }
+  .field input:focus { outline: 2px solid #111; outline-offset: 1px; }
+  .submit { font: inherit; font-size: 15px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 99px; padding: 14px 28px; cursor: pointer; margin-top: 14px; }
+  .submit:hover { background: #26261F; }
+  .submit:disabled { background: #D8D8D2; color: #767672; cursor: not-allowed; }
+  .msg { display: none; font-size: 13.5px; line-height: 1.6; border-radius: 12px; padding: 13px 15px; margin-top: 14px; }
+  .msg.error { display: block; background: #FDF0EF; border: 1px solid #F0C6C2; color: #8C1D18; }
+  .msg.info { display: block; background: #FBFBEA; border: 1px solid #E3E7B8; color: #44443E; }
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .search-row .field { flex: 1; min-width: 240px; }
+  .search-row .submit { margin-top: 20px; }
+  .order { border: 1px solid #E5E5E0; border-radius: 16px; padding: 18px 20px; margin-top: 14px; background: #FDFDFB; }
+  .order-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .order-id { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500; }
+  .badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; border-radius: 99px; padding: 4px 12px; border: 1px solid #D8D8D2; color: #44443E; }
+  .badge.paid { background: #C2FF0A; border-color: #111; color: #111; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 20px; margin-top: 12px; font-size: 13.5px; line-height: 1.55; color: #44443E; }
+  .grid b { color: #111; font-weight: 600; }
+  .license-box { background: #0B0B0C; color: #F6F5F0; border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
+  .license-box .meta { color: #C2FF0A; }
+  .license-key { font-family: 'JetBrains Mono', monospace; font-size: clamp(17px, 4vw, 23px); letter-spacing: .05em; margin: 8px 0 12px; word-break: break-all; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .copy-btn { font: inherit; font-size: 14px; font-weight: 600; background: #C2FF0A; color: #111; border: 1px solid #111; border-radius: 99px; padding: 10px 22px; cursor: pointer; }
+  .wa-btn { font-size: 14px; font-weight: 600; background: transparent; color: #F6F5F0; border: 1px solid #8E8E88; border-radius: 99px; padding: 10px 22px; text-decoration: none; }
+  .no-license { font-size: 13.5px; color: #767672; margin-top: 12px; }
+  .hidden { display: none !important; }
+  footer { border-top: 1px solid #E5E5E0; padding: 26px 0 38px; }
+  footer span { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .05em; color: #8E8E88; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">YFArchitect Studio</a>
+    <div>
+      <a class="back" href="/plugins">Store</a>
+      <button class="back hidden" id="logout" type="button">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <span class="meta">Store · Khusus owner</span>
+  <h1>Cari order pembeli</h1>
+  <p class="lead">Untuk membantu pembeli yang kehilangan Order ID atau kodenya: cari dari email, Machine ID, atau Order ID, lalu kirimkan kode aktivasinya. Kode hanya tampil untuk order yang sudah <strong>lunas</strong>.</p>
+
+  <section class="card hidden" id="inactive-card">
+    <h2>Alat owner belum aktif</h2>
+    <p class="hint">Kunci owner (<code>STORE_ADMIN_KEY</code>) belum terpasang di server, jadi alat ini nonaktif total — tidak ada kata sandi bawaan. Pasang sendiri: Vercel → proyek <b>yfarch-studio</b> → Settings → Environment Variables → tambah <b>STORE_ADMIN_KEY</b> (Production) dengan nilai rahasia buatanmu sendiri (jangan kirim lewat chat), lalu redeploy. Setelah itu halaman ini bisa login.</p>
+  </section>
+
+  <section class="card hidden" id="login-card">
+    <h2>Login owner</h2>
+    <p class="hint">Masukkan kunci owner. Sesi berlaku 1 jam di browser ini.</p>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="key">Kunci owner</label>
+        <input id="key" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      </div>
+      <button class="submit" id="login-submit" type="submit">Masuk →</button>
+      <div class="msg" id="login-msg" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="card hidden" id="search-card">
+    <h2>Cari order</h2>
+    <p class="hint">Ketik sebagian email, Machine ID, Order ID, atau nama pembeli. Kosongkan untuk melihat order terbaru.</p>
+    <form id="search-form" novalidate>
+      <div class="search-row">
+        <div class="field">
+          <label for="q">Email / Machine ID / Order ID / nama</label>
+          <input id="q" type="text" autocomplete="off" placeholder="mis. budi@, YF-ABCD, YFE-…" />
+        </div>
+        <button class="submit" id="search-submit" type="submit">Cari →</button>
+      </div>
+      <div class="msg" id="search-msg" role="alert"></div>
+    </form>
+    <div id="results" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>YFARCHITECT STUDIO · ALAT OWNER — JANGAN BAGIKAN TAUTAN + KUNCI INI</span></div></footer>
+
+<script>
+(function () {
+  var inactiveCard = document.getElementById('inactive-card');
+  var loginCard = document.getElementById('login-card');
+  var searchCard = document.getElementById('search-card');
+  var logoutBtn = document.getElementById('logout');
+
+  function show(el, on) { el.classList.toggle('hidden', !on); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rupiah(n) {
+    return n == null ? '—' : 'Rp' + Number(n).toLocaleString('id-ID');
+  }
+  function tanggal(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    return isNaN(d) ? esc(iso) : d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function api(payload) {
+    return fetch('/api/admin-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        return { status: r.status, data: data };
+      });
+    });
+  }
+  function setMsg(id, text, kind) {
+    var el = document.getElementById(id);
+    el.textContent = text || '';
+    el.className = 'msg' + (text ? ' ' + (kind || 'error') : '');
+  }
+
+  function waText(order, lic) {
+    return 'Halo ' + (order.name || '') + ', ini YFArch Studio. '
+      + 'Kode aktivasi ' + lic.product_name + ' kamu (Order ' + order.order_id + '):\n\n'
+      + lic.license_key + '\n\n'
+      + 'Tempel kode ini di jendela aktivasi plugin pada PC dengan Machine ID '
+      + (order.machine_id || '-') + ', lalu klik Aktifkan. '
+      + 'Kode ini hanya jalan di PC tersebut — simpan baik-baik ya.';
+  }
+
+  function renderOrders(orders) {
+    var box = document.getElementById('results');
+    if (!orders.length) {
+      box.innerHTML = '<p class="no-license">Tidak ada order yang cocok.</p>';
+      return;
+    }
+    box.innerHTML = orders.map(function (o, i) {
+      var paid = o.status === 'paid';
+      var html = '<article class="order">'
+        + '<div class="order-head"><span class="order-id">' + esc(o.order_id) + '</span>'
+        + '<span class="badge' + (paid ? ' paid' : '') + '">' + esc(o.status) + '</span></div>'
+        + '<div class="grid">'
+        + '<div>Tanggal<br><b>' + tanggal(o.created_at) + '</b></div>'
+        + '<div>Pembeli<br><b>' + esc(o.name || '—') + '</b><br>' + esc(o.email || '—') + '</div>'
+        + '<div>Produk<br><b>' + esc((o.products || []).join(', ') || '—') + '</b></div>'
+        + '<div>Nominal<br><b>' + rupiah(o.amount) + '</b>'
+        + (o.payable_amount != null && o.payable_amount !== o.amount
+          ? '<br>dibayar ' + rupiah(o.payable_amount) : '') + '</div>'
+        + '<div>Machine ID<br><b>' + esc(o.machine_id || '—') + '</b></div>'
+        + (o.paid_at ? '<div>Lunas<br><b>' + tanggal(o.paid_at) + '</b></div>' : '')
+        + '</div>';
+      if (paid && o.licenses && o.licenses.length) {
+        html += o.licenses.map(function (lic, j) {
+          return '<div class="license-box"><span class="meta">Kode aktivasi · ' + esc(lic.product_name) + '</span>'
+            + '<div class="license-key">' + esc(lic.license_key) + '</div>'
+            + '<div class="actions">'
+            + '<button class="copy-btn" type="button" data-copy="' + i + '-' + j + '">Salin kode</button>'
+            + '<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/?text='
+            + encodeURIComponent(waText(o, lic)) + '">Kirim via WhatsApp</a>'
+            + '</div></div>';
+        }).join('');
+      } else if (!paid) {
+        html += '<p class="no-license">Order belum lunas — kode aktivasi tidak ditampilkan.</p>';
+      }
+      return html + '</article>';
+    }).join('');
+    box.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var parts = btn.getAttribute('data-copy').split('-');
+        var code = orders[Number(parts[0])].licenses[Number(parts[1])].license_key;
+        var done = function () { btn.textContent = 'Tersalin ✓'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, done);
+        } else { done(); }
+      });
+    });
+  }
+
+  function enterApp() {
+    show(loginCard, false); show(inactiveCard, false);
+    show(searchCard, true); show(logoutBtn, true);
+    document.getElementById('q').focus();
+  }
+  function enterLogin() {
+    show(searchCard, false); show(inactiveCard, false);
+    show(loginCard, true); show(logoutBtn, false);
+    document.getElementById('key').focus();
+  }
+
+  api({ action: 'status' }).then(function (r) {
+    if (r.data && r.data.inactive) { show(inactiveCard, true); return; }
+    if (r.data && r.data.authenticated) enterApp(); else enterLogin();
+  }).catch(function () { enterLogin(); });
+
+  document.getElementById('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('login-submit');
+    btn.disabled = true; setMsg('login-msg', '');
+    api({ action: 'login', key: document.getElementById('key').value }).then(function (r) {
+      btn.disabled = false;
+      if (r.status === 200 && r.data.ok) {
+        document.getElementById('key').value = '';
+        enterApp();
+      } else if (r.data && r.data.inactive) {
+        show(loginCard, false); show(inactiveCard, true);
+      } else {
+        setMsg('login-msg', (r.data && r.data.error) || 'Login gagal. Coba lagi.');
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      setMsg('login-msg', 'Login gagal diproses. Coba lagi sebentar.');
+    });
+  });
+
+  document.getElementById('search-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('search-submit');
+    btn.disabled = true; setMsg('search-msg', '');
+    api({ action: 'search', q: document.getElementById('q').value }).then(function (r) {
+      btn.disabled = false;
+      if (r.status === 200 && r.data.ok) {
+        setMsg('search-msg',
+          r.data.total + ' order cocok' + (r.data.total > r.data.orders.length
+            ? ' (menampilkan ' + r.data.orders.length + ' terbaru)' : '') + '.',
+          'info');
+        renderOrders(r.data.orders || []);
+      } else if (r.status === 401) {
+        enterLogin();
+        setMsg('login-msg', 'Sesi berakhir. Login lagi ya.');
+      } else {
+        setMsg('search-msg', (r.data && r.data.error) || 'Pencarian gagal. Coba lagi.');
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      setMsg('search-msg', 'Pencarian gagal diproses. Coba lagi sebentar.');
+    });
+  });
+
+  logoutBtn.addEventListener('click', function () {
+    api({ action: 'logout' }).then(enterLogin).catch(enterLogin);
+    document.getElementById('results').innerHTML = '';
+  });
+})();
+</script>
+</body>
+</html>

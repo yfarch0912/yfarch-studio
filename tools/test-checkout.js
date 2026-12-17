@@ -15,6 +15,7 @@ const voucherHandler = require('../api/voucher');
 const webhook = require('../api/webhook-sakupay');
 const orderHandler = require('../api/order');
 const recoverHandler = require('../api/recover-license');
+const adminHandler = require('../api/admin-orders');
 
 let passed = 0;
 function ok(name, cond) {
@@ -25,7 +26,8 @@ function ok(name, cond) {
 
 function mockRes() {
   return {
-    statusCode: null, body: null,
+    statusCode: null, body: null, headers: {},
+    setHeader(k, v) { this.headers[k.toLowerCase()] = v; },
     status(c) { this.statusCode = c; return this; },
     json(b) { this.body = b; return this; },
     end() { return this; },
@@ -370,6 +372,88 @@ let lastOrderId;
   res = mockRes();
   await recoverHandler({ method: 'GET', headers: {} }, res);
   ok('pulihkan: GET ditolak 405', res.statusCode === 405);
+
+
+  // --- alat cari order khusus owner ---
+  const adminReq = (body, cookie, ip) => ({
+    method: 'POST', body,
+    headers: { 'x-forwarded-for': ip || '203.0.113.50', ...(cookie ? { cookie } : {}) },
+  });
+  // env kosong -> nonaktif total, tidak ada kata sandi bawaan
+  delete process.env.STORE_ADMIN_KEY;
+  adminHandler._resetAttempts();
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'login', key: 'apa-pun' }), res);
+  ok('admin: env kosong -> 503 nonaktif', res.statusCode === 503 && res.body.inactive === true);
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: 'budi' }), res);
+  ok('admin: env kosong pencarian juga 503', res.statusCode === 503 && !res.body.orders);
+
+  process.env.STORE_ADMIN_KEY = 'kunci-uji-owner';
+  // tanpa login ditolak
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: 'budi' }), res);
+  ok('admin: tanpa login pencarian 401 tanpa data', res.statusCode === 401 && !res.body.orders);
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'status' }), res);
+  ok('admin: status belum login', res.statusCode === 200 && res.body.authenticated === false);
+
+  // kunci salah ditolak generik + rate-limit login gagal
+  adminHandler._resetAttempts();
+  for (let i = 0; i < adminHandler._limits.MAX_LOGIN_FAILS; i += 1) {
+    res = mockRes();
+    await adminHandler(adminReq({ action: 'login', key: 'salah' }, null, '203.0.113.60'), res);
+    assert(res.statusCode === 401 && !res.headers['set-cookie'], 'login salah harus 401 tanpa cookie');
+  }
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'login', key: 'kunci-uji-owner' }, null, '203.0.113.60'), res);
+  ok('admin: login gagal 5x -> percobaan berikutnya 429 walau kunci benar', res.statusCode === 429);
+  adminHandler._resetAttempts();
+
+  // login benar -> cookie HttpOnly sesi bertanda tangan
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'login', key: 'kunci-uji-owner' }), res);
+  const setCookie = String(res.headers['set-cookie'] || '');
+  ok('admin: login benar + cookie HttpOnly/Secure/SameSite=Strict',
+    res.statusCode === 200 && res.body.authenticated === true
+    && /yf_admin=\d+\.[a-f0-9]{64}/.test(setCookie)
+    && setCookie.includes('HttpOnly') && setCookie.includes('Secure')
+    && setCookie.includes('SameSite=Strict'));
+  const cookie = setCookie.split(';')[0];
+
+  // cookie palsu/kedaluwarsa ditolak
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: 'budi' }, 'yf_admin=9999999999999.' + 'a'.repeat(64)), res);
+  ok('admin: cookie tanda tangan palsu 401', res.statusCode === 401 && !res.body.orders);
+
+  // pencarian sebagian teks: email -> order lunas + kode
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: 'BUDI@' }, cookie), res);
+  const paidOrder = (res.body.orders || []).find((o) => o.order_id === lastOrderId);
+  ok('admin: cari sebagian email ketemu order lunas + kode aktivasi',
+    res.statusCode === 200 && !!paidOrder && paidOrder.status === 'paid'
+    && paidOrder.email === 'budi@example.com' && paidOrder.machine_id === 'YF-ABCD-1234'
+    && paidOrder.licenses.length === 1
+    && paidOrder.licenses[0].license_key === '3982-A423-C4D0-60DA');
+  // cari Machine ID sebagian -> order pending ikut ketemu TANPA kode
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: 'abcd-12' }, cookie), res);
+  const pendingOrder = (res.body.orders || []).find((o) => o.order_id === 'YFE-TEST-PENDING1');
+  ok('admin: order belum lunas tampil tanpa kode',
+    !!pendingOrder && pendingOrder.status === 'pending' && pendingOrder.licenses.length === 0);
+  // cari Order ID sebagian + tidak cocok
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: lastOrderId.slice(0, 8).toLowerCase() }, cookie), res);
+  ok('admin: cari sebagian Order ID ketemu', (res.body.orders || []).some((o) => o.order_id === lastOrderId));
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: 'tidak-ada-sama-sekali' }, cookie), res);
+  ok('admin: pencarian tak cocok -> daftar kosong', res.statusCode === 200 && res.body.total === 0);
+  // logout menghapus cookie
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'logout' }, cookie), res);
+  ok('admin: logout menghapus cookie sesi',
+    res.statusCode === 200 && String(res.headers['set-cookie'] || '').includes('Max-Age=0'));
+  delete process.env.STORE_ADMIN_KEY;
 
   // pengaman live: kunci live tanpa secret/blob -> 503, tagihan tidak dibuat.
   // Harga final dari katalog, jadi PRICE_IDR tidak lagi disyaratkan.

@@ -402,6 +402,23 @@ function load(headStatus, url) {
     && rdoc.getElementById('copy').textContent.includes('Tersalin'));
   rdom.window.close();
 
+
+  // alat cari order owner: tersembunyi, noindex, tidak ditautkan publik
+  const admin = fs.readFileSync(
+    path.join(__dirname, '..', 'plugins', 'admin-order.html'), 'utf8');
+  const sitemap = fs.readFileSync(path.join(__dirname, '..', 'sitemap.xml'), 'utf8');
+  ok('admin-order: noindex/nofollow + form login + pencarian',
+    admin.includes('name="robots" content="noindex, nofollow"')
+    && admin.includes('id="login-form"') && admin.includes('id="search-form"')
+    && admin.includes('/api/admin-orders'));
+  ok('admin-order: tidak masuk sitemap + tidak ditautkan dari Store/detail/beranda',
+    !sitemap.includes('admin-order')
+    && !html.includes('admin-order')
+    && !fs.readFileSync(path.join(__dirname, '..', 'plugins', 'yf-eztexture.html'), 'utf8').includes('admin-order')
+    && !fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').includes('admin-order'));
+  ok('admin-order: petunjuk pasang STORE_ADMIN_KEY ada di halaman',
+    admin.includes('STORE_ADMIN_KEY') && admin.includes('Environment Variables'));
+
   console.log(`\nSEMUA LULUS (${passed} pemeriksaan)`);
 })().catch((err) => {
   console.error('GAGAL:', err.message);
