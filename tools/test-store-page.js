@@ -45,6 +45,17 @@ function load(headStatus, url) {
             }),
           });
         }
+        if (String(url).includes('/api/order')) {
+          // Mock status order untuk uji pemulihan sesudah muat ulang.
+          return Promise.resolve({
+            status: 200, ok: true,
+            json: () => Promise.resolve({
+              order_id: 'YFE-TEST-123', status: 'pending', payable_amount: 1049,
+              payment_url: 'https://sakupay.site/pay/test', qr_string: '000201TEST',
+              expires_at: null,
+            }),
+          });
+        }
         return Promise.reject(new Error('fetch tak terduga di smoke: ' + url));
       };
       window.HTMLElement.prototype.scrollIntoView = function () {};
@@ -201,6 +212,41 @@ function load(headStatus, url) {
     doc.getElementById('cart-count').textContent === '1'
     && doc.getElementById('from-plugin').textContent.includes('sudah masuk keranjang')
     && doc.getElementById('checkout').classList.contains('highlight'));
+  dom.window.close();
+
+  // --- pemulihan: kode belum muncul setelah bayar ---
+  dom = load(200);
+  doc = dom.window.document;
+  await tick();
+  ok('pemulihan: panel ada, tersembunyi di awal',
+    !!doc.getElementById('co-recovery')
+    && doc.getElementById('co-recovery').style.display !== 'block'
+    && doc.getElementById('co-recovery').textContent.includes('Sudah bayar tapi kode belum muncul?')
+    && doc.getElementById('co-recovery').textContent.includes('Jangan bayar lagi'));
+  ok('pemulihan: tombol cek lagi + muat ulang + bantuan WA',
+    doc.getElementById('co-recheck').textContent.includes('Cek lagi sekarang')
+    && doc.getElementById('co-reload').textContent.includes('Muat ulang halaman')
+    && doc.getElementById('co-wa-help').getAttribute('href').includes('wa.me/6282142424750'));
+  ok('pemulihan: order tersimpan + panel 20 dtk + auto-reload sekali 60 dtk',
+    html.includes('yf-store-pending-order')
+    && html.includes('setTimeout(showRecovery, 20000)')
+    && html.includes('setTimeout(startAutoReloadCountdown, 60000)')
+    && html.includes('auto_reloaded')
+    && html.includes('Batalkan muat ulang otomatis'));
+  dom.window.close();
+
+  // --- pemulihan sesudah muat ulang: ?order= memulihkan QR yang sama ---
+  dom = load(200, 'https://yfarchstudio.web.id/plugins?order=YFE-TEST-123#checkout');
+  doc = dom.window.document;
+  await tick(); await tick();
+  ok('resume order: QR + nominal sama tampil, tombol bayar terkunci',
+    doc.getElementById('co-qr').style.display === 'block'
+    && doc.getElementById('co-amount').textContent === 'Rp1.049'
+    && doc.getElementById('co-submit').disabled === true
+    && doc.getElementById('co-submit').textContent.includes('Menunggu pembayaran'));
+  ok('resume order: tersimpan di localStorage, peringatan anti bayar ganda',
+    (dom.window.localStorage.getItem('yf-store-pending-order') || '').includes('YFE-TEST-123')
+    && doc.getElementById('co-error').textContent.includes('jangan bayar dua kali'));
   dom.window.close();
 
   // --- halaman detail produk (plugins/yf-eztexture.html) ---

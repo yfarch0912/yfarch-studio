@@ -35,6 +35,9 @@ module.exports = async (req, res) => {
     amount: order.amount,
     payable_amount: order.payable_amount,
     payment_url: order.payment_url,
+    // qr_string disertakan agar halaman bisa menggambar QR yang SAMA
+    // sesudah muat ulang (pemulihan order), tanpa tagihan baru.
+    qr_string: order.qr_string || null,
     expires_at: order.expires_at,
   };
   if (order.status === 'paid') {

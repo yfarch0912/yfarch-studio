@@ -121,6 +121,15 @@
   .co-success .license { font-family: 'JetBrains Mono', monospace; font-size: clamp(18px, 4vw, 26px); letter-spacing: 0.06em; margin: 8px 0; word-break: break-all; }
   .co-success p { font-size: 13.5px; line-height: 1.6; color: #D8D8D2; }
   .co-success .cta { background: #C2FF0A; color: #111; margin-top: 8px; }
+  .co-recovery { display: none; margin-top: 18px; background: #fff; border: 1px solid #E5E5E0; border-radius: 14px; padding: 18px; text-align: left; }
+  .co-recovery h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 6px; }
+  .co-recovery p { font-size: 13.5px; line-height: 1.6; color: #44443E; }
+  .co-recovery .warn { color: #B3261E; font-weight: 600; }
+  .co-recovery .last-check { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #8E8E88; margin-top: 8px; }
+  .co-recovery .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .co-recovery .actions .cta { font-size: 13.5px; padding: 10px 18px; }
+  .co-recovery .actions .cta.ghost { background: #fff; color: #111; border: 1px solid #D8D8D2; }
+  .co-recovery .auto-note { display: none; margin-top: 12px; background: #F6F5F0; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
   .buy { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; margin-bottom: 28px; }
   .buy-note { font-size: 14px; line-height: 1.6; color: #44443E; max-width: 560px; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 64px; }
@@ -226,6 +235,20 @@
       <div id="co-qrcode"></div>
       <p class="note">Nominal sudah termasuk kode unik — bayar persis sejumlah itu.<br />Begitu pembayaran masuk, <strong>kode aktivasi muncul otomatis di halaman ini</strong> — jangan ditutup.</p>
       <p class="note" style="margin-top:10px"><a id="co-paylink" href="#" target="_blank" rel="noopener">Atau buka halaman pembayaran →</a></p>
+      <div class="co-recovery" id="co-recovery">
+        <h3>Sudah bayar tapi kode belum muncul?</h3>
+        <p>Tenang — konfirmasi bank kadang terlambat beberapa puluh detik. Halaman ini terus mengecek otomatis. <span class="warn">Jangan bayar lagi dan jangan buat tagihan baru</span> — pembayaranmu tercatat pada order <strong id="co-recovery-order"></strong>.</p>
+        <p class="last-check" id="co-last-check">Menunggu konfirmasi pembayaran…</p>
+        <div class="actions">
+          <button type="button" class="cta" id="co-recheck">Cek lagi sekarang</button>
+          <button type="button" class="cta ghost" id="co-reload">Muat ulang halaman</button>
+          <a class="cta ghost" id="co-wa-help" href="https://wa.me/6282142424750" target="_blank" rel="noopener">Bantuan WhatsApp</a>
+        </div>
+        <p class="auto-note" id="co-auto-note"></p>
+        <div class="actions" id="co-auto-actions" style="display:none">
+          <button type="button" class="cta ghost" id="co-auto-cancel">Batalkan muat ulang otomatis</button>
+        </div>
+      </div>
     </div>
     <div class="co-success" id="co-success">
       <h3>Pembayaran lunas — ini pesananmu</h3>
@@ -517,6 +540,12 @@
     }
     document.getElementById('machine-field').style.display = cartNeedsMachine() ? '' : 'none';
     var submit = document.getElementById('co-submit');
+    if (typeof activeOrderId !== 'undefined' && activeOrderId) {
+      // Tagihan sedang ditunggu: tombol bayar tetap terkunci (anti bayar ganda).
+      submit.disabled = true;
+      submit.textContent = 'Menunggu pembayaran…';
+      return;
+    }
     var totalZero = cart.length && finalTotal() <= 0;
     submit.disabled = !cart.length || totalZero;
     submit.textContent = totalZero
@@ -671,6 +700,185 @@
     document.getElementById('co-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  // ---------- pemulihan: kode belum muncul setelah bayar ----------
+  // Order yang sedang ditunggu disimpan di localStorage + URL (?order=),
+  // jadi muat ulang halaman AMAN: QR/nominal/status yang sama dipulihkan,
+  // tidak pernah membuat tagihan baru (anti bayar ganda tetap berlaku).
+  var PENDING_KEY = 'yf-store-pending-order';
+  var activeOrderId = null;
+  var pendingOrder = null;
+  var resumingOrder = false;
+
+  function savePending() {
+    try {
+      if (pendingOrder) localStorage.setItem(PENDING_KEY, JSON.stringify(pendingOrder));
+      else localStorage.removeItem(PENDING_KEY);
+    } catch (e) {}
+  }
+  function setOrderInUrl(id) {
+    try {
+      var u = new URL(window.location.href);
+      if (id) u.searchParams.set('order', id); else u.searchParams.delete('order');
+      u.hash = 'checkout';
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
+  function clearPending(removeUrl) {
+    pendingOrder = null;
+    savePending();
+    if (removeUrl) setOrderInUrl(null);
+  }
+
+  var recoveryTimer = null;
+  var autoReloadTimer = null;
+  var countdownTimer = null;
+  var autoReloadCancelled = false;
+
+  function stopRecoveryTimers() {
+    if (recoveryTimer) clearTimeout(recoveryTimer);
+    if (autoReloadTimer) clearTimeout(autoReloadTimer);
+    if (countdownTimer) clearTimeout(countdownTimer);
+    recoveryTimer = autoReloadTimer = countdownTimer = null;
+  }
+  function hideRecovery() {
+    document.getElementById('co-recovery').style.display = 'none';
+    document.getElementById('co-auto-note').style.display = 'none';
+    document.getElementById('co-auto-actions').style.display = 'none';
+  }
+  function showRecovery() {
+    if (!activeOrderId) return;
+    document.getElementById('co-recovery-order').textContent = activeOrderId;
+    document.getElementById('co-wa-help').href = 'https://wa.me/6282142424750?text=' +
+      encodeURIComponent('Halo YFArchitect Studio, saya sudah bayar QRIS di Store tapi kode aktivasi belum muncul. Order ID: ' + activeOrderId);
+    document.getElementById('co-recovery').style.display = 'block';
+  }
+  function scheduleRecovery() {
+    stopRecoveryTimers();
+    // Panel bantuan muncul setelah ±20 detik menunggu.
+    recoveryTimer = setTimeout(showRecovery, 20000);
+    // Muat ulang otomatis SEKALI setelah ±60 detik menggantung, hanya bila
+    // belum pernah dilakukan untuk order ini; hitung mundur bisa dibatalkan
+    // dan QR yang sama tampil lagi sesudahnya.
+    if (pendingOrder && !pendingOrder.auto_reloaded) {
+      autoReloadTimer = setTimeout(startAutoReloadCountdown, 60000);
+    }
+  }
+  function startAutoReloadCountdown() {
+    if (!activeOrderId || autoReloadCancelled) return;
+    if (document.hidden) return; // tab tidak terlihat: jangan ganggu, panel manual tetap ada
+    showRecovery();
+    var note = document.getElementById('co-auto-note');
+    var actions = document.getElementById('co-auto-actions');
+    note.style.display = 'block';
+    actions.style.display = 'flex';
+    var left = 10;
+    var tick = function () {
+      if (!activeOrderId || autoReloadCancelled) return;
+      note.textContent = 'Halaman akan dimuat ulang otomatis sekali dalam ' + left +
+        ' detik untuk menyegarkan status. Tagihan dan QR tetap sama — tidak membuat tagihan baru, jangan bayar lagi.';
+      if (left <= 0) { doAutoReload(); return; }
+      left -= 1;
+      countdownTimer = setTimeout(tick, 1000);
+    };
+    tick();
+  }
+  function doAutoReload() {
+    if (pendingOrder) { pendingOrder.auto_reloaded = true; savePending(); }
+    setOrderInUrl(activeOrderId);
+    window.location.reload();
+  }
+  document.getElementById('co-auto-cancel').addEventListener('click', function () {
+    autoReloadCancelled = true;
+    if (countdownTimer) clearTimeout(countdownTimer);
+    var note = document.getElementById('co-auto-note');
+    note.textContent = 'Muat ulang otomatis dibatalkan. Halaman tetap mengecek pembayaran secara otomatis — atau pakai tombol Cek lagi sekarang / Muat ulang halaman.';
+    document.getElementById('co-auto-actions').style.display = 'none';
+  });
+  document.getElementById('co-recheck').addEventListener('click', function () {
+    if (!activeOrderId) return;
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Mengecek…';
+    if (pollTimer) clearTimeout(pollTimer);
+    poll(activeOrderId, 0);
+  });
+  document.getElementById('co-reload').addEventListener('click', function () {
+    if (!activeOrderId) return;
+    savePending();
+    setOrderInUrl(activeOrderId);
+    window.location.reload();
+  });
+  function resetRecheck() {
+    var btn = document.getElementById('co-recheck');
+    btn.disabled = false;
+    btn.textContent = 'Cek lagi sekarang';
+  }
+  function stampLastCheck(text) {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    document.getElementById('co-last-check').textContent =
+      'Terakhir dicek pukul ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' — ' + text;
+  }
+
+  function handlePaid(data) {
+    stopRecoveryTimers();
+    hideRecovery();
+    activeOrderId = null;
+    // localStorage dibersihkan, tapi ?order= tetap di URL: muat ulang manual
+    // sesudah lunas tetap menampilkan kode yang sama, tanpa tagihan baru.
+    clearPending(false);
+    cart = [];
+    appliedVoucher = null;
+    saveCart();
+    saveVoucher();
+    voucherMsg('', '');
+    renderGrid();
+    renderCart();
+    renderSuccess(data);
+  }
+  function handleDeadOrder(message) {
+    stopRecoveryTimers();
+    hideRecovery();
+    activeOrderId = null;
+    clearPending(true);
+    document.getElementById('co-qr').style.display = 'none';
+    showError(message);
+    renderSummary();
+  }
+
+  // Tampilkan QR + mulai menunggu. Dipakai checkout baru DAN pemulihan
+  // sesudah muat ulang, supaya perilakunya identik.
+  function startWaiting(data) {
+    var prev = (pendingOrder && pendingOrder.order_id === data.order_id) ? pendingOrder : null;
+    pendingOrder = {
+      order_id: data.order_id,
+      payable_amount: data.payable_amount,
+      payment_url: data.payment_url,
+      qr_string: data.qr_string || (prev && prev.qr_string) || null,
+      expires_at: data.expires_at || (prev && prev.expires_at) || null,
+      auto_reloaded: !!(prev && prev.auto_reloaded)
+    };
+    savePending();
+    setOrderInUrl(data.order_id);
+    submitBtn.disabled = true;
+    submitBtn.textContent = data.already_paid ? 'Sudah lunas ✓' : 'Menunggu pembayaran…';
+    document.getElementById('co-amount').textContent = rupiah(data.payable_amount);
+    document.getElementById('co-paylink').href = data.payment_url;
+    var qrBox = document.getElementById('co-qrcode');
+    qrBox.innerHTML = '';
+    if (pendingOrder.qr_string && window.QRCode) {
+      new QRCode(qrBox, { text: pendingOrder.qr_string, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+    }
+    hideRecovery();
+    document.getElementById('co-success').style.display = 'none';
+    document.getElementById('co-qr').style.display = 'block';
+    activeOrderId = data.order_id;
+    pollStarted = 0;
+    autoReloadCancelled = false;
+    scheduleRecovery();
+    poll(data.order_id, 0);
+  }
+
   var pollTimer = null;
   var pollStarted = 0;
   function pollDelay() {
@@ -681,33 +889,32 @@
   }
   function poll(orderId, tries) {
     if (!pollStarted) pollStarted = Date.now();
-    if (Date.now() - pollStarted > 15 * 60000) { showError('Konfirmasi belum masuk. Cek WhatsApp kami dengan nomor order ' + orderId + '.'); return; }
+    if (Date.now() - pollStarted > 15 * 60000) {
+      stopRecoveryTimers();
+      showRecovery();
+      resetRecheck();
+      showError('Konfirmasi belum masuk. Jangan bayar lagi — hubungi WhatsApp kami dengan Order ID ' + orderId + '.');
+      return;
+    }
     fetch('/api/order?id=' + encodeURIComponent(orderId), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (data.status === 'paid') {
-          activeOrderId = null;
-          cart = [];
-          appliedVoucher = null;
-          saveCart();
-          saveVoucher();
-          voucherMsg('', '');
-          renderGrid();
-          renderCart();
-          renderSuccess(data);
-          return;
-        }
+        resetRecheck();
+        if (data.status === 'paid') { handlePaid(data); return; }
         if (data.status === 'expired' || data.status === 'failed') {
-          showError('Tagihan kedaluwarsa. Silakan checkout lagi.');
-          renderSummary();
+          handleDeadOrder('Tagihan kedaluwarsa. Silakan checkout lagi.');
           return;
         }
+        stampLastCheck('pembayaran belum terkonfirmasi, terus mengecek otomatis.');
         pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, pollDelay());
       })
-      .catch(function () { pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, 3000); });
+      .catch(function () {
+        resetRecheck();
+        stampLastCheck('koneksi gagal, mencoba lagi otomatis.');
+        pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, 3000);
+      });
   }
 
-  var activeOrderId = null;
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && activeOrderId) {
       if (pollTimer) clearTimeout(pollTimer);
@@ -748,21 +955,9 @@
           return;
         }
         var data = res.data;
-        submitBtn.disabled = true;
-        submitBtn.textContent = data.already_paid ? 'Sudah lunas ✓' : 'Menunggu pembayaran…';
         if (data.warning) showError(data.warning);
-        document.getElementById('co-amount').textContent = rupiah(data.payable_amount);
-        document.getElementById('co-paylink').href = data.payment_url;
-        var qrBox = document.getElementById('co-qrcode');
-        qrBox.innerHTML = '';
-        if (data.qr_string && window.QRCode) {
-          new QRCode(qrBox, { text: data.qr_string, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
-        }
-        document.getElementById('co-qr').style.display = 'block';
+        startWaiting(data);
         document.getElementById('co-qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        activeOrderId = data.order_id;
-        pollStarted = 0;
-        poll(data.order_id, 0);
       })
       .catch(function () {
         renderSummary();
@@ -774,6 +969,40 @@
   renderGrid();
   renderCart();
 
+  // Pulihkan order yang sedang ditunggu sesudah muat ulang / kembali ke
+  // halaman: status dicek ulang, QR yang sama tampil lagi bila belum lunas,
+  // kode tampil bila sudah lunas. Tidak membuat tagihan baru.
+  (function resumeOrder() {
+    var params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { params = null; }
+    var orderId = params ? (params.get('order') || '') : '';
+    var stored = null;
+    try { stored = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); } catch (e) { stored = null; }
+    if (!orderId && stored && stored.order_id) orderId = stored.order_id;
+    if (!orderId || !/^[A-Za-z0-9-]{6,40}$/.test(orderId)) return;
+    if (stored && stored.order_id === orderId) pendingOrder = stored;
+    resumingOrder = true;
+    fetch('/api/order?id=' + encodeURIComponent(orderId), { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) { clearPending(true); return; }
+        var data = res.data;
+        if (data.status === 'paid') {
+          setOrderInUrl(orderId);
+          handlePaid(data);
+          return;
+        }
+        if (data.status === 'expired' || data.status === 'failed') {
+          handleDeadOrder('Tagihan sebelumnya sudah kedaluwarsa. Silakan checkout lagi.');
+          return;
+        }
+        showError('Tagihan sebelumnya dipulihkan — QR dan nominal sama, jangan buat tagihan baru dan jangan bayar dua kali.');
+        startWaiting(data);
+        document.getElementById('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(function () { /* jaringan gagal: biarkan halaman apa adanya */ });
+  })();
+
   // Datang dari plugin (tombol Beli di dialog aktivasi):
   // /plugins?machine=YF-XXXX-XXXX&product=yf-eztexture#checkout
   // Machine ID terisi otomatis, produk masuk keranjang, checkout disorot —
@@ -781,6 +1010,7 @@
   (function fromPlugin() {
     var params;
     try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    if (resumingOrder || params.get('order')) return; // pemulihan order didahulukan
     var machine = (params.get('machine') || '').trim().toUpperCase();
     var productId = (params.get('product') || '').trim();
     if (!machine && !productId) return;
