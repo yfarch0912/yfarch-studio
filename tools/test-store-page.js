@@ -119,7 +119,27 @@ function load(headStatus, url) {
   add.click();
   ok('keranjang berisi 1 item', doc.getElementById('cart-count').textContent === '1');
   ok('subtotal keranjang Rp1.000', doc.getElementById('cart-subtotal').textContent === 'Rp1.000');
-  ok('drawer keranjang terbuka', doc.getElementById('drawer').classList.contains('open'));
+  ok('pop-up keranjang terbuka di langkah 1', doc.getElementById('checkout').classList.contains('open')
+    && doc.querySelector('[data-step="1"]').classList.contains('active')
+    && doc.getElementById('modal-title').textContent === 'Keranjang');
+  ok('indikator 4 langkah pop-up', doc.querySelectorAll('.step-ind').length === 4
+    && [...doc.querySelectorAll('.step-ind')].map((e) => e.textContent.replace(/\s+/g, ' ')).join('|')
+      .includes('Keranjang') && doc.body.textContent.includes('Data pembeli')
+    && doc.body.textContent.includes('Pembayaran') && doc.body.textContent.includes('Sukses'));
+  // Checkout -> langkah data pembeli, kembali -> keranjang, Esc tutup, buka lagi lanjut langkah sama
+  doc.getElementById('cart-checkout').click();
+  ok('checkout: pop-up langkah 2 data pembeli', doc.querySelector('[data-step="2"]').classList.contains('active')
+    && doc.getElementById('modal-title').textContent === 'Data pembeli');
+  doc.getElementById('back-to-cart').click();
+  ok('kembali ke keranjang langkah 1', doc.querySelector('[data-step="1"]').classList.contains('active'));
+  doc.getElementById('cart-checkout').click();
+  doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  ok('Esc menutup pop-up', !doc.getElementById('checkout').classList.contains('open'));
+  doc.getElementById('cart-open').click();
+  ok('buka lagi melanjutkan langkah yang sama (2)', doc.getElementById('checkout').classList.contains('open')
+    && doc.querySelector('[data-step="2"]').classList.contains('active'));
+  doc.getElementById('overlay').click();
+  ok('klik luar menutup pop-up', !doc.getElementById('checkout').classList.contains('open'));
   ok('keranjang tersimpan localStorage',
     JSON.parse(dom.window.localStorage.getItem('yf-store-cart')).join() === 'yf-eztexture');
   ok('ringkasan checkout total + Machine ID tampil (item lisensi)',
@@ -152,7 +172,7 @@ function load(headStatus, url) {
     && doc.getElementById('summary').textContent.includes('Potongan voucher (HEMAT10)')
     && doc.getElementById('summary').textContent.includes('−Rp100')
     && doc.getElementById('summary').textContent.includes('Rp900'));
-  ok('keranjang drawer: potongan + total akhir',
+  ok('keranjang pop-up: potongan + total akhir',
     doc.getElementById('cart-discount').textContent.includes('Rp100')
     && doc.getElementById('cart-total').textContent === 'Rp900'
     && doc.getElementById('cart-subtotal').textContent === 'Rp1.000');
@@ -183,10 +203,12 @@ function load(headStatus, url) {
   ok('dari plugin: Machine ID terisi otomatis + kolom tampil',
     doc.getElementById('co-machine').value === 'YF-9816-3949'
     && doc.getElementById('machine-field').style.display !== 'none');
-  ok('dari plugin: banner + sorot checkout',
+  ok('dari plugin: banner + pop-up terbuka langkah data pembeli',
     doc.getElementById('from-plugin').style.display === 'block'
     && doc.getElementById('from-plugin').textContent.includes('YF-9816-3949')
-    && doc.getElementById('checkout').classList.contains('highlight'));
+    && doc.getElementById('checkout').classList.contains('highlight')
+    && doc.getElementById('checkout').classList.contains('open')
+    && doc.querySelector('[data-step="2"]').classList.contains('active'));
   dom.window.close();
 
   // --- kartu bisa diklik ke halaman detail produk ---
@@ -211,7 +233,9 @@ function load(headStatus, url) {
   ok('dari detail: EZTexture di keranjang + banner jujur',
     doc.getElementById('cart-count').textContent === '1'
     && doc.getElementById('from-plugin').textContent.includes('sudah masuk keranjang')
-    && doc.getElementById('checkout').classList.contains('highlight'));
+    && doc.getElementById('checkout').classList.contains('highlight')
+    && doc.getElementById('checkout').classList.contains('open')
+    && doc.querySelector('[data-step="2"]').classList.contains('active'));
   dom.window.close();
 
   // --- pemulihan: kode belum muncul setelah bayar ---
@@ -244,6 +268,19 @@ function load(headStatus, url) {
     && doc.getElementById('co-amount').textContent === 'Rp1.049'
     && doc.getElementById('co-submit').disabled === true
     && doc.getElementById('co-submit').textContent.includes('Menunggu pembayaran'));
+  ok('resume order: pop-up terbuka di langkah pembayaran',
+    doc.getElementById('checkout').classList.contains('open')
+    && doc.querySelector('[data-step="3"]').classList.contains('active')
+    && doc.getElementById('modal-title').textContent === 'Pembayaran QRIS');
+  // Tutup pop-up saat menunggu bayar: order tidak hilang, buka lagi langkah sama
+  doc.getElementById('cart-close').click();
+  ok('tutup saat menunggu: order tetap tersimpan',
+    !doc.getElementById('checkout').classList.contains('open')
+    && (dom.window.localStorage.getItem('yf-store-pending-order') || '').includes('YFE-TEST-123'));
+  doc.getElementById('cart-open').click();
+  ok('buka lagi saat menunggu: kembali langkah pembayaran, QR sama',
+    doc.querySelector('[data-step="3"]').classList.contains('active')
+    && doc.getElementById('co-amount').textContent === 'Rp1.049');
   ok('resume order: tersimpan di localStorage, peringatan anti bayar ganda',
     (dom.window.localStorage.getItem('yf-store-pending-order') || '').includes('YFE-TEST-123')
     && doc.getElementById('co-error').textContent.includes('jangan bayar dua kali'));

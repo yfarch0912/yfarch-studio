@@ -75,12 +75,15 @@
   .flow ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; padding: 0; }
   .flow li { border-top: 2px solid #111; padding-top: 10px; font-size: 13px; line-height: 1.55; color: #44443E; }
   .flow li b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 4px; font-weight: 500; }
-  .checkout.highlight { border-color: #9BD400; box-shadow: 0 0 0 3px rgba(194,255,10,.45); }
+  .checkout-cta { background: #fff; border: 1px solid #E5E5E0; border-radius: 20px; padding: 28px; margin: 28px 0 16px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+  .checkout-cta h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 8px 0 6px; }
+  .checkout-cta p { font-size: 13.5px; line-height: 1.6; color: #44443E; max-width: 560px; }
   .from-plugin { display:none; background:#0B0B0C; color:#F6F5F0; border-radius:14px; padding:14px 16px; margin-bottom:16px; font-size:14px; line-height:1.6; }
   .from-plugin b { color:#C2FF0A; }
-  .checkout { background: #fff; border: 1px solid #E5E5E0; border-radius: 20px; padding: 28px; margin: 28px 0 16px; }
-  .checkout h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 6px; }
-  .checkout .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 18px; }
+  .step-panel h2 { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .step-panel .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 18px; }
+  .back-btn { font: inherit; font-size: 13px; font-weight: 600; color: #44443E; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 99px; padding: 7px 14px; cursor: pointer; margin-bottom: 14px; }
+  .back-btn:hover { border-color: #111; color: #111; }
   .summary { background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; }
   .summary .row { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; padding: 5px 0; color: #44443E; }
   .summary .row.total { border-top: 1px solid #E0DED4; margin-top: 8px; padding-top: 12px; font-weight: 600; color: #111; font-size: 15.5px; }
@@ -101,7 +104,8 @@
   .voucher-applied .code { font-family: 'JetBrains Mono', monospace; font-weight: 600; letter-spacing: 0.04em; }
   .voucher-applied .cut { color: #2E7D32; font-weight: 600; }
   .voucher-cancel { font: inherit; font-size: 13px; color: #B3261E; background: none; border: none; cursor: pointer; padding: 4px 0; }
-  .co-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .co-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  #machine-field { grid-column: 1 / -1; }
   .co-field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #8E8E88; margin-bottom: 6px; }
   .co-field input { width: 100%; font: inherit; font-size: 14.5px; padding: 11px 14px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; }
   .co-field input:focus { outline: 2px solid #111; outline-offset: 1px; }
@@ -109,11 +113,11 @@
   .cta:hover { background: #26261F; }
   .cta:disabled { background: #D8D8D2; color: #767672; cursor: not-allowed; }
   .co-error { display: none; font-size: 13.5px; color: #B3261E; margin-top: 12px; }
-  .co-qr { display: none; margin-top: 20px; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; text-align: center; }
+  .co-qr { display: none; margin-top: 0; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 16px; padding: 22px; text-align: center; }
   .co-qr .amount { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 8px 0 2px; }
   .co-qr .note { font-size: 13px; color: #767672; line-height: 1.55; }
   #co-qrcode { display: flex; justify-content: center; margin: 14px 0; }
-  .co-success { display: none; margin-top: 20px; background: #111; color: #fff; border-radius: 16px; padding: 24px; }
+  .co-success { display: none; margin-top: 0; background: #111; color: #fff; border-radius: 16px; padding: 24px; }
   .co-success h3 { font-size: 17px; font-weight: 600; margin-bottom: 14px; text-align: center; }
   .co-success .deliver { border-top: 1px solid #33332B; padding: 14px 0; text-align: center; }
   .co-success .deliver:first-of-type { border-top: none; }
@@ -139,27 +143,55 @@
   footer { border-top: 1px solid #E5E5E0; padding: 28px 0 40px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
   footer span, footer a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #8E8E88; text-decoration: none; }
-  .overlay { display: none; position: fixed; inset: 0; background: rgba(17,17,17,0.45); z-index: 40; }
-  .overlay.open { display: block; }
-  .drawer { position: fixed; top: 0; right: 0; height: 100dvh; width: min(400px, 92vw); background: #fff; z-index: 50; transform: translateX(105%); transition: transform 0.28s ease; display: flex; flex-direction: column; box-shadow: -18px 0 44px rgba(0,0,0,0.16); }
-  .drawer.open { transform: translateX(0); }
-  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 22px; border-bottom: 1px solid #E5E5E0; }
-  .drawer-head h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
-  .drawer-close { font: inherit; font-size: 13px; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 99px; padding: 6px 14px; cursor: pointer; }
-  .drawer-items { flex: 1; overflow-y: auto; padding: 16px 22px; }
+  body.modal-open { overflow: hidden; }
+  .overlay { position: fixed; inset: 0; background: rgba(17,17,17,0.5); z-index: 40; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s; }
+  .overlay.open { opacity: 1; visibility: visible; }
+  .store-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; pointer-events: none; }
+  .store-modal.open { pointer-events: auto; }
+  .modal-card { background: #fff; width: min(580px, 100%); max-height: calc(100dvh - 40px); border-radius: 24px; display: flex; flex-direction: column; box-shadow: 0 28px 80px rgba(0,0,0,0.28); opacity: 0; transform: translateY(16px) scale(0.98); transition: opacity 0.25s ease, transform 0.25s ease; }
+  .store-modal.open .modal-card { opacity: 1; transform: translateY(0) scale(1); }
+  .store-modal.highlight .modal-card { box-shadow: 0 0 0 3px rgba(194,255,10,.65), 0 28px 80px rgba(0,0,0,0.28); }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 20px 22px 10px; }
+  .modal-head h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-top: 4px; }
+  .modal-close { font: inherit; font-size: 13px; font-weight: 600; background: #F6F5F0; border: 1px solid #E5E5E0; border-radius: 99px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+  .modal-close:hover { border-color: #111; }
+  .steps-ind { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 6px 22px 14px; }
+  .step-ind { font: inherit; text-align: left; background: none; border: none; border-top: 3px solid #E5E5E0; padding: 8px 0 0; cursor: default; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #8E8E88; }
+  .step-ind b { display: block; font-size: 12px; color: inherit; margin-bottom: 2px; }
+  .step-ind.done { border-top-color: #111; color: #44443E; }
+  .step-ind.active { border-top-color: #9BD400; color: #111; font-weight: 600; }
+  .step-ind.clickable { cursor: pointer; }
+  .modal-body { overflow-y: auto; padding: 4px 22px 22px; }
+  .step-panel { display: none; }
+  .step-panel.active { display: block; animation: stepIn 0.22s ease; }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .cart-items { padding: 2px 0 6px; }
   .cart-item { display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid #EFEDE6; }
   .cart-item .nm { font-size: 14.5px; font-weight: 600; }
   .cart-item .tp { font-size: 12px; color: #8E8E88; margin-top: 2px; }
   .cart-item .pr { font-size: 14px; font-weight: 600; white-space: nowrap; }
   .cart-remove { font: inherit; font-size: 12px; color: #B3261E; background: none; border: none; cursor: pointer; padding: 4px 0 0; }
   .cart-empty { font-size: 14px; line-height: 1.6; color: #767672; padding: 12px 0; }
-  .drawer-foot { padding: 18px 22px 22px; border-top: 1px solid #E5E5E0; }
-  .drawer-foot .row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-  .drawer-foot .row.discount { color: #2E7D32; font-size: 14px; }
-  .drawer-foot .row.total { border-top: 1px solid #E5E5E0; padding-top: 10px; margin-bottom: 14px; }
-  .drawer-foot .cta { width: 100%; text-align: center; }
-  .drawer-foot .note { font-size: 12px; color: #8E8E88; line-height: 1.55; margin-top: 10px; text-align: center; }
-  @media (max-width: 860px) { .flow ol { grid-template-columns: 1fr 1fr; } .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .checkout { padding: 22px; } }
+  .modal-foot { padding: 16px 0 2px; }
+  .modal-foot .row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .modal-foot .row.discount { color: #2E7D32; font-size: 14px; }
+  .modal-foot .row.total { border-top: 1px solid #E5E5E0; padding-top: 10px; margin-bottom: 14px; }
+  .modal-foot .cta { width: 100%; text-align: center; }
+  .modal-foot .note { font-size: 12px; color: #8E8E88; line-height: 1.55; margin-top: 10px; text-align: center; }
+  .pay-later { display: block; margin: 14px auto 0; font: inherit; font-size: 13px; font-weight: 600; color: #44443E; background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .success-close { width: 100%; text-align: center; margin-top: 16px; }
+  @media (max-width: 640px) {
+    .store-modal { padding: 0; align-items: stretch; }
+    .modal-card { width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; }
+    .steps-ind { gap: 6px; padding-left: 16px; padding-right: 16px; }
+    .step-ind { font-size: 9.5px; }
+    .modal-head, .modal-body { padding-left: 16px; padding-right: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .overlay, .modal-card { transition: none; }
+    .step-panel.active { animation: none; }
+  }
+  @media (max-width: 860px) { .flow ol { grid-template-columns: 1fr 1fr; } .co-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .checkout-cta { padding: 22px; } }
 </style>
 </head>
 <body>
@@ -202,58 +234,13 @@
     </ol>
   </div>
 
-  <section class="checkout" id="checkout">
-    <span class="meta">Checkout</span>
-    <h2 style="margin-top:8px">Bayar QRIS, aktif otomatis</h2>
-    <div class="from-plugin" id="from-plugin"></div>
-    <p class="hint">Isi nama dan email. Kolom <strong>Machine ID</strong> hanya muncul bila keranjang berisi plugin lisensi — Machine ID tampil di jendela aktivasi plugin. Scan QRIS dari e-wallet/m-banking apa pun; kode lisensi dan tautan unduhan muncul di sini setelah lunas.</p>
-    <div class="summary" id="summary"></div>
-    <div class="voucher" id="voucher-box">
-      <label for="voucher-code">PUNYA VOUCHER / KUPON?</label>
-      <div class="voucher-row" id="voucher-input-row">
-        <input id="voucher-code" type="text" placeholder="Masukkan kode voucher" autocomplete="off" />
-        <button class="voucher-btn" id="voucher-apply" type="button">Pakai</button>
-      </div>
-      <div class="voucher-applied" id="voucher-applied">
-        <span>Voucher <span class="code" id="voucher-applied-code"></span> terpasang — potongan <span class="cut" id="voucher-applied-cut"></span></span>
-        <button class="voucher-cancel" id="voucher-cancel" type="button">Batalkan voucher</button>
-      </div>
-      <p class="voucher-msg" id="voucher-msg" role="status"></p>
+  <section class="checkout-cta">
+    <div>
+      <span class="meta">Checkout</span>
+      <h2>Bayar QRIS, aktif otomatis</h2>
+      <p>Keranjang dan pembayaran kini dalam satu pop-up: keranjang → data pembeli → scan QRIS → kode aktivasi muncul otomatis setelah lunas.</p>
     </div>
-    <form id="co-form" novalidate>
-      <div class="co-grid">
-        <div class="co-field"><label for="co-name">NAMA</label><input id="co-name" name="name" type="text" autocomplete="name" required /></div>
-        <div class="co-field"><label for="co-email">EMAIL</label><input id="co-email" name="email" type="email" autocomplete="email" required /></div>
-        <div class="co-field" id="machine-field" style="display:none"><label for="co-machine">MACHINE ID</label><input id="co-machine" name="machine_id" type="text" placeholder="YF-XXXX-XXXX" /></div>
-      </div>
-      <button class="cta" type="submit" id="co-submit">Bayar via QRIS →</button>
-      <p class="co-error" id="co-error"></p>
-    </form>
-    <div class="co-qr" id="co-qr">
-      <span class="meta">Scan QRIS untuk membayar</span>
-      <div class="amount" id="co-amount"></div>
-      <div id="co-qrcode"></div>
-      <p class="note">Nominal sudah termasuk kode unik — bayar persis sejumlah itu.<br />Begitu pembayaran masuk, <strong>kode aktivasi muncul otomatis di halaman ini</strong> — jangan ditutup.</p>
-      <p class="note" style="margin-top:10px"><a id="co-paylink" href="#" target="_blank" rel="noopener">Atau buka halaman pembayaran →</a></p>
-      <div class="co-recovery" id="co-recovery">
-        <h3>Sudah bayar tapi kode belum muncul?</h3>
-        <p>Tenang — konfirmasi bank kadang terlambat beberapa puluh detik. Halaman ini terus mengecek otomatis. <span class="warn">Jangan bayar lagi dan jangan buat tagihan baru</span> — pembayaranmu tercatat pada order <strong id="co-recovery-order"></strong>.</p>
-        <p class="last-check" id="co-last-check">Menunggu konfirmasi pembayaran…</p>
-        <div class="actions">
-          <button type="button" class="cta" id="co-recheck">Cek lagi sekarang</button>
-          <button type="button" class="cta ghost" id="co-reload">Muat ulang halaman</button>
-          <a class="cta ghost" id="co-wa-help" href="https://wa.me/6282142424750" target="_blank" rel="noopener">Bantuan WhatsApp</a>
-        </div>
-        <p class="auto-note" id="co-auto-note"></p>
-        <div class="actions" id="co-auto-actions" style="display:none">
-          <button type="button" class="cta ghost" id="co-auto-cancel">Batalkan muat ulang otomatis</button>
-        </div>
-      </div>
-    </div>
-    <div class="co-success" id="co-success">
-      <h3>Pembayaran lunas — ini pesananmu</h3>
-      <div id="co-deliveries"></div>
-    </div>
+    <button class="cta" id="open-checkout-cta" type="button">Buka keranjang &amp; checkout →</button>
   </section>
 
   <div class="buy">
@@ -277,20 +264,95 @@
 </footer>
 
 <div class="overlay" id="overlay"></div>
-<aside class="drawer" id="drawer" aria-label="Keranjang belanja">
-  <div class="drawer-head">
-    <h2>Keranjang</h2>
-    <button class="drawer-close" id="cart-close" type="button">Tutup ✕</button>
+<div class="store-modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="meta">Store · YFArchitect Studio</span>
+        <h2 id="modal-title">Keranjang</h2>
+      </div>
+      <button class="modal-close" id="cart-close" type="button" aria-label="Tutup pop-up">Tutup ✕</button>
+    </div>
+    <div class="steps-ind" aria-label="Langkah checkout">
+      <button type="button" class="step-ind active" data-goto="1"><b>1</b>Keranjang</button>
+      <button type="button" class="step-ind" data-goto="2"><b>2</b>Data pembeli</button>
+      <button type="button" class="step-ind" data-goto="3"><b>3</b>Pembayaran</button>
+      <button type="button" class="step-ind" data-goto="4"><b>4</b>Sukses</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <section class="step-panel active" data-step="1" aria-label="Keranjang">
+        <div class="cart-items" id="drawer-items"></div>
+        <div class="modal-foot">
+          <div class="row"><span>Subtotal</span><span id="cart-subtotal">Rp0</span></div>
+          <div class="row discount" id="cart-discount-row" style="display:none"><span id="cart-discount-label">Potongan voucher</span><span id="cart-discount">−Rp0</span></div>
+          <div class="row total"><span>Total</span><span id="cart-total">Rp0</span></div>
+          <button class="cta" id="cart-checkout" type="button">Checkout →</button>
+          <p class="note">Bayar QRIS — lisensi terikat 1 PC, unduhan digital langsung setelah lunas.</p>
+        </div>
+      </section>
+      <section class="step-panel" data-step="2" aria-label="Data pembeli">
+        <button type="button" class="back-btn" id="back-to-cart">← Kembali ke keranjang</button>
+        <h2>Data pembeli</h2>
+    <div class="from-plugin" id="from-plugin"></div>
+    <p class="hint">Isi nama dan email. Kolom <strong>Machine ID</strong> hanya muncul bila keranjang berisi plugin lisensi — Machine ID tampil di jendela aktivasi plugin. Scan QRIS dari e-wallet/m-banking apa pun; kode lisensi dan tautan unduhan muncul di pop-up ini setelah lunas.</p>
+    <div class="summary" id="summary"></div>
+    <div class="voucher" id="voucher-box">
+      <label for="voucher-code">PUNYA VOUCHER / KUPON?</label>
+      <div class="voucher-row" id="voucher-input-row">
+        <input id="voucher-code" type="text" placeholder="Masukkan kode voucher" autocomplete="off" />
+        <button class="voucher-btn" id="voucher-apply" type="button">Pakai</button>
+      </div>
+      <div class="voucher-applied" id="voucher-applied">
+        <span>Voucher <span class="code" id="voucher-applied-code"></span> terpasang — potongan <span class="cut" id="voucher-applied-cut"></span></span>
+        <button class="voucher-cancel" id="voucher-cancel" type="button">Batalkan voucher</button>
+      </div>
+      <p class="voucher-msg" id="voucher-msg" role="status"></p>
+    </div>
+    <form id="co-form" novalidate>
+      <div class="co-grid">
+        <div class="co-field"><label for="co-name">NAMA</label><input id="co-name" name="name" type="text" autocomplete="name" required /></div>
+        <div class="co-field"><label for="co-email">EMAIL</label><input id="co-email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="co-field" id="machine-field" style="display:none"><label for="co-machine">MACHINE ID</label><input id="co-machine" name="machine_id" type="text" placeholder="YF-XXXX-XXXX" /></div>
+      </div>
+      <button class="cta" type="submit" id="co-submit">Bayar via QRIS →</button>
+      <p class="co-error" id="co-error"></p>
+    </form>
+      </section>
+      <section class="step-panel" data-step="3" aria-label="Pembayaran QRIS">
+    <div class="co-qr" id="co-qr">
+      <span class="meta">Scan QRIS untuk membayar</span>
+      <div class="amount" id="co-amount"></div>
+      <div id="co-qrcode"></div>
+      <p class="note">Nominal sudah termasuk kode unik — bayar persis sejumlah itu.<br />Begitu pembayaran masuk, <strong>kode aktivasi muncul otomatis di pop-up ini</strong>.</p>
+      <p class="note" style="margin-top:10px"><a id="co-paylink" href="#" target="_blank" rel="noopener">Atau buka halaman pembayaran →</a></p>
+      <div class="co-recovery" id="co-recovery">
+        <h3>Sudah bayar tapi kode belum muncul?</h3>
+        <p>Tenang — konfirmasi bank kadang terlambat beberapa puluh detik. Halaman ini terus mengecek otomatis. <span class="warn">Jangan bayar lagi dan jangan buat tagihan baru</span> — pembayaranmu tercatat pada order <strong id="co-recovery-order"></strong>.</p>
+        <p class="last-check" id="co-last-check">Menunggu konfirmasi pembayaran…</p>
+        <div class="actions">
+          <button type="button" class="cta" id="co-recheck">Cek lagi sekarang</button>
+          <button type="button" class="cta ghost" id="co-reload">Muat ulang halaman</button>
+          <a class="cta ghost" id="co-wa-help" href="https://wa.me/6282142424750" target="_blank" rel="noopener">Bantuan WhatsApp</a>
+        </div>
+        <p class="auto-note" id="co-auto-note"></p>
+        <div class="actions" id="co-auto-actions" style="display:none">
+          <button type="button" class="cta ghost" id="co-auto-cancel">Batalkan muat ulang otomatis</button>
+        </div>
+      </div>
+    </div>
+        <button type="button" class="pay-later" id="pay-later">Tutup pop-up — lanjutkan pembayaran nanti</button>
+        <p class="note" style="font-size:12px;color:#8E8E88;text-align:center;margin-top:8px">Order tetap tersimpan. Buka lagi lewat tombol Keranjang untuk melanjutkan langkah yang sama — jangan buat tagihan baru.</p>
+      </section>
+      <section class="step-panel" data-step="4" aria-label="Sukses">
+    <div class="co-success" id="co-success">
+      <h3>Pembayaran lunas — ini pesananmu</h3>
+      <div id="co-deliveries"></div>
+    </div>
+        <button type="button" class="cta success-close" id="success-close">Selesai — tutup pop-up</button>
+      </section>
+    </div>
   </div>
-  <div class="drawer-items" id="drawer-items"></div>
-  <div class="drawer-foot">
-    <div class="row"><span>Subtotal</span><span id="cart-subtotal">Rp0</span></div>
-    <div class="row discount" id="cart-discount-row" style="display:none"><span id="cart-discount-label">Potongan voucher</span><span id="cart-discount">−Rp0</span></div>
-    <div class="row total"><span>Total</span><span id="cart-total">Rp0</span></div>
-    <button class="cta" id="cart-checkout" type="button">Checkout →</button>
-    <p class="note">Bayar QRIS — lisensi terikat 1 PC, unduhan digital langsung setelah lunas.</p>
-  </div>
-</aside>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -338,7 +400,8 @@
   var grid = document.getElementById('grid');
   var empty = document.getElementById('empty');
   var chipsBox = document.getElementById('chips');
-  var drawer = document.getElementById('drawer');
+  var modal = document.getElementById('checkout');
+  var modalStep = 1;
   var overlay = document.getElementById('overlay');
 
   function rupiah(n) { return 'Rp' + Number(n).toLocaleString('id-ID'); }
@@ -558,7 +621,7 @@
     saveCart();
     renderGrid();
     renderCart();
-    openCart();
+    openModal(1);
   }
   function removeFromCart(id) {
     cart = cart.filter(function (x) { return x !== id; });
@@ -566,15 +629,67 @@
     renderGrid();
     renderCart();
   }
-  function openCart() { drawer.classList.add('open'); overlay.classList.add('open'); }
-  function closeCart() { drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  // Pop-up marketplace: Keranjang -> Data pembeli -> Pembayaran -> Sukses.
+  // Menutup pop-up (X / klik luar / Esc) TIDAK menghilangkan order yang
+  // sedang ditunggu; membuka lagi melanjutkan langkah yang sama.
+  var STEP_TITLES = { 1: 'Keranjang', 2: 'Data pembeli', 3: 'Pembayaran QRIS', 4: 'Sukses' };
+  function setStep(n) {
+    modalStep = n;
+    Array.prototype.forEach.call(modal.querySelectorAll('.step-panel'), function (panel) {
+      panel.classList.toggle('active', Number(panel.getAttribute('data-step')) === n);
+    });
+    Array.prototype.forEach.call(modal.querySelectorAll('.step-ind'), function (ind) {
+      var k = Number(ind.getAttribute('data-goto'));
+      ind.classList.toggle('active', k === n);
+      ind.classList.toggle('done', k < n);
+      var clickable = (k === 1 || (k === 2 && cart.length))
+        && !(typeof activeOrderId !== 'undefined' && activeOrderId) && n < 3;
+      ind.classList.toggle('clickable', clickable && k !== n);
+      if (k === n) ind.setAttribute('aria-current', 'step');
+      else ind.removeAttribute('aria-current');
+    });
+    document.getElementById('modal-title').textContent = STEP_TITLES[n];
+    document.getElementById('modal-body').scrollTop = 0;
+  }
+  function openModal(step) {
+    setStep(step || modalStep);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('open');
+    document.body.classList.add('modal-open');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    overlay.classList.remove('open');
+    document.body.classList.remove('modal-open');
+  }
+  function openCart(step) { openModal(step); }
+  function closeCart() { closeModal(); }
 
-  document.getElementById('cart-open').addEventListener('click', openCart);
-  document.getElementById('cart-close').addEventListener('click', closeCart);
-  overlay.addEventListener('click', closeCart);
+  document.getElementById('cart-open').addEventListener('click', function () { openModal(); });
+  document.getElementById('cart-close').addEventListener('click', closeModal);
+  overlay.addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+  Array.prototype.forEach.call(modal.querySelectorAll('.step-ind'), function (ind) {
+    ind.addEventListener('click', function () {
+      if (ind.classList.contains('clickable')) setStep(Number(ind.getAttribute('data-goto')));
+    });
+  });
   document.getElementById('cart-checkout').addEventListener('click', function () {
-    closeCart();
-    document.getElementById('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!cart.length) return;
+    setStep(2);
+    var nameInput = document.getElementById('co-name');
+    if (nameInput && !nameInput.value) nameInput.focus({ preventScroll: true });
+  });
+  document.getElementById('back-to-cart').addEventListener('click', function () { setStep(1); });
+  document.getElementById('pay-later').addEventListener('click', closeModal);
+  document.getElementById('success-close').addEventListener('click', closeModal);
+  document.getElementById('open-checkout-cta').addEventListener('click', function () {
+    if (modalStep > 1) openModal();
+    else openModal(cart.length ? 2 : 1);
   });
   document.getElementById('search').addEventListener('input', function (ev) {
     query = ev.target.value.trim().toLowerCase();
@@ -697,7 +812,7 @@
     });
     document.getElementById('co-qr').style.display = 'none';
     document.getElementById('co-success').style.display = 'block';
-    document.getElementById('co-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    openModal(4);
   }
 
   // ---------- pemulihan: kode belum muncul setelah bayar ----------
@@ -844,6 +959,7 @@
     document.getElementById('co-qr').style.display = 'none';
     showError(message);
     renderSummary();
+    openModal(2);
   }
 
   // Tampilkan QR + mulai menunggu. Dipakai checkout baru DAN pemulihan
@@ -872,6 +988,7 @@
     hideRecovery();
     document.getElementById('co-success').style.display = 'none';
     document.getElementById('co-qr').style.display = 'block';
+    openModal(3);
     activeOrderId = data.order_id;
     pollStarted = 0;
     autoReloadCancelled = false;
@@ -957,7 +1074,6 @@
         var data = res.data;
         if (data.warning) showError(data.warning);
         startWaiting(data);
-        document.getElementById('co-qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
       })
       .catch(function () {
         renderSummary();
@@ -998,7 +1114,6 @@
         }
         showError('Tagihan sebelumnya dipulihkan — QR dan nominal sama, jangan buat tagihan baru dan jangan bayar dua kali.');
         startWaiting(data);
-        document.getElementById('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
       .catch(function () { /* jaringan gagal: biarkan halaman apa adanya */ });
   })();
@@ -1034,11 +1149,19 @@
       (validMachine ? '' : ' dan Machine ID dari jendela aktivasi plugin') +
       ', bayar QRIS, lalu salin kode aktivasi yang muncul ke jendela aktivasi plugin.';
     banner.style.display = 'block';
-    var co = document.getElementById('checkout');
-    co.classList.add('highlight');
-    co.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    modal.classList.add('highlight');
+    openModal(2);
     var nameInput = document.getElementById('co-name');
     if (nameInput && !nameInput.value) nameInput.focus({ preventScroll: true });
+  })();
+
+  // Tautan lama #checkout (tanpa parameter plugin/order): buka pop-up.
+  (function hashCheckout() {
+    if (window.location.hash !== '#checkout') return;
+    var params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    if (params.get('order') || params.get('machine') || params.get('product')) return;
+    openModal(cart.length ? 2 : 1);
   })();
 })();
 </script>
