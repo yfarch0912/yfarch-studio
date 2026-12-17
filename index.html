@@ -3325,20 +3325,21 @@
 
     <div class="ai-chat-messages" id="ai-chat-messages" data-lenis-prevent>
       <div class="ai-msg bot">
-        Halo! Saya <strong>asisten virtual</strong> dari <strong>YFArchitect Studio (Probolinggo)</strong>.<br/><br/>
-        Tanyakan tentang detail <strong>Rumah Tropis Atap Miring 1 Sisi (Mono-Pitch)</strong>, <strong>kolom menerus pondasi-ke-atap</strong>, <strong>estimasi biaya (RAB)</strong>, atau hubungi langsung WA <strong>082142424750</strong> / IG <strong>@yfarch</strong>.
+        Halo! Saya <strong>asisten virtual</strong> YFArchitect Studio (Probolinggo) — jawaban otomatis berbasis kata kunci dari data studio, bukan AI bebas.<br/><br/>
+        Tanyakan soal <strong>harga paket desain &amp; RAB</strong>, <strong>360 View</strong>, <strong>Store &amp; plugin YF EZTexture</strong>, <strong>Artikel/Jurnal Arsitektur Dunia</strong>, atau <strong>kontak</strong>. Di luar itu, saya arahkan ke WhatsApp <strong>082142424750</strong>.
       </div>
     </div>
 
     <div class="ai-quick-chips">
-      <button type="button" class="ai-chip-btn" data-ai-prompt="Jelaskan struktur atap miring 1 sisi & kolom menerus dari pondasi">🏛 Struktur Atap 1 Sisi</button>
-      <button type="button" class="ai-chip-btn" data-ai-prompt="Hitung estimasi biaya bangun rumah tropis 2 lantai luas 150 m2">📐 Estimasi RAB 150m²</button>
-      <button type="button" class="ai-chip-btn" data-ai-prompt="Bagaimana pembagian ruang pada denah lahan 7x15m?">🗺 Denah 7×15m</button>
-      <button type="button" class="ai-chip-btn" data-ai-prompt="Info lokasi Probolinggo & kontak WA 082142424750 / IG @yfarch">📍 Kontak Probolinggo</button>
+      <button type="button" class="ai-chip-btn" data-ai-prompt="Berapa harga paket desain dan RAB?">💰 Harga Paket &amp; RAB</button>
+      <button type="button" class="ai-chip-btn" data-ai-prompt="360 View itu apa dan bagaimana cara pakainya?">🧭 360 View</button>
+      <button type="button" class="ai-chip-btn" data-ai-prompt="Plugin YF EZTexture itu apa, bagaimana cara beli dan aktivasinya?">🧩 Plugin EZTexture</button>
+      <button type="button" class="ai-chip-btn" data-ai-prompt="Artikel Jurnal Arsitektur Dunia terbaru apa?">📰 Artikel/Jurnal</button>
+      <button type="button" class="ai-chip-btn" data-ai-prompt="Info kontak dan lokasi studio">📍 Kontak Studio</button>
     </div>
 
     <form class="ai-chat-input-row" id="ai-chat-form">
-      <input type="text" class="ai-chat-input" id="ai-chat-input" placeholder="Tulis pertanyaan struktur / denah / luas m²..." autocomplete="off" />
+      <input type="text" class="ai-chat-input" id="ai-chat-input" placeholder="Tanya harga, 360 View, plugin, jurnal..." autocomplete="off" />
       <button type="submit" class="ai-chat-send" data-cursor="button">Kirim</button>
     </form>
   </aside>
@@ -4203,45 +4204,116 @@
 
       function generateArchitecturalAiReply(query) {
         const q = query.toLowerCase();
-        if (q.includes('atap') || q.includes('1 sisi') || q.includes('kolom') || q.includes('pondasi') || q.includes('struktur')) {
+        const WA = '<a href="https://wa.me/6282142424750" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">WhatsApp 082142424750</a>';
+        const has = function () { for (let i = 0; i < arguments.length; i++) { if (q.includes(arguments[i])) return true; } return false; };
+
+        if (has('eztexture', 'plugin', 'tekstur', 'material sketchup')) {
           return (
-            '<strong>Spesifikasi Struktur Isometric Rumah Tropis Atap Miring 1 Sisi:</strong><br/>' +
-            '1. <strong>Pondasi Footplat &amp; Sloof (EL -1.40m):</strong> 12 titik telapak beton bertulang K-300.<br/>' +
-            '2. <strong>Kolom Struktur Menerus (K1 15×40 cm):</strong> Nyambung utuh dari pondasi bawah, melewati Lantai 1 &amp; Plat Lantai 2 (+3.60m), hingga langsung menopang balok miring atap 1 sisi (+6.4m ke +10.4m).<br/>' +
-            '3. <strong>Atap Miring 1 Sisi (Mono-Pitch 24°):</strong> Kemiringan tunggal dengan bukaan kaca <em>clerestory</em> dan overstek lebar.<br/>' +
-            '4. <strong>Kanopi Carport Baja WF:</strong> Bentang 7.0m bebas tiang tengah (muat 2 mobil).'
+            '<strong>YF EZTexture v1.0.0</strong> — plugin SketchUp berisi katalog <strong>76.761 produk material dari 194 merek</strong> (cat, HPL &amp; panel, keramik &amp; batu, kaca, fasad, kain &amp; kulit). Terapkan material dengan ukuran asli + pola &amp; nat, buat <strong>Bentuk 3D banyak bidang sekaligus</strong> (Shift+klik maks 40 bidang) dengan detail <strong>Ringan/Normal/Halus</strong>, PBR siap render, dan paket offline per kategori.<br/><br/>' +
+            '<strong>Cara beli:</strong> unduh plugin terkunci gratis di <a href="/plugins/yf-eztexture" style="color:inherit;text-decoration:underline">halaman detail EZTexture</a> → pasang, plugin menampilkan <strong>Machine ID</strong> → checkout di Store → bayar <strong>QRIS</strong> → kode aktivasi muncul, tempel di plugin, aktif permanen untuk <strong>1 PC</strong> itu.<br/><br/>' +
+            'Harga final <strong>Rp99.000</strong> (coret Rp150.000) — cek harga yang sedang berlaku di <a href="/plugins" style="color:inherit;text-decoration:underline">Store</a>. Update versi berikutnya <strong>tidak perlu kode baru</strong>: kode terikat Machine ID PC yang sama.'
           );
         }
-        const numMatch = q.match(/(\d+)\s*(m2|m²|meter)?/);
-        if (q.includes('biaya') || q.includes('rab') || q.includes('harga') || (numMatch && parseInt(numMatch[1], 10) >= 36)) {
-          const area = numMatch ? parseInt(numMatch[1], 10) : 150;
-          const lowM = Math.round(area * 6.5);
-          const highM = Math.round(area * 9.2);
+        if (has('machine id', 'aktivasi', 'kode aktivasi', 'lisensi', 'lupa kode', 'kode hilang', 'update versi', 'pembaruan versi')) {
           return (
-            '<strong>Estimasi RAB Rumah Tropis Atap 1 Sisi (' + area + ' m²):</strong><br/>' +
-            '• <strong>Standar Presisi SNI:</strong> ~Rp ' + lowM + ' Juta<br/>' +
-            '• <strong>Spesifikasi Premium (Bata Ekspos, Kisi Kayu Jati, Baja WF):</strong> ~Rp ' + highM + ' Juta<br/>' +
-            '• <strong>Sudah termasuk:</strong> 3D Isometric BIM, Denah DED 1:50 &amp; Pengawasan.<br/><br/>' +
-            'Hubungi WA <strong>082142424750</strong> untuk konsultasi lahan Anda di Probolinggo &amp; sekitarnya.'
+            '<strong>Lisensi &amp; kode aktivasi:</strong> kode terikat ke <strong>Machine ID</strong> PC pembeli dan berlaku permanen untuk 1 PC. <strong>Update versi tidak perlu beli/kode baru</strong> — pasang .rbz baru menimpa yang lama, aktivasi lama tetap terbaca; kalau aktivasi terhapus, masukkan kode yang sama lagi.<br/><br/>' +
+            'Kode baru hanya perlu bila ganti PC atau Machine ID berubah. Simpan kode baik-baik; bila hilang, pulihkan sendiri di <a href="/plugins/pulihkan-kode" style="color:inherit;text-decoration:underline">halaman pemulihan kode</a> (email pembelian + Machine ID + Order ID), atau hubungi ' + WA + '. Sudah bayar tapi kode belum muncul? Jangan bayar lagi — di pop-up pembayaran ada panel pemulihan + tombol cek lagi.'
           );
         }
-        if (q.includes('denah') || q.includes('7x15') || q.includes('7×15') || q.includes('ruang')) {
+        if (has('store', 'keranjang', 'checkout', 'voucher', 'kupon', 'qris', 'bayar', 'pembayaran', 'beli')) {
           return (
-            '<strong>Pembagian Denah Rumah Tropis (Lebar 7000 mm × 15000 mm):</strong><br/>' +
-            '• <strong>Lantai 1:</strong> Carport 2 Mobil (lebar 5025 mm), Taman Depan (1975 mm), R. Tamu, R. Keluarga, R. Makan &amp; Dapur, Musholla, KT Utama (4925 mm), KM/WC, &amp; Void Taman.<br/>' +
-            '• <strong>Lantai 2:</strong> Balkon Depan dengan Secondary Skin Kayu, R. Duduk, 3 Kamar Tidur Anak/Tamu, KM/WC, &amp; Area Jemur.'
+            '<strong>Store YFArch</strong> ada di <a href="/plugins" style="color:inherit;text-decoration:underline">/plugins</a> — marketplace dengan pop-up keranjang &amp; pembayaran 4 langkah: Keranjang → Data pembeli → QRIS → kode aktivasi. Kategorinya: Plugins, Landing Page, Aset 3D, Tekstur, Blok CAD (DWG), dan Template RAB.<br/><br/>' +
+            'Ada kotak <strong>voucher/kupon</strong> di checkout (dihitung ulang di server). Sistem mencegah bayar ganda: satu tagihan aktif per keranjang + Machine ID. Produk unggulan saat ini <strong>YF EZTexture</strong> — tanya saya "plugin" untuk detailnya.'
           );
+        }
+        if (has('360', 'skp', 'walkthrough', 'fly', 'jalan-jalan', 'tur interior', 'pintu otomatis')) {
+          return (
+            '<strong>360 View</strong> di <a href="/360" style="color:inherit;text-decoration:underline">/360</a>: unggah file <strong>.skp / .glb</strong> desain 3D Anda, diproses langsung di browser (file tidak dikirim ke server).<br/><br/>' +
+            '• <strong>Orbit 360°</strong> + tur otomatis<br/>' +
+            '• <strong>Tur interior</strong> — masuk ke dalam ruangan, tembus dinding, potong atap<br/>' +
+            '• <strong>Fly</strong> melayang bebas seperti Enscape, <strong>Walkthrough</strong>, dan mode <strong>Jalan-jalan</strong> ala game dengan karakter<br/>' +
+            '• <strong>Pintu otomatis</strong> terbuka saat didekati (komponen bernama pintu/door), <strong>tekstur asli SketchUp</strong> tampil, panel bisa disembunyikan (tombol H), kualitas Realistik/Medium/Ringan, dan Simpan Gambar PNG.'
+          );
+        }
+        if (has('jurnal', 'artikel', 'arsitektur dunia', 'eastgate', 'acros', 'mesiniaga')) {
+          return (
+            '<strong>Artikel/Jurnal Arsitektur Dunia</strong> terbit <strong>harian</strong> — bedah metode bangunan ikonik dunia (struktur, material, iklim) + relevansinya untuk praktik tropis Indonesia, dengan foto dokumentasi asli berkredit.<br/><br/>' +
+            'Edisi terbaru antara lain Eastgate Centre Harare, ACROS Fukuoka, dan Menara Mesiniaga. Baca semua di <a href="/artikel" style="color:inherit;text-decoration:underline">/artikel</a>.'
+          );
+        }
+        if (has('rab', 'anggaran biaya')) {
+          const m = q.match(/(\d+)\s*(m2|m²|meter)/);
+          const area = m ? parseInt(m[1], 10) : null;
+          return (
+            '<strong>RAB (Rencana Anggaran Biaya):</strong> <strong>Rp12.750/m²</strong> (harga normal Rp15.000, diskon 15%), output <strong>Excel + PDF</strong>.' +
+            (area ? '<br/>Untuk luas ' + area + ' m², estimasinya <strong>Rp' + (area * 12750).toLocaleString('id-ID') + '</strong>.' : '') +
+            '<br/><br/>RAB bisa ditambahkan ke paket desain mana pun. Detail cakupan ada di <a href="#harga" style="color:inherit;text-decoration:underline">section Harga</a>; konfirmasi akhir lewat proposal tertulis setelah konsultasi pertama via ' + WA + '.'
+          );
+        }
+        if (has('harga', 'paket', 'biaya desain', 'tarif', 'per m', 'estimasi')) {
+          const m = q.match(/(\d+)\s*(m2|m²|meter)/);
+          const area = m ? parseInt(m[1], 10) : null;
+          const rp = function (n) { return 'Rp' + n.toLocaleString('id-ID'); };
+          let calc = '';
+          if (area) {
+            calc = '<br/><br/><strong>Estimasi luas ' + area + ' m²:</strong> BASIC ' + rp(area * 35000) + ' · STANDARD ' + rp(area * 66500) + ' · PRO/INTERIOR/EXTERIOR ' + rp(area * 101500) + ' · COMPLETE ' + rp(area * 175000) + ' (belum termasuk RAB ' + rp(area * 12750) + ').';
+          }
+          return (
+            '<strong>Paket desain (diskon 30%, per m²):</strong><br/>' +
+            '• <strong>BASIC</strong> Rp35.000/m² — gambar dasar + 3× render<br/>' +
+            '• <strong>STANDARD</strong> Rp66.500/m² (paling populer) — gambar kerja + MEP dasar + 6× render<br/>' +
+            '• <strong>PRO</strong> Rp101.500/m² — gambar kerja lengkap, render sesuai kebutuhan<br/>' +
+            '• <strong>INTERIOR</strong> Rp101.500/m² · <strong>EXTERIOR</strong> Rp101.500/m²<br/>' +
+            '• <strong>COMPLETE</strong> Rp175.000/m² (best value) — interior + exterior<br/>' +
+            '• <strong>RAB</strong> terpisah Rp12.750/m², output Excel + PDF' + calc +
+            '<br/><br/>Rincian tiap paket + kalkulator estimasi ada di <a href="#harga" style="color:inherit;text-decoration:underline">section Harga</a>. Harga final dikonfirmasi proposal tertulis setelah konsultasi pertama.'
+          );
+        }
+        if (has('layanan', 'jasa', 'desain rumah', 'interior', 'masterplan', 'lanskap', 'landscape', 'bangun', 'build', 'website', 'landing page', 'aplikasi', 'full-stack', 'fullstack')) {
+          return (
+            '<strong>Layanan YFArchitect Studio:</strong> Architecture, Interior, Masterplan, dan Build — plus Lanskap, estimasi biaya (RAB), pemodelan BIM, dan pembuatan <strong>aplikasi full-stack, website &amp; landing page</strong>.<br/><br/>' +
+            'Harga paket desain mulai <strong>Rp35.000/m²</strong> (BASIC). Tanya saya "harga" untuk rincian, atau konsultasi langsung via ' + WA + '.'
+          );
+        }
+        if (has('siapa', 'principal', 'arsitek', 'yusuf', 'fahrezzi', 'tentang studio', 'profil', 'about')) {
+          return (
+            'Principal studio: <strong>Ahmad Yusuf Fahrezzi, S.Ars</strong> — arsitek yang berpengalaman dalam desain arsitektur, interior, dan estimasi biaya (estimator), juga bisa membuat aplikasi full-stack, website, dan landing page.<br/><br/>' +
+            'Bidang: Arsitek · Interior · Lanskap · Estimator · BIM · Aplikasi Full-Stack · Website &amp; Landing Page · UI/UX · AI. Motto: "Bangunan yang tenang, gambar yang jelas, harga yang transparan." Profil lengkap di <a href="#about" style="color:inherit;text-decoration:underline">section About</a>.'
+          );
+        }
+        if (has('karya', 'portofolio', 'portfolio', 'proyek', 'project', 'rumah modern')) {
+          return (
+            '<strong>Karya pilihan:</strong> Rumah Modern 2 Lantai (tur render + galeri lengkap di <a href="/work/rumah-modern-2-lantai" style="color:inherit;text-decoration:underline">halaman karyanya</a>), Samudra Tropical House, Kerta Oculus, Bromo Basalt Pavilion, Sora Vaulted Atelier, Lumen Bamboo Pavilion, dan Rumah Stone Sanctuary — plus karya interior seperti MPP Kab. Nganjuk dan Green Living Villa Lawang.<br/><br/>' +
+            'Mau desain serupa? Konsultasi via ' + WA + '.'
+          );
+        }
+        if (has('denah', 'atap', 'kolom', 'pondasi', 'struktur', '7x15', '7×15')) {
+          return (
+            'Untuk denah, struktur, dan kebutuhan ruang proyek Anda, jawabannya tergantung lahan &amp; program ruang — paling tepat dibahas langsung dengan studio.<br/><br/>' +
+            'Sebagai gambaran, paket STANDARD (Rp66.500/m²) sudah termasuk denah lengkap, tampak, potongan, detail struktur &amp; pondasi, dan MEP dasar. Konsultasi pertama via ' + WA + ' — ceritakan ukuran lahan dan kebutuhan ruangnya.'
+          );
+        }
+        if (has('kontak', 'lokasi', 'alamat', 'probolinggo', 'whatsapp', 'wa', 'instagram', 'threads', 'jam', 'telepon')) {
+          return (
+            '<strong>YFArchitect Studio — Probolinggo, Jawa Timur</strong><br/>' +
+            '📞 Telepon/WA: ' + WA + '<br/>' +
+            '📸 Instagram <strong>@yfarch</strong> · Threads <strong>@yf_arch</strong><br/>' +
+            '🕗 Senin–Jumat 08:00–17:00 WIB<br/><br/>' +
+            'Konsultasi &amp; survei lokasi bisa dijadwalkan lewat WhatsApp.'
+          );
+        }
+        if (has('halo', 'hai', 'hello', 'pagi', 'siang', 'sore', 'malam')) {
+          return 'Halo! Saya asisten virtual YFArchitect Studio. Tanyakan soal <strong>harga paket &amp; RAB</strong>, <strong>360 View</strong>, <strong>Store/plugin EZTexture</strong>, <strong>Artikel/Jurnal</strong>, <strong>layanan</strong>, atau <strong>kontak</strong> — atau ketuk saran pertanyaan di bawah.';
         }
         return (
-          'Terima kasih! Tim <strong>YFArchitect Studio (Probolinggo)</strong> siap membantu perancangan <strong>3D Isometric Bangunan</strong>, <strong>Interior Furniture Matrix</strong>, <strong>Site Plan</strong>, hingga pelaksanaan <strong>Build</strong>.<br/><br/>' +
-          '📞 <strong>Telepon/WA:</strong> 082142424750<br/>' +
-          '📸 <strong>IG:</strong> @yfarch · <strong>Threads:</strong> @yf_arch'
+          'Maaf, itu di luar pengetahuan saya — saya asisten virtual berbasis kata kunci dari data studio (harga, layanan, 360 View, Store/plugin, jurnal, kontak).<br/><br/>' +
+          'Untuk pertanyaan itu, hubungi langsung ' + WA + ' (Senin–Jumat 08:00–17:00 WIB), atau IG <strong>@yfarch</strong> · Threads <strong>@yf_arch</strong>.'
         );
       }
 
       function handleUserChat(text) {
         if (!text.trim()) return;
-        appendChatMessage('user', text);
+        appendChatMessage('user', text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
         aiInput.value = '';
         setTimeout(function () {
           appendChatMessage('bot', generateArchitecturalAiReply(text));
