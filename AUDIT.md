@@ -189,3 +189,9 @@ Klarifikasi user atas ronde 8: maksudnya bukan distatiskan — seluruh isometric
 
 ## Ronde 23 — Hapus foto rompi/helm About (16 Des 2026)
 - Arahan user: "foto saya yang memakai rompi hapus aja". Foto hover rompi safety + helm di About dihapus: elemen img.abt-helmet (assets/about/principal-helmet-v2.webp) + 3 baris CSS hover/reduced-motion .abt-helmet dibuang dari index.html, berkas principal-helmet-v2.webp dihapus dari repo. Foto utama polo (principal-polo-v2.webp) tetap satu-satunya foto principal, tata letak tidak berubah.
+
+## Ronde 24 — Percepatan kode aktivasi pasca-bayar (17 Des 2026)
+- Keluhan user (voice): kode aktivasi terasa lama keluar setelah bayar QRIS. Diagnosis: polling checkout 3 dtk (5 dtk saat error), order JSON di Vercel Blob bisa tersaji dari cache CDN (status paid terlambat terlihat), webhook mengambil order lalu konfirmasi Sakupay berurutan.
+- Percepatan: polling 1,5 dtk menit pertama → 3 dtk → 6 dtk, cek seketika saat tab kembali fokus/terlihat (habis bayar di aplikasi bank), fetch order no-store; saveOrder Blob x-cache-control-max-age 0 + baca order cache-bust no-store; /api/order Cache-Control no-store, rekonsiliasi langsung Sakupay tetap; webhook ambil order + konfirmasi paralel.
+- Pengiriman kode: tampil di halaman + tombol Salin kode + tombol "Kirim kode ke WhatsApp saya" (dibuka pembeli sendiri, tanpa persetujuan tidak ada kiriman). Email otomatis belum ada (Resend belum terpasang) — langkah berikut bila user mau.
+- Harga uji Rp1.000 TIDAK diubah (menunggu hasil uji user).

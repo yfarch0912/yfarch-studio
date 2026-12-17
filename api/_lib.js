@@ -226,6 +226,9 @@ async function saveOrder(order) {
         'x-content-type': 'application/json',
         'x-api-version': '7',
         'x-add-random-suffix': '0',
+        // Order berubah status (pending->paid): jangan biarkan CDN Blob
+        // menyajikan salinan lama — itu membuat kode terasa terlambat.
+        'x-cache-control-max-age': '0',
       },
       body: JSON.stringify(order),
     });
@@ -248,7 +251,7 @@ async function getOrder(id) {
     const data = await list.json();
     const blob = (data.blobs || []).find((b) => b.pathname === `orders/${id}.json`);
     if (!blob) return null;
-    const res = await fetch(blob.url);
+    const res = await fetch(`${blob.url}?v=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return null;
     return res.json();
   }
@@ -264,7 +267,7 @@ async function findOrderByPaymentId(paymentId) {
     if (!list.ok) return null;
     const data = await list.json();
     for (const blob of data.blobs || []) {
-      const res = await fetch(blob.url);
+      const res = await fetch(`${blob.url}?v=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) continue;
       const order = await res.json().catch(() => null);
       if (order && order.payment_id === paymentId) return order;

@@ -224,7 +224,7 @@
       <span class="meta">Scan QRIS untuk membayar</span>
       <div class="amount" id="co-amount"></div>
       <div id="co-qrcode"></div>
-      <p class="note">Nominal sudah termasuk kode unik — bayar persis sejumlah itu.<br />Halaman ini menunggu konfirmasi otomatis, jangan ditutup.</p>
+      <p class="note">Nominal sudah termasuk kode unik — bayar persis sejumlah itu.<br />Begitu pembayaran masuk, <strong>kode aktivasi muncul otomatis di halaman ini</strong> — jangan ditutup.</p>
       <p class="note" style="margin-top:10px"><a id="co-paylink" href="#" target="_blank" rel="noopener">Atau buka halaman pembayaran →</a></p>
     </div>
     <div class="co-success" id="co-success">
@@ -642,7 +642,13 @@
       parts.push('<div class="deliver"><div class="pname">' + lic.product_name + ' — kode lisensi</div>' +
         '<div class="license">' + lic.license_key + '</div>' +
         '<p>Simpan kode ini, lalu <strong>tempel di jendela aktivasi plugin</strong> pada PC dengan Machine ID ' +
-        (data.machine_id || '') + ' — aktif permanen di PC itu.</p></div>');
+        (data.machine_id || '') + ' — aktif permanen di PC itu.</p>' +
+        '<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '<button type="button" class="cta copy-code" data-code="' + lic.license_key + '">Salin kode</button>' +
+        '<a class="cta" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+        encodeURIComponent('Kode aktivasi ' + lic.product_name + ' saya: ' + lic.license_key +
+          ' (Machine ID ' + (data.machine_id || '') + ')') +
+        '">Kirim kode ke WhatsApp saya</a></p></div>');
     });
     (data.downloads || []).forEach(function (dl) {
       parts.push('<div class="deliver"><div class="pname">' + dl.product_name + ' — unduhan digital</div>' +
@@ -652,17 +658,35 @@
       parts.push('<div class="deliver"><div class="license">' + data.license_key + '</div></div>');
     }
     document.getElementById('co-deliveries').innerHTML = parts.join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.copy-code'), function (btn) {
+      btn.addEventListener('click', function () {
+        var done = function () { btn.textContent = 'Tersalin ✓'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(btn.getAttribute('data-code')).then(done).catch(done);
+        } else done();
+      });
+    });
     document.getElementById('co-qr').style.display = 'none';
     document.getElementById('co-success').style.display = 'block';
     document.getElementById('co-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  var pollTimer = null;
+  var pollStarted = 0;
+  function pollDelay() {
+    var elapsed = Date.now() - pollStarted;
+    if (elapsed < 60000) return 1500;   // menit pertama: rapat, kode cepat muncul
+    if (elapsed < 300000) return 3000;
+    return 6000;
+  }
   function poll(orderId, tries) {
-    if (tries > 200) { showError('Konfirmasi belum masuk. Cek WhatsApp kami dengan nomor order ' + orderId + '.'); return; }
-    fetch('/api/order?id=' + encodeURIComponent(orderId))
+    if (!pollStarted) pollStarted = Date.now();
+    if (Date.now() - pollStarted > 15 * 60000) { showError('Konfirmasi belum masuk. Cek WhatsApp kami dengan nomor order ' + orderId + '.'); return; }
+    fetch('/api/order?id=' + encodeURIComponent(orderId), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.status === 'paid') {
+          activeOrderId = null;
           cart = [];
           appliedVoucher = null;
           saveCart();
@@ -678,10 +702,21 @@
           renderSummary();
           return;
         }
-        setTimeout(function () { poll(orderId, tries + 1); }, 3000);
+        pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, pollDelay());
       })
-      .catch(function () { setTimeout(function () { poll(orderId, tries + 1); }, 5000); });
+      .catch(function () { pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, 3000); });
   }
+
+  var activeOrderId = null;
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && activeOrderId) {
+      if (pollTimer) clearTimeout(pollTimer);
+      poll(activeOrderId, 0);
+    }
+  });
+  window.addEventListener('focus', function () {
+    if (activeOrderId) { if (pollTimer) clearTimeout(pollTimer); poll(activeOrderId, 0); }
+  });
 
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -723,6 +758,8 @@
         }
         document.getElementById('co-qr').style.display = 'block';
         document.getElementById('co-qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        activeOrderId = data.order_id;
+        pollStarted = 0;
         poll(data.order_id, 0);
       })
       .catch(function () {

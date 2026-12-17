@@ -23,18 +23,19 @@ async function handler(req, res) {
 
   try {
     const paymentId = event.paymentId || event.payment_id || (event.data && event.data.id);
-    let order = null;
     const reference = event.reference || (event.data && event.data.reference);
-    if (reference) order = await lib.getOrder(reference);
+    // Ambil order + konfirmasi ulang ke Sakupay PARALEL agar kode terbit
+    // secepat mungkin (payload event tidak dirinci penuh di docs; jangan
+    // percaya event saja).
+    const [orderByRef, payment] = await Promise.all([
+      reference ? lib.getOrder(reference) : Promise.resolve(null),
+      paymentId && process.env.SAKUPAY_API_KEY
+        ? lib.getPayment(paymentId) : Promise.resolve(null),
+    ]);
+    if (payment && payment.status !== 'paid') return res.status(200).end();
+    let order = orderByRef;
+    if (!order && payment && payment.reference) order = await lib.getOrder(payment.reference);
     if (!order && paymentId) order = await lib.findOrderByPaymentId(paymentId);
-
-    // Konfirmasi ulang ke Sakupay sebelum menerbitkan lisensi (payload event
-    // tidak dirinci penuh di docs; jangan percaya event saja).
-    if (paymentId && process.env.SAKUPAY_API_KEY) {
-      const payment = await lib.getPayment(paymentId);
-      if (payment.status !== 'paid') return res.status(200).end();
-      if (!order && payment.reference) order = await lib.getOrder(payment.reference);
-    }
     if (!order) {
       console.error('webhook: order tidak ditemukan untuk payment', paymentId);
       return res.status(200).end(); // 200 agar Sakupay berhenti retry; cek manual di dashboard

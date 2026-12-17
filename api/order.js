@@ -8,6 +8,7 @@ module.exports = async (req, res) => {
   const id = (req.query && req.query.id) || new URL(req.url, 'http://localhost').searchParams.get('id');
   if (!id) return res.status(400).json({ error: 'Parameter id wajib' });
 
+  if (res.setHeader) res.setHeader('Cache-Control', 'no-store');
   let order = await lib.getOrder(id);
   if (!order) return res.status(404).json({ error: 'Order tidak ditemukan' });
 
