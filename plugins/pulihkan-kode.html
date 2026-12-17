@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pulihkan Kode Aktivasi YF EZTexture · YFArchitect Studio</title>
+<meta name="description" content="Lupa kode aktivasi YF EZTexture? Masukkan email pembelian, Machine ID, dan Order ID — kode yang sama ditampilkan lagi, tanpa beli ulang." />
+<link rel="canonical" href="https://yfarchstudio.web.id/plugins/pulihkan-kode" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Pulihkan Kode Aktivasi YF EZTexture" />
+<meta property="og:description" content="Kode aktivasi hilang? Tampilkan lagi kode yang sama dengan email pembelian, Machine ID, dan Order ID." />
+<meta property="og:url" content="https://yfarchstudio.web.id/plugins/pulihkan-kode" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111111; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8E8E88; }
+  header { padding: 22px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 600; letter-spacing: -0.02em; color: #111; text-decoration: none; font-size: 16px; }
+  .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .back { font-size: 13.5px; color: #44443E; text-decoration: none; border: 1px solid #D8D8D2; border-radius: 99px; padding: 7px 16px; background: #fff; }
+  .back:hover { border-color: #111; }
+  main { padding: 36px 0 72px; }
+  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: start; }
+  h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.14; margin: 14px 0 16px; }
+  h1 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .lead { font-size: 16px; line-height: 1.65; color: #44443E; }
+  .lead strong { color: #111; }
+  .notes { margin-top: 26px; display: grid; gap: 12px; }
+  .note { background: #fff; border: 1px solid #E5E5E0; border-radius: 16px; padding: 18px 20px; font-size: 14px; line-height: 1.65; color: #44443E; }
+  .note b { color: #111; }
+  .note .meta { display: block; margin-bottom: 5px; }
+  .card { background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 28px; }
+  .card h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .card .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 20px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8E8E88; margin-bottom: 6px; }
+  .field input { width: 100%; font: inherit; font-size: 15px; padding: 13px 15px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; }
+  .field input:focus { outline: 2px solid #111; outline-offset: 1px; }
+  .field input.mono { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; text-transform: uppercase; }
+  .field .where { font-size: 12.5px; color: #767672; line-height: 1.55; margin-top: 6px; }
+  .submit { width: 100%; font: inherit; font-size: 15px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 99px; padding: 15px 28px; cursor: pointer; margin-top: 6px; }
+  .submit:hover { background: #26261F; }
+  .submit:disabled { background: #D8D8D2; color: #767672; cursor: not-allowed; }
+  .msg { display: none; font-size: 13.5px; line-height: 1.6; border-radius: 12px; padding: 13px 15px; margin-top: 14px; }
+  .msg.error { display: block; background: #FDF0EF; border: 1px solid #F0C6C2; color: #8C1D18; }
+  .result { display: none; background: #0B0B0C; color: #F6F5F0; border-radius: 18px; padding: 24px; margin-top: 18px; text-align: center; }
+  .result.show { display: block; }
+  .result .meta { color: #C2FF0A; }
+  .result .license { font-family: 'JetBrains Mono', monospace; font-size: clamp(19px, 4.6vw, 27px); letter-spacing: 0.06em; margin: 12px 0; word-break: break-all; }
+  .result p { font-size: 13.5px; line-height: 1.65; color: #D8D8D2; }
+  .copy-btn { font: inherit; font-size: 14.5px; font-weight: 600; background: #C2FF0A; color: #111; border: 1px solid #111; border-radius: 99px; padding: 12px 26px; cursor: pointer; margin-top: 14px; }
+  .copy-btn:hover { background: #D4FF4D; }
+  .help { margin-top: 18px; font-size: 13.5px; line-height: 1.65; color: #44443E; text-align: center; }
+  .help a { color: #111; font-weight: 600; }
+  footer { border-top: 1px solid #E5E5E0; padding: 28px 0 40px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+  footer span, footer a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #8E8E88; text-decoration: none; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 28px; }
+    main { padding-top: 20px; }
+    .card { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">YFArchitect Studio</a>
+    <div class="top-actions">
+      <a class="back" href="/plugins">← Store</a>
+      <a class="back" href="/plugins/yf-eztexture">YF EZTexture</a>
+      <a class="back" href="/">Beranda</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section>
+      <span class="meta">YF EZTexture · Pemulihan kode</span>
+      <h1>Lupa kode aktivasi? <em>Tampilkan lagi.</em></h1>
+      <p class="lead">Kode aktivasimu <strong>tidak berubah</strong> saat plugin diperbarui — satu kode untuk PC yang sama, aktif permanen. Kalau kodenya hilang, isi tiga data pembelianmu di samping dan <strong>kode yang sama</strong> ditampilkan lagi. Tanpa beli ulang.</p>
+      <div class="notes">
+        <div class="note"><span class="meta">Syaratnya</span>Ketiganya harus <b>persis sama</b> dengan pembelian yang sudah <b>lunas</b>: email saat checkout, Machine ID PC yang didaftarkan, dan Order ID pembelian.</div>
+        <div class="note"><span class="meta">Di mana melihatnya</span><b>Machine ID</b> tampil di jendela aktivasi plugin. <b>Order ID</b> (format <b>YFE-…</b>) tampil di halaman checkout saat pembayaran dan di panel bantuan pembayaran.</div>
+        <div class="note"><span class="meta">Penting</span>Kode hanya jalan di PC dengan Machine ID itu. Ganti PC atau Machine ID berubah? Chat WhatsApp, kami bantu pindahkan.</div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="recover-title">
+      <h2 id="recover-title">Pulihkan kode aktivasi</h2>
+      <p class="hint">Isi persis seperti saat membeli. Demi keamanan, percobaan dibatasi dan pesan gagal tidak menunjukkan data mana yang salah.</p>
+      <form id="recover-form" novalidate>
+        <div class="field">
+          <label for="email">Email pembelian</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="email@contoh.com" required />
+        </div>
+        <div class="field">
+          <label for="machine">Machine ID</label>
+          <input id="machine" name="machine_id" class="mono" type="text" autocomplete="off" placeholder="YF-XXXX-XXXX" required />
+          <p class="where">Lihat di jendela aktivasi plugin pada PC yang didaftarkan.</p>
+        </div>
+        <div class="field">
+          <label for="order">Order ID</label>
+          <input id="order" name="order_id" class="mono" type="text" autocomplete="off" placeholder="YFE-XXXXXX-XXXXXX" required />
+        </div>
+        <button class="submit" id="submit" type="submit">Tampilkan kode aktivasi →</button>
+        <div class="msg" id="msg" role="alert"></div>
+      </form>
+
+      <div class="result" id="result" aria-live="polite">
+        <span class="meta">Kode aktivasi YF EZTexture</span>
+        <div class="license" id="license"></div>
+        <p id="result-note">Tempel kode ini di jendela aktivasi plugin, lalu klik Aktifkan. Kode hanya jalan di PC dengan Machine ID tersebut — simpan baik-baik.</p>
+        <button class="copy-btn" id="copy" type="button">Salin kode</button>
+      </div>
+
+      <p class="help">Data tidak cocok atau Order ID hilang?<br />
+        <a href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20memulihkan%20kode%20aktivasi%20YF%20EZTexture." target="_blank" rel="noopener">Chat WhatsApp kami →</a>
+      </p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 YFARCHITECT STUDIO — PROBOLINGGO, JAWA TIMUR</span>
+    <a href="/plugins">← KEMBALI KE STORE</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('recover-form');
+  var email = document.getElementById('email');
+  var machine = document.getElementById('machine');
+  var order = document.getElementById('order');
+  var submit = document.getElementById('submit');
+  var msg = document.getElementById('msg');
+  var result = document.getElementById('result');
+  var license = document.getElementById('license');
+  var copyBtn = document.getElementById('copy');
+
+  // Datang dari dialog aktivasi plugin: Machine ID (dan Order ID bila ada)
+  // terisi otomatis — email tetap diisi pembeli sendiri.
+  var params = new URLSearchParams(window.location.search);
+  var machineParam = (params.get('machine') || '').toUpperCase().trim();
+  var orderParam = (params.get('order') || '').toUpperCase().trim();
+  if (/^YF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(machineParam)) machine.value = machineParam;
+  if (/^YFE-[A-Z0-9]+-[A-Z0-9]+$/.test(orderParam)) order.value = orderParam;
+
+  function showError(text) {
+    msg.textContent = text;
+    msg.className = 'msg error';
+  }
+  function clearError() {
+    msg.textContent = '';
+    msg.className = 'msg';
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    clearError();
+    result.className = 'result';
+    var payload = {
+      email: email.value.trim(),
+      machine_id: machine.value.trim().toUpperCase(),
+      order_id: order.value.trim().toUpperCase()
+    };
+    if (!payload.email || !payload.machine_id || !payload.order_id) {
+      showError('Lengkapi email pembelian, Machine ID, dan Order ID dulu.');
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = 'Memeriksa…';
+    fetch('/api/recover-license', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { status: res.status, data: data };
+      });
+    }).then(function (out) {
+      if (out.status === 200 && out.data.license_key) {
+        license.textContent = out.data.license_key;
+        result.className = 'result show';
+        copyBtn.textContent = 'Salin kode';
+        result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        showError(out.data.error || 'Data tidak cocok dengan pembelian yang sudah lunas. Periksa lagi ketiganya.');
+      }
+    }).catch(function () {
+      showError('Koneksi gagal. Coba lagi sebentar, atau hubungi kami via WhatsApp.');
+    }).finally(function () {
+      submit.disabled = false;
+      submit.textContent = 'Tampilkan kode aktivasi →';
+    });
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = license.textContent.trim();
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = 'Tersalin ✓';
+      setTimeout(function () { copyBtn.textContent = 'Salin kode'; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+})();
+</script>
+</body>
+</html>

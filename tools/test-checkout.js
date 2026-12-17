@@ -14,6 +14,7 @@ const checkout = require('../api/checkout');
 const voucherHandler = require('../api/voucher');
 const webhook = require('../api/webhook-sakupay');
 const orderHandler = require('../api/order');
+const recoverHandler = require('../api/recover-license');
 
 let passed = 0;
 function ok(name, cond) {
@@ -305,6 +306,70 @@ let lastOrderId;
   res = mockRes();
   await webhook(whReq(rawBody, sig, ts), res);
   ok('webhook duplikat idempoten', res.statusCode === 200);
+
+  // --- pemulihan kode aktivasi: tiga field persis + order lunas ---
+  const recoverReq = (body, ip) => ({
+    method: 'POST', body,
+    headers: { 'x-forwarded-for': ip || '203.0.113.10' },
+  });
+  recoverHandler._resetAttempts();
+  res = mockRes();
+  await recoverHandler(recoverReq({
+    email: 'Budi@Example.com', machine_id: 'yf-abcd-1234', order_id: lastOrderId.toLowerCase(),
+  }), res);
+  ok('pulihkan: cocok -> kode sama persis dengan penerbitan awal',
+    res.statusCode === 200 && res.body.license_key === '3982-A423-C4D0-60DA'
+    && res.body.machine_id === 'YF-ABCD-1234' && !('email' in res.body) && !('name' in res.body));
+
+  // salah satu field / order tak ada: pesan generik yang sama persis
+  const genericMsgs = [];
+  for (const bad of [
+    { email: 'lain@example.com', machine_id: 'YF-ABCD-1234', order_id: lastOrderId },
+    { email: 'budi@example.com', machine_id: 'YF-WXYZ-9999', order_id: lastOrderId },
+    { email: 'budi@example.com', machine_id: 'YF-ABCD-1234', order_id: 'YFE-TIDAKADA-000000' },
+    { email: 'bukan-email', machine_id: 'SALAH', order_id: 'SALAH' },
+  ]) {
+    res = mockRes();
+    await recoverHandler(recoverReq(bad), res);
+    assert(res.statusCode === 400 && !res.body.license_key, 'pulihkan salah harus 400 tanpa kode');
+    genericMsgs.push(res.body.error);
+  }
+  ok('pulihkan: salah email/Machine ID/Order ID/format -> pesan generik sama, tanpa bocoran field',
+    genericMsgs.every((m) => m === genericMsgs[0])
+    && !/email.*salah|machine.*salah|order.*tidak ditemukan/i.test(genericMsgs[0]));
+
+  // order belum lunas -> ditolak generik walau tiga field cocok
+  await lib.saveOrder({
+    id: 'YFE-TEST-PENDING1', status: 'pending', email: 'siti@example.com',
+    machine_id: 'YF-ABCD-1234', items: [{ id: 'yf-eztexture', type: 'license' }],
+    amount: 1000,
+  });
+  res = mockRes();
+  await recoverHandler(recoverReq({
+    email: 'siti@example.com', machine_id: 'YF-ABCD-1234', order_id: 'YFE-TEST-PENDING1',
+  }), res);
+  ok('pulihkan: order belum lunas ditolak generik',
+    res.statusCode === 400 && res.body.error === genericMsgs[0] && !res.body.license_key);
+
+  // rate-limit: 5 percobaan per IP+Order ID, ke-6 ditolak 429
+  recoverHandler._resetAttempts();
+  for (let i = 0; i < recoverHandler._limits.MAX_PER_ORDER; i += 1) {
+    res = mockRes();
+    await recoverHandler(recoverReq({
+      email: 'tebak@example.com', machine_id: 'YF-ABCD-1234', order_id: lastOrderId,
+    }, '203.0.113.99'), res);
+    assert(res.statusCode === 400, 'percobaan dalam batas harus 400');
+  }
+  res = mockRes();
+  await recoverHandler(recoverReq({
+    email: 'budi@example.com', machine_id: 'YF-ABCD-1234', order_id: lastOrderId,
+  }, '203.0.113.99'), res);
+  ok('pulihkan: rate-limit percobaan ke-6 -> 429 tanpa kode',
+    res.statusCode === 429 && !res.body.license_key);
+  recoverHandler._resetAttempts();
+  res = mockRes();
+  await recoverHandler({ method: 'GET', headers: {} }, res);
+  ok('pulihkan: GET ditolak 405', res.statusCode === 405);
 
   // pengaman live: kunci live tanpa secret/blob -> 503, tagihan tidak dibuat.
   // Harga final dari katalog, jadi PRICE_IDR tidak lagi disyaratkan.

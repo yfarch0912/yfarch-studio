@@ -330,7 +330,77 @@ function load(headStatus, url) {
   ok('detail: tautan balik Store + menu konsisten',
     [...ddoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/plugins')
     && [...ddoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/360'));
+  ok('detail: tautan lupa kode ke halaman pemulihan',
+    [...ddoc.querySelectorAll('a')].some((a) =>
+      a.getAttribute('href') === '/plugins/pulihkan-kode'));
   ddom.window.close();
+
+  // --- tautan pemulihan di Store + halaman pemulihan kode ---
+  ok('store: tautan lupa kode ke halaman pemulihan',
+    html.includes('href="/plugins/pulihkan-kode"'));
+  const recover = fs.readFileSync(
+    path.join(__dirname, '..', 'plugins', 'pulihkan-kode.html'), 'utf8');
+  let copied = '';
+  const rdom = new JSDOM(recover, {
+    url: 'https://yfarchstudio.web.id/plugins/pulihkan-kode?machine=YF-ABCD-1234',
+    runScripts: 'dangerously',
+    beforeParse(window) {
+      window.fetch = (url, opts = {}) => {
+        assert(String(url).includes('/api/recover-license'), 'fetch pemulihan');
+        const body = JSON.parse(opts.body || '{}');
+        if (body.email === 'budi@example.com'
+          && body.machine_id === 'YF-ABCD-1234'
+          && body.order_id === 'YFE-TEST-123456') {
+          return Promise.resolve({
+            status: 200, ok: true,
+            json: () => Promise.resolve({
+              ok: true, license_key: 'AAAA-BBBB-CCCC-DDDD',
+              machine_id: 'YF-ABCD-1234',
+            }),
+          });
+        }
+        return Promise.resolve({
+          status: 400, ok: false,
+          json: () => Promise.resolve({ error: 'Data tidak cocok dengan pembelian yang sudah lunas.' }),
+        });
+      };
+      Object.defineProperty(window.navigator, 'clipboard', {
+        value: { writeText: (t) => { copied = t; return Promise.resolve(); } },
+      });
+      window.HTMLElement.prototype.scrollIntoView = function () {};
+    },
+  });
+  const rdoc = rdom.window.document;
+  ok('pulihkan: judul + tiga field + canonical',
+    rdoc.querySelector('h1').textContent.includes('Lupa kode aktivasi')
+    && !!rdoc.getElementById('email') && !!rdoc.getElementById('machine')
+    && !!rdoc.getElementById('order')
+    && rdoc.querySelector('link[rel="canonical"]').getAttribute('href')
+      === 'https://yfarchstudio.web.id/plugins/pulihkan-kode');
+  ok('pulihkan: Machine ID dari dialog plugin terisi otomatis',
+    rdoc.getElementById('machine').value === 'YF-ABCD-1234');
+  rdoc.getElementById('email').value = 'salah@example.com';
+  rdoc.getElementById('order').value = 'YFE-TEST-123456';
+  rdoc.getElementById('recover-form')
+    .dispatchEvent(new rdom.window.Event('submit', { bubbles: true, cancelable: true }));
+  await tick();
+  ok('pulihkan: data salah -> pesan generik, kode tidak tampil',
+    rdoc.getElementById('msg').textContent.includes('tidak cocok')
+    && !rdoc.getElementById('result').className.includes('show'));
+  rdoc.getElementById('email').value = 'budi@example.com';
+  rdoc.getElementById('recover-form')
+    .dispatchEvent(new rdom.window.Event('submit', { bubbles: true, cancelable: true }));
+  await tick();
+  ok('pulihkan: cocok -> kode tampil + petunjuk tempel di plugin',
+    rdoc.getElementById('result').className.includes('show')
+    && rdoc.getElementById('license').textContent === 'AAAA-BBBB-CCCC-DDDD'
+    && rdoc.getElementById('result-note').textContent.includes('jendela aktivasi plugin'));
+  rdoc.getElementById('copy').click();
+  await tick();
+  ok('pulihkan: tombol salin menyalin kode',
+    copied === 'AAAA-BBBB-CCCC-DDDD'
+    && rdoc.getElementById('copy').textContent.includes('Tersalin'));
+  rdom.window.close();
 
   console.log(`\nSEMUA LULUS (${passed} pemeriksaan)`);
 })().catch((err) => {
