@@ -258,23 +258,49 @@ async function getOrder(id) {
   return readLocalOrders()[id] || null;
 }
 
-async function findOrderByPaymentId(paymentId) {
+async function listOrders() {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (token) {
     const list = await fetch(`${BLOB_API}?prefix=${encodeURIComponent('orders/')}`, {
       headers: { authorization: `Bearer ${token}`, 'x-api-version': '7' },
     });
-    if (!list.ok) return null;
+    if (!list.ok) return [];
     const data = await list.json();
+    const orders = [];
     for (const blob of data.blobs || []) {
       const res = await fetch(`${blob.url}?v=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) continue;
       const order = await res.json().catch(() => null);
-      if (order && order.payment_id === paymentId) return order;
+      if (order) orders.push(order);
     }
-    return null;
+    return orders;
   }
-  return Object.values(readLocalOrders()).find((o) => o.payment_id === paymentId) || null;
+  return Object.values(readLocalOrders());
+}
+
+async function findOrderByPaymentId(paymentId) {
+  return (await listOrders()).find((o) => o.payment_id === paymentId) || null;
+}
+
+// Cegah pembayaran ganda: keranjang+Machine ID yang sama memakai ulang
+// tagihan pending yang belum kedaluwarsa; bila sudah lunas, order lunas
+// itu yang dikembalikan (kode sama, tidak ada tagihan kedua).
+async function findReusableOrder(machineId, email, itemIds, amount, now = Date.now()) {
+  const key = [...itemIds].sort().join(',');
+  const orders = await listOrders();
+  const same = orders.filter((o) => {
+    const ids = orderItems(o).map((i) => i.id).sort().join(',');
+    if (ids !== key) return false;
+    if (machineId) return o.machine_id === machineId;
+    return String(o.email || '').toLowerCase() === String(email || '').toLowerCase();
+  });
+  const paid = same.find((o) => o.status === 'paid');
+  if (paid) return { order: paid, kind: 'paid' };
+  const pending = same.find((o) => o.status === 'pending' && o.payment_url
+    && o.amount === amount
+    && (!o.expires_at || new Date(o.expires_at).getTime() > now));
+  if (pending) return { order: pending, kind: 'pending' };
+  return null;
 }
 
 // ---------- Sakupay API ----------
@@ -394,6 +420,8 @@ module.exports = {
   saveOrder,
   getOrder,
   findOrderByPaymentId,
+  listOrders,
+  findReusableOrder,
   createPayment,
   getPayment,
   finalizePaid,

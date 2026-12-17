@@ -748,7 +748,9 @@
           return;
         }
         var data = res.data;
-        submitBtn.textContent = 'Menunggu pembayaran…';
+        submitBtn.disabled = true;
+        submitBtn.textContent = data.already_paid ? 'Sudah lunas ✓' : 'Menunggu pembayaran…';
+        if (data.warning) showError(data.warning);
         document.getElementById('co-amount').textContent = rupiah(data.payable_amount);
         document.getElementById('co-paylink').href = data.payment_url;
         var qrBox = document.getElementById('co-qrcode');

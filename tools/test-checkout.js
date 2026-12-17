@@ -162,8 +162,9 @@ let lastOrderId;
     name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
     items: [{ id: 'yf-eztexture', price_idr: 1 }],
   } }, res);
-  ok('checkout keranjang harga klien diabaikan',
-    res.statusCode === 201 && res.body.amount === 1000 && res.body.payable_amount === 1000 + 37);
+  ok('checkout keranjang harga klien diabaikan + tagihan aktif dipakai ulang (anti bayar ganda)',
+    res.statusCode === 200 && res.body.reused === true && res.body.order_id === lastOrderId
+    && res.body.amount === 1000 && res.body.payable_amount === 1000 + 37 && !!res.body.warning);
   // item lisensi tanpa Machine ID -> 400
   res = mockRes();
   await checkout({ method: 'POST', body: {
@@ -323,7 +324,7 @@ let lastOrderId;
   // tanpa API key -> checkout 503 rapi
   delete process.env.SAKUPAY_API_KEY;
   res = mockRes();
-  await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234' } }, res);
+  await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'YF-WXYZ-9999' } }, res);
   ok('tanpa API key 503', res.statusCode === 503);
 
   console.log(`\nSEMUA LULUS (${passed} pemeriksaan)`);

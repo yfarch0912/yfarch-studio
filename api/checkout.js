@@ -49,6 +49,31 @@ module.exports = async (req, res) => {
       return res.status(503).json({ error: 'Pembayaran QRIS belum aktif. Silakan beli via WhatsApp.' });
     }
 
+    // Satu tagihan aktif per keranjang/Machine ID — cegah bayar ganda.
+    const reusable = await lib.findReusableOrder(
+      machineId || null, email, resolved.items.map((i) => i.id), voucher.total,
+    ).catch(() => null);
+    if (reusable) {
+      const o = reusable.order;
+      return res.status(200).json({
+        order_id: o.id,
+        items: lib.orderItems(o),
+        subtotal: o.subtotal != null ? o.subtotal : o.amount,
+        voucher_code: o.voucher_code || null,
+        voucher_discount: o.voucher_discount || 0,
+        amount: o.amount,
+        payment_url: o.payment_url,
+        qr_string: o.qr_string || null,
+        payable_amount: o.payable_amount,
+        expires_at: o.expires_at,
+        reused: true,
+        already_paid: reusable.kind === 'paid',
+        warning: reusable.kind === 'paid'
+          ? 'Pembelian ini sudah lunas sebelumnya — kode aktivasi yang sama ditampilkan, jangan bayar lagi.'
+          : 'Kamu masih punya tagihan aktif untuk pembelian ini. Pakai tagihan ini saja, jangan bayar dua kali.',
+      });
+    }
+
     const order = {
       id: lib.newOrderId(),
       items: resolved.items,
@@ -71,6 +96,7 @@ module.exports = async (req, res) => {
     order.payment_url = payment.payment_url;
     order.payable_amount = payment.payable_amount;
     order.expires_at = payment.expires_at;
+    order.qr_string = payment.qr_string || null;
     await lib.saveOrder(order);
 
     return res.status(201).json({
