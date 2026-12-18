@@ -1,3 +1,6 @@
+// GET  /api/checkout  -> harga EZTexture yang sedang berlaku (promo
+//   Rp69.000 selama kuota 20 pembeli pertama terbayar belum habis,
+//   sesudah itu reguler Rp99.000) untuk tampilan Store/detail.
 // POST /api/checkout  { name, email, machine_id?, items: [{ id }], voucher_code? }
 // Checkout keranjang marketplace Store: harga SELALU dari katalog server
 // (api/_lib.js), harga kiriman klien diabaikan. Machine ID wajib hanya
@@ -7,6 +10,22 @@
 const lib = require('./_lib');
 
 module.exports = async (req, res) => {
+  if (req.method === 'GET') {
+    if (res.setHeader) res.setHeader('Cache-Control', 'no-store');
+    try {
+      const pricing = await lib.ezTexturePricing();
+      return res.status(200).json({
+        product: pricing.product,
+        price_idr: pricing.price_idr,
+        price_was_idr: pricing.price_was_idr,
+        promo_active: pricing.promo_active,
+        promo_quota: pricing.promo_quota,
+      });
+    } catch (err) {
+      console.error('pricing error:', err.message);
+      return res.status(503).json({ error: 'Harga sedang tidak bisa diverifikasi. Coba lagi sebentar.' });
+    }
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method tidak diizinkan' });
   try {
     const { name, email, machine_id, items, voucher_code } = await lib.readJsonBody(req);
@@ -16,9 +35,24 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: 'Email tidak valid' });
     }
 
-    const resolved = lib.resolveItems(
-      Array.isArray(items) && items.length ? items : [{ id: lib.PRODUCT.id }],
-    );
+    const itemsInput = Array.isArray(items) && items.length ? items : [{ id: lib.PRODUCT.id }];
+    // Harga EZTexture yang berlaku ditentukan server dari kuota promo
+    // terbayar di Blob. Bila kuota tidak bisa diverifikasi, tolak
+    // membuat tagihan (jangan menebak harga promo/reguler).
+    let pricing = null;
+    let catalog;
+    if (itemsInput.some((entry) => String((entry && entry.id) || entry || '').trim() === lib.PRODUCT.id)) {
+      try {
+        pricing = await lib.ezTexturePricing();
+      } catch (err) {
+        console.error('pricing error:', err.message);
+        return res.status(503).json({
+          error: 'Harga promo sedang tidak bisa diverifikasi. Coba lagi sebentar, atau beli via WhatsApp.',
+        });
+      }
+      catalog = lib.catalogWithEzTexturePrice(pricing.price_idr);
+    }
+    const resolved = lib.resolveItems(itemsInput, catalog);
     if (resolved.error) return res.status(400).json({ error: resolved.error });
     if (resolved.needsMachineId && !lib.validMachineId(machineId)) {
       return res.status(400).json({
@@ -62,6 +96,8 @@ module.exports = async (req, res) => {
         voucher_code: o.voucher_code || null,
         voucher_discount: o.voucher_discount || 0,
         amount: o.amount,
+        promo_active: lib.orderItems(o).some((i) => i.id === lib.PRODUCT.id
+          && Number(i.price_idr) === lib.EZTEXTURE_PROMO_PRICE_IDR),
         payment_url: o.payment_url,
         qr_string: o.qr_string || null,
         payable_amount: o.payable_amount,
@@ -84,6 +120,7 @@ module.exports = async (req, res) => {
       email: String(email).trim(),
       machine_id: machineId || null,
       subtotal: resolved.total,
+      promo_active: !!(pricing && pricing.promo_active),
       voucher_code: voucher.voucher ? voucher.voucher.code : null,
       voucher_discount: voucher.discount,
       amount: voucher.total,
@@ -106,6 +143,7 @@ module.exports = async (req, res) => {
       voucher_code: order.voucher_code,
       voucher_discount: order.voucher_discount,
       amount: order.amount,
+      promo_active: order.promo_active,
       payment_url: payment.payment_url,
       qr_string: payment.qr_string || null,
       payable_amount: payment.payable_amount,

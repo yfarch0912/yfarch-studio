@@ -24,17 +24,26 @@ const CATEGORIES = [
 // dipercaya soal harga). Cara menambah produk: docs/STORE-PRODUK.md.
 // type 'license'  = kode aktivasi terikat Machine ID (plugin).
 // type 'download' = tautan unduh file setelah lunas.
-// Harga jual final keputusan user 16 Des 2026: YF EZTexture Rp99.000
-// (diskon dari Rp150.000, hemat 34%). SEMENTARA Rp1.000 untuk uji
-// pembayaran QRIS live — kembalikan ke 99000 setelah uji berhasil. Kategori lain belum ada produk dari user —
+// Harga YF EZTexture (keputusan user 18 Des 2026): PROMO Rp69.000 khusus
+// 20 pembeli pertama yang TERBAYAR (coret Rp150.000, hemat 54%),
+// menggantikan harga uji Rp1.000. Sesudah 20 order promo terbayar di
+// Blob, harga server otomatis kembali ke harga reguler Rp99.000
+// (coret Rp150.000, hemat 34%) — lihat ezTexturePricing() di bawah.
+// Order uji lama Rp1.000 TIDAK ikut terhitung kuota (harga itemnya bukan
+// harga promo). Kategori lain belum ada produk dari user —
 // jangan mengarang produk/harga.
+const EZTEXTURE_PROMO_PRICE_IDR = 69000;
+const EZTEXTURE_REGULAR_PRICE_IDR = 99000;
+const EZTEXTURE_PROMO_QUOTA = 20;
 const PRODUCTS = {
   'yf-eztexture': {
     id: 'yf-eztexture',
     name: 'YF EZTexture',
     category: 'plugins',
     type: 'license',
-    price_idr: 1000, // HARGA UJI pembayaran sementara (16 Des 2026) — kembalikan 99000 setelah uji beli berhasil
+    price_idr: EZTEXTURE_PROMO_PRICE_IDR, // promo 20 pembeli pertama terbayar
+    regular_price_idr: EZTEXTURE_REGULAR_PRICE_IDR, // sesudah kuota promo habis
+    promo_quota: EZTEXTURE_PROMO_QUOTA,
     price_was_idr: 150000,
     download_file: 'downloads/YF-EZTexture.rbz',
   },
@@ -258,24 +267,82 @@ async function getOrder(id) {
   return readLocalOrders()[id] || null;
 }
 
-async function listOrders() {
+async function listOrdersInternal(strict) {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (token) {
-    const list = await fetch(`${BLOB_API}?prefix=${encodeURIComponent('orders/')}`, {
-      headers: { authorization: `Bearer ${token}`, 'x-api-version': '7' },
-    });
-    if (!list.ok) return [];
-    const data = await list.json();
+    const blobs = [];
+    let cursor = null;
+    do {
+      const qs = `prefix=${encodeURIComponent('orders/')}`
+        + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : '');
+      const list = await fetch(`${BLOB_API}?${qs}`, {
+        headers: { authorization: `Bearer ${token}`, 'x-api-version': '7' },
+      });
+      if (!list.ok) {
+        if (strict) throw new Error(`Blob list gagal: HTTP ${list.status}`);
+        return [];
+      }
+      const data = await list.json();
+      blobs.push(...(data.blobs || []));
+      cursor = data.hasMore ? data.cursor : null;
+    } while (cursor);
     const orders = [];
-    for (const blob of data.blobs || []) {
+    for (const blob of blobs) {
       const res = await fetch(`${blob.url}?v=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        if (strict) throw new Error(`Blob order gagal dibaca: HTTP ${res.status}`);
+        continue;
+      }
       const order = await res.json().catch(() => null);
+      if (!order && strict) throw new Error('Blob order tidak bisa diurai');
       if (order) orders.push(order);
     }
     return orders;
   }
   return Object.values(readLocalOrders());
+}
+
+async function listOrders() {
+  return listOrdersInternal(false);
+}
+
+// ---------- harga promo EZTexture (kuota 20 pembeli pertama) ----------
+// Kuota dihitung dari order TERBAYAR yang item EZTexture-nya berharga
+// promo Rp69.000. Order uji lama Rp1.000 tidak terhitung; order promo
+// bervoucher tetap terhitung (harga item sebelum voucher Rp69.000).
+// Pembacaan Blob bersifat strict: bila daftar order tidak bisa dibaca
+// utuh, fungsi ini melempar error dan checkout menolak membuat tagihan
+// daripada menjual promo melewati kuota tanpa bisa memverifikasi.
+function countPromoPaidOrders(orders) {
+  return (orders || []).filter((order) => order
+    && order.status === 'paid'
+    && orderItems(order).some((item) => item.id === PRODUCT.id
+      && Number(item.price_idr) === EZTEXTURE_PROMO_PRICE_IDR)).length;
+}
+
+function pricingFromOrders(orders) {
+  const promoPaid = countPromoPaidOrders(orders);
+  const promoActive = promoPaid < EZTEXTURE_PROMO_QUOTA;
+  return {
+    product: PRODUCT.id,
+    price_idr: promoActive ? EZTEXTURE_PROMO_PRICE_IDR : EZTEXTURE_REGULAR_PRICE_IDR,
+    price_was_idr: PRODUCT.price_was_idr,
+    promo_active: promoActive,
+    promo_quota: EZTEXTURE_PROMO_QUOTA,
+    promo_paid_count: promoPaid,
+  };
+}
+
+async function ezTexturePricing() {
+  return pricingFromOrders(await listOrdersInternal(true));
+}
+
+// Katalog dengan harga EZTexture yang sedang berlaku (promo/reguler).
+function catalogWithEzTexturePrice(priceIdr) {
+  return {
+    ...PRODUCTS,
+    [PRODUCT.id]: { ...PRODUCT, price_idr: priceIdr },
+  };
 }
 
 async function findOrderByPaymentId(paymentId) {
@@ -407,6 +474,13 @@ module.exports = {
   CATEGORIES,
   PRODUCTS,
   PRODUCT,
+  EZTEXTURE_PROMO_PRICE_IDR,
+  EZTEXTURE_REGULAR_PRICE_IDR,
+  EZTEXTURE_PROMO_QUOTA,
+  countPromoPaidOrders,
+  pricingFromOrders,
+  ezTexturePricing,
+  catalogWithEzTexturePrice,
   VOUCHERS,
   normalizeVoucherCode,
   resolveVoucher,

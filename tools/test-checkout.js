@@ -39,8 +39,24 @@ function mockRes() {
 ok('license vector cocok Python', lib.licenseKey('YF-ABCD-1234', 'test-secret') === '3982-A423-C4D0-60DA');
 ok('license normalisasi format', lib.licenseKey('yf abcd 1234', 'test-secret') === '3982-A423-C4D0-60DA');
 ok('license beda machine beda kode', lib.licenseKey('YF-ABCD-1235', 'test-secret') !== '3982-A423-C4D0-60DA');
-ok('katalog EZTexture harga uji Rp1.000 (final 99rb coret 150rb)',
-  lib.PRODUCT.id === 'yf-eztexture' && lib.PRODUCT.price_idr === 1000 && lib.PRODUCT.price_was_idr === 150000);
+ok('katalog EZTexture promo Rp69.000/20 pertama (reguler 99rb coret 150rb)',
+  lib.PRODUCT.id === 'yf-eztexture' && lib.PRODUCT.price_idr === 69000
+  && lib.PRODUCT.regular_price_idr === 99000 && lib.PRODUCT.promo_quota === 20
+  && lib.PRODUCT.price_was_idr === 150000);
+// kuota promo: order uji lama Rp1.000 tidak terhitung, 20 terbayar promo -> reguler
+const promoOrder = (price, status) => ({
+  status: status || 'paid',
+  items: [{ id: 'yf-eztexture', type: 'license', price_idr: price }],
+});
+ok('kuota: order uji Rp1.000 + pending promo tidak terhitung',
+  lib.countPromoPaidOrders([promoOrder(1000), promoOrder(69000, 'pending')]) === 0);
+ok('kuota: 19 terbayar promo masih promo Rp69.000',
+  lib.pricingFromOrders(Array.from({ length: 19 }, () => promoOrder(69000))).price_idr === 69000);
+const pricingHabis = lib.pricingFromOrders(
+  [...Array.from({ length: 20 }, () => promoOrder(69000)), promoOrder(1000)]);
+ok('kuota: 20 terbayar promo -> harga reguler Rp99.000 otomatis',
+  pricingHabis.price_idr === 99000 && pricingHabis.promo_active === false
+  && pricingHabis.promo_paid_count === 20);
 ok('validMachineId', lib.validMachineId('YF-ABCD-1234') && !lib.validMachineId('ABCD-1234'));
 ok('kategori marketplace 6', lib.CATEGORIES.length === 6
   && lib.CATEGORIES.map((c) => c.name).join('|') === 'Plugins|Landing Page|Aset 3D|Tekstur|Blok CAD (DWG)|Template RAB');
@@ -64,7 +80,7 @@ const mixed = lib.resolveItems(
   fixtureCatalog,
 );
 ok('keranjang multi-item total dari katalog server (harga klien diabaikan, duplikat digabung)',
-  mixed.total === 26000 && mixed.items.length === 2 && mixed.needsMachineId === true);
+  mixed.total === 94000 && mixed.items.length === 2 && mixed.needsMachineId === true);
 const downloadOnly = lib.resolveItems([{ id: 'fixture-unduhan' }], fixtureCatalog);
 ok('keranjang unduhan saja tidak butuh Machine ID',
   downloadOnly.total === 25000 && downloadOnly.needsMachineId === false);
@@ -148,8 +164,16 @@ let lastOrderId;
   let res = mockRes();
   await checkout({ method: 'POST', body: { name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234' } }, res);
   ok('checkout 201', res.statusCode === 201);
-  ok('checkout ada qr + payable 1000+kode unik', res.body.qr_string && res.body.payable_amount === 1000 + 37);
+  ok('checkout ada qr + payable promo 69000+kode unik', res.body.qr_string
+    && res.body.amount === 69000 && res.body.promo_active === true
+    && res.body.payable_amount === 69000 + 37);
   lastOrderId = res.body.order_id;
+  res = mockRes();
+  await checkout({ method: 'GET' }, res);
+  ok('GET harga berlaku: promo Rp69.000 aktif, kuota 20',
+    res.statusCode === 200 && res.body.price_idr === 69000
+    && res.body.price_was_idr === 150000 && res.body.promo_active === true
+    && res.body.promo_quota === 20 && !('promo_paid_count' in res.body));
 
   // checkout validasi
   res = mockRes();
@@ -167,7 +191,7 @@ let lastOrderId;
   } }, res);
   ok('checkout keranjang harga klien diabaikan + tagihan aktif dipakai ulang (anti bayar ganda)',
     res.statusCode === 200 && res.body.reused === true && res.body.order_id === lastOrderId
-    && res.body.amount === 1000 && res.body.payable_amount === 1000 + 37 && !!res.body.warning);
+    && res.body.amount === 69000 && res.body.payable_amount === 69000 + 37 && !!res.body.warning);
   // item lisensi tanpa Machine ID -> 400
   res = mockRes();
   await checkout({ method: 'POST', body: {
@@ -191,7 +215,7 @@ let lastOrderId;
     } }, res);
     ok('endpoint voucher valid: subtotal/potongan/total dari server',
       res.statusCode === 200 && res.body.valid === true
-      && res.body.subtotal === 1000 && res.body.discount === 100 && res.body.total === 900);
+      && res.body.subtotal === 69000 && res.body.discount === 6900 && res.body.total === 62100);
     res = mockRes();
     await voucherHandler({ method: 'POST', body: {
       code: 'NGARANG', items: [{ id: 'yf-eztexture' }],
@@ -209,14 +233,14 @@ let lastOrderId;
       name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
       items: [{ id: 'yf-eztexture' }], voucher_code: 'UJI10',
     } }, res);
-    ok('checkout voucher persen: amount 900, payable +kode unik',
-      res.statusCode === 201 && res.body.subtotal === 1000
-      && res.body.voucher_code === 'UJI10' && res.body.voucher_discount === 100
-      && res.body.amount === 900 && res.body.payable_amount === 900 + 37);
+    ok('checkout voucher persen: amount 62100, payable +kode unik',
+      res.statusCode === 201 && res.body.subtotal === 69000
+      && res.body.voucher_code === 'UJI10' && res.body.voucher_discount === 6900
+      && res.body.amount === 62100 && res.body.payable_amount === 62100 + 37);
     const voucherOrder = await lib.getOrder(res.body.order_id);
     ok('order menyimpan voucher + potongan + total akhir',
-      voucherOrder.voucher_code === 'UJI10' && voucherOrder.voucher_discount === 100
-      && voucherOrder.subtotal === 1000 && voucherOrder.amount === 900);
+      voucherOrder.voucher_code === 'UJI10' && voucherOrder.voucher_discount === 6900
+      && voucherOrder.subtotal === 69000 && voucherOrder.amount === 62100);
 
     // checkout voucher nominal
     res = mockRes();
@@ -224,8 +248,8 @@ let lastOrderId;
       name: 'Budi', email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
       items: [{ id: 'yf-eztexture' }], voucher_code: 'UJI1RB',
     } }, res);
-    ok('checkout voucher nominal: amount 500 (harga uji 1000 - 500)',
-      res.statusCode === 201 && res.body.amount === 500 && res.body.voucher_discount === 500);
+    ok('checkout voucher nominal: amount 68500 (promo 69000 - 500)',
+      res.statusCode === 201 && res.body.amount === 68500 && res.body.voucher_discount === 500);
 
     // voucher salah/kedaluwarsa/minimal -> 400, tagihan tidak dibuat
     for (const bad of ['NGARANG', 'UJIKEDALUWARSA', 'UJIMIN', 'UJIMATI']) {
@@ -344,7 +368,7 @@ let lastOrderId;
   await lib.saveOrder({
     id: 'YFE-TEST-PENDING1', status: 'pending', email: 'siti@example.com',
     machine_id: 'YF-ABCD-1234', items: [{ id: 'yf-eztexture', type: 'license' }],
-    amount: 1000,
+    amount: 69000,
   });
   res = mockRes();
   await recoverHandler(recoverReq({
@@ -454,6 +478,29 @@ let lastOrderId;
   ok('admin: logout menghapus cookie sesi',
     res.statusCode === 200 && String(res.headers['set-cookie'] || '').includes('Max-Age=0'));
   delete process.env.STORE_ADMIN_KEY;
+
+  // kuota promo habis (20 order promo terbayar di store) -> checkout
+  // berikutnya menagih harga reguler Rp99.000, bukan promo lagi.
+  for (let i = 0; i < 20; i += 1) {
+    await lib.saveOrder({
+      id: 'YFE-TEST-PROMO-' + i, status: 'paid', email: 'promo' + i + '@example.com',
+      machine_id: 'YF-PROM-' + String(i).padStart(4, '0'),
+      items: [{ id: 'yf-eztexture', type: 'license', price_idr: 69000 }],
+      subtotal: 69000, amount: 69000,
+    });
+  }
+  res = mockRes();
+  await checkout({ method: 'GET' }, res);
+  ok('kuota habis: GET harga reguler Rp99.000, promo nonaktif',
+    res.statusCode === 200 && res.body.price_idr === 99000 && res.body.promo_active === false);
+  res = mockRes();
+  await checkout({ method: 'POST', body: {
+    name: 'Sari', email: 'sari@example.com', machine_id: 'YF-WXYZ-9998',
+    items: [{ id: 'yf-eztexture' }],
+  } }, res);
+  ok('kuota habis: checkout menagih Rp99.000',
+    res.statusCode === 201 && res.body.amount === 99000 && res.body.promo_active === false
+    && res.body.payable_amount === 99000 + 37);
 
   // pengaman live: kunci live tanpa secret/blob -> 503, tagihan tidak dibuat.
   // Harga final dari katalog, jadi PRICE_IDR tidak lagi disyaratkan.

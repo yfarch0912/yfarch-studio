@@ -232,3 +232,10 @@ Klarifikasi user atas ronde 8: maksudnya bukan distatiskan — seluruh isometric
 - DNS own + STORE_ADMIN_KEY aktif terverifikasi user, tetapi root own.yfarchstudio.web.id masih beranda utama: rewrite vercel.json kalah dari index.html filesystem.
 - Perbaikan: middleware.js (Routing Middleware Vercel, matcher "/") — host own.yfarchstudio.web.id root di-rewrite internal ke /plugins/admin-order (x-middleware-rewrite, noindex, no-store); host lain diteruskan apa adanya. Commit 6552f3b, deploy CLI yfarch-studio-mzd018fe0-ashiap Ready.
 - Verifikasi live: own root 200 judul "Cari Order · Owner YFArch Store", API status 200, domain utama + www tetap beranda, /plugins + detail EZTexture 200. Harga/env/domain tidak diubah.
+
+## Ronde 31 — Promo EZTexture Rp69.000/20 pembeli pertama (18 Des 2026)
+- Arahan user: harga ganti Rp69.000 promo khusus 20 orang pertama (menggantikan harga uji Rp1.000), coret Rp150.000 hemat 54%.
+- Server api/_lib.js: harga promo 69000, reguler 99000, kuota 20. Kuota dihitung dari order TERBAYAR di Blob yang item EZTexture-nya berharga promo; order uji lama Rp1.000 tidak terhitung, order promo bervoucher tetap terhitung. Sesudah 20 terbayar, checkout + GET /api/checkout otomatis Rp99.000 dan tampilan Store/detail ikut berubah (label promo hilang, hemat 34%). Pembacaan Blob strict (termasuk paginasi): kuota tak terverifikasi -> checkout 503, tidak menebak harga. Tidak ada klaim sisa kuota di tampilan.
+- Tampilan: kartu Store, halaman detail (+meta/JSON-LD), chat assistant beranda = Rp69.000 coret Rp150.000 HEMAT 54% PROMO 20 ORANG PERTAMA, lisensi permanen 1 PC. Merek diselaraskan 188 (katalog .rbz: 76.761 produk/188 merek), menggantikan 194.
+- .rbz: basis live 1.9.7 DIPERTAHANKAN, hanya license.rb teks harga dialog diganti promo (entri lain identik, derivasi lisensi tidak berubah). Basis PVC terakhir yang user uji TIDAK dijadikan live karena paket Drive wpc-bersih/pvc-bersih file_id masih nil (belum bisa diunduh pembeli).
+- Uji: test-checkout 81/81 (kuota 19/20, order uji tak terhitung, GET harga, checkout reguler sesudah habis), test-store-page 70/70.

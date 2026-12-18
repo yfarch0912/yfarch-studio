@@ -60,6 +60,7 @@
   .price { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
   .price-was { font-size: 15px; color: #8E8E88; text-decoration: line-through; }
   .price-off { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; background: #C2FF0A; color: #111; border-radius: 99px; padding: 4px 10px; }
+  .promo-note { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; font-weight: 600; color: #111; background: #C2FF0A; border-radius: 8px; padding: 7px 10px; margin: -6px 0 14px; }
   .card-actions { display: flex; flex-direction: column; gap: 10px; }
   .add-btn { font: inherit; font-size: 14.5px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 99px; padding: 13px 24px; cursor: pointer; }
   .add-btn:hover { background: #26261F; }
@@ -372,8 +373,10 @@
   var PRODUCTS = [
     {
       id: 'yf-eztexture', name: 'YF EZTexture', category: 'plugins', type: 'license',
-      price_idr: 1000, // harga uji pembayaran sementara; final Rp99.000 coret Rp150.000
-      desc: 'Plugin katalog material & tekstur untuk SketchUp v1.0.0: 76.761 produk dari 194 merek (cat, HPL & panel, keramik & batu, kaca, fasad, kain & kulit). Cari produk/SKU/ukuran, terapkan ke bidang dengan ukuran asli, pola & nat, bentuk 3D banyak bidang sekaligus (WPC, genteng & atap, batu alam, paving), bandingkan, buat PBR, palet proyek, dan estimasi kebutuhan material dari model. Unduh gratis terkunci — aktifkan dengan kode lisensi 1 PC. Harga uji pembayaran sementara.',
+      price_idr: 69000, // PROMO 20 pembeli pertama terbayar; sesudah kuota habis server Rp99.000 (coret Rp150.000)
+      price_was_idr: 150000,
+      promo_label: 'PROMO 20 ORANG PERTAMA',
+      desc: 'Plugin katalog material & tekstur untuk SketchUp v1.0.0: 76.761 produk dari 188 merek (cat, HPL & panel, keramik & batu, kaca, fasad, kain & kulit). Cari produk/SKU/ukuran, terapkan ke bidang dengan ukuran asli, pola & nat, bentuk 3D banyak bidang sekaligus (WPC, genteng & atap, batu alam, paving), bandingkan, buat PBR, palet proyek, dan estimasi kebutuhan material dari model. Unduh gratis terkunci — aktifkan dengan kode lisensi permanen 1 PC. Promo Rp69.000 khusus 20 pembeli pertama (coret Rp150.000, hemat 54%); sesudah kuota habis Rp99.000.',
       download_file: 'downloads/YF-EZTexture.rbz',
       download_label: 'Unduh YF EZTexture (terkunci) ↓',
       media_video: 'assets/store/eztexture-mockup-v1.mp4',
@@ -518,6 +521,7 @@
       title +
       '<p class="desc">' + p.desc + '</p>' + detailLink +
       '<div class="price-row"><span class="price">' + rupiah(p.price_idr) + '</span>' + off + '</div>' +
+      (p.promo_label ? '<p class="promo-note">' + p.promo_label + ' \u00B7 sesudah kuota habis Rp99.000</p>' : '') +
       '<div class="card-actions">' +
       '<button type="button" class="add-btn" data-add="' + p.id + '"' + (soon || inCart ? ' disabled' : '') + '>' + addLabel + '</button>' +
       dl +
@@ -769,6 +773,26 @@
           })
           .catch(function () { /* jaringan gagal: biarkan halaman apa adanya */ });
       });
+  }
+
+  // Harga berlaku dari server: promo Rp69.000 selama kuota 20 pembeli
+  // pertama terbayar belum habis; sesudah itu tampilan ikut Rp99.000
+  // (hemat 34%, label promo hilang). Gagal ambil = tampilan statis promo,
+  // checkout tetap menagih harga server yang sebenarnya.
+  if (window.fetch) {
+    fetch('/api/checkout', { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.price_idr) return;
+        var p = byId('yf-eztexture');
+        if (!p) return;
+        p.price_idr = data.price_idr;
+        p.price_was_idr = data.price_was_idr || p.price_was_idr;
+        p.promo_label = data.promo_active ? 'PROMO 20 ORANG PERTAMA' : null;
+        renderGrid();
+        renderCart();
+      })
+      .catch(function () { /* biarkan tampilan statis */ });
   }
 
   // ---------- checkout ----------

@@ -12,9 +12,20 @@ module.exports = async (req, res) => {
     if (!lib.normalizeVoucherCode(code)) {
       return res.status(400).json({ valid: false, error: 'Masukkan kode voucher dulu.' });
     }
-    const resolved = lib.resolveItems(
-      Array.isArray(items) && items.length ? items : [{ id: lib.PRODUCT.id }],
-    );
+    const itemsInput = Array.isArray(items) && items.length ? items : [{ id: lib.PRODUCT.id }];
+    let catalog;
+    if (itemsInput.some((entry) => String((entry && entry.id) || entry || '').trim() === lib.PRODUCT.id)) {
+      // Subtotal pratinjau memakai harga berlaku (promo/reguler) yang sama
+      // dengan checkout; kuota tak terverifikasi -> tolak pratinjau.
+      try {
+        const pricing = await lib.ezTexturePricing();
+        catalog = lib.catalogWithEzTexturePrice(pricing.price_idr);
+      } catch (err) {
+        console.error('voucher pricing error:', err.message);
+        return res.status(503).json({ valid: false, error: 'Harga sedang tidak bisa diverifikasi. Coba lagi.' });
+      }
+    }
+    const resolved = lib.resolveItems(itemsInput, catalog);
     if (resolved.error) return res.status(400).json({ valid: false, error: resolved.error });
 
     const result = lib.resolveVoucher(code, resolved.total);

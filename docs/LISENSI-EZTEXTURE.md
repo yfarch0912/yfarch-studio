@@ -12,11 +12,11 @@ Kode yang dibagikan ke PC lain tidak akan valid.
 2. Install di SketchUp (Extensions → Extension Manager → Install Extension).
 3. Buka plugin — dialog aktivasi HtmlDialog (gelap/lime sebrand YFArch)
    menampilkan **Machine ID** besar + tombol Salin.
-4. Klik **Beli Kode Aktivasi — Rp99.000** di dialog: browser membuka
+4. Klik **Beli Kode Aktivasi — Rp69.000 (promo 20 orang pertama)** di dialog: browser membuka
    `/plugins?machine=YF-XXXX-XXXX&product=yf-eztexture#checkout`, Machine ID
    terisi otomatis, produk masuk keranjang, checkout disorot. Pembeli
-   tinggal isi nama/email, bayar QRIS Rp99.000 (diskon dari Rp150.000,
-   hemat 34%).
+   tinggal isi nama/email, bayar QRIS Rp69.000 (promo 20 pembeli pertama,
+   coret Rp150.000 hemat 54%; sesudah kuota habis Rp99.000).
 5. Kode aktivasi muncul di halaman setelah lunas; pembeli menempelkannya
    di jendela aktivasi plugin — aktif permanen di PC itu.
 
