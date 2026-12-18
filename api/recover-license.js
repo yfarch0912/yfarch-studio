@@ -1,5 +1,5 @@
 // POST /api/recover-license { email, machine_id, order_id }
-// Pemulihan kode aktivasi YF EZTexture: kode yang sama ditampilkan lagi
+// Pemulihan kode aktivasi plugin YF (EZTexture/EZTheme): kode yang sama ditampilkan lagi
 // hanya bila ketiganya persis cocok dengan order yang sudah LUNAS.
 // Semua kegagalan memakai pesan generik yang sama — tidak membocorkan
 // field mana yang salah, apakah order ada, atau data pembeli lain.
@@ -69,6 +69,7 @@ async function handler(req, res) {
     const email = String(body.email || '').trim().toLowerCase();
     const machineId = String(body.machine_id || '').trim().toUpperCase();
     const orderId = String(body.order_id || '').trim().toUpperCase();
+    const productId = String(body.product || '').trim();
 
     if (!allowAttempt(req, orderId)) {
       return res.status(429).json({
@@ -90,8 +91,11 @@ async function handler(req, res) {
     }
 
     const order = await lib.getOrder(orderId);
-    const hasLicenseItem = order
-      && lib.orderItems(order).some((item) => item.id === lib.PRODUCT.id && item.type === 'license');
+    const licenseItems = order
+      ? lib.orderItems(order).filter((item) => item.type === 'license'
+        && lib.PRODUCTS[item.id] && (!productId || item.id === productId))
+      : [];
+    const hasLicenseItem = licenseItems.length > 0;
     const matches = !!order
       && order.status === 'paid'
       && hasLicenseItem
@@ -102,11 +106,17 @@ async function handler(req, res) {
 
     // Kode diturunkan dengan cara yang sama seperti penerbitan awal,
     // jadi kode hasil pemulihan identik dengan kode pertama.
-    const licenseKey = lib.licenseKey(machineId, process.env.LICENSE_SECRET, lib.PRODUCT.id);
+    const licenses = licenseItems.map((item) => ({
+      product: item.id,
+      product_name: lib.PRODUCTS[item.id].name,
+      license_key: lib.licenseKey(machineId, process.env.LICENSE_SECRET, item.id),
+    }));
+    const licenseKey = licenses[0].license_key;
     return res.status(200).json({
       ok: true,
-      product: lib.PRODUCT.id,
-      product_name: lib.PRODUCT.name,
+      product: licenses[0].product,
+      product_name: licenses[0].product_name,
+      licenses,
       machine_id: machineId,
       order_id: orderId,
       license_key: licenseKey,

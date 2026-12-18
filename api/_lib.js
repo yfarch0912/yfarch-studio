@@ -47,6 +47,18 @@ const PRODUCTS = {
     price_was_idr: 150000,
     download_file: 'downloads/YF-EZTexture.rbz',
   },
+  // YF EZTheme v1.0.0 (keputusan user 18 Des 2026): Rp25.000 coret
+  // Rp60.000 hemat 58%. Lisensi per produk: kode EZTexture tidak membuka
+  // EZTheme dan sebaliknya (derivasi licenseKey memakai product id).
+  'yf-eztheme': {
+    id: 'yf-eztheme',
+    name: 'YF EZTheme',
+    category: 'plugins',
+    type: 'license',
+    price_idr: 25000,
+    price_was_idr: 60000,
+    download_file: 'downloads/YF-EZTheme.rbz',
+  },
 };
 const PRODUCT = PRODUCTS['yf-eztexture'];
 

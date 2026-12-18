@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Pulihkan Kode Aktivasi YF EZTexture · YFArchitect Studio</title>
-<meta name="description" content="Lupa kode aktivasi YF EZTexture? Masukkan email pembelian, Machine ID, dan Order ID — kode yang sama ditampilkan lagi, tanpa beli ulang." />
+<title>Pulihkan Kode Aktivasi Plugin YF · YFArchitect Studio</title>
+<meta name="description" content="Lupa kode aktivasi YF EZTexture / YF EZTheme? Masukkan email pembelian, Machine ID, dan Order ID — kode yang sama ditampilkan lagi, tanpa beli ulang." />
 <link rel="canonical" href="https://yfarchstudio.web.id/plugins/pulihkan-kode" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Pulihkan Kode Aktivasi YF EZTexture" />
+<meta property="og:title" content="Pulihkan Kode Aktivasi Plugin YF" />
 <meta property="og:description" content="Kode aktivasi hilang? Tampilkan lagi kode yang sama dengan email pembelian, Machine ID, dan Order ID." />
 <meta property="og:url" content="https://yfarchstudio.web.id/plugins/pulihkan-kode" />
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -75,6 +75,7 @@
     <div class="top-actions">
       <a class="back" href="/plugins">← Store</a>
       <a class="back" href="/plugins/yf-eztexture">YF EZTexture</a>
+      <a class="back" href="/plugins/yf-eztheme">YF EZTheme</a>
       <a class="back" href="/">Beranda</a>
     </div>
   </div>
@@ -83,7 +84,7 @@
 <main class="wrap">
   <div class="layout">
     <section>
-      <span class="meta">YF EZTexture · Pemulihan kode</span>
+      <span class="meta">Plugin YF · Pemulihan kode</span>
       <h1>Lupa kode aktivasi? <em>Tampilkan lagi.</em></h1>
       <p class="lead">Kode aktivasimu <strong>tidak berubah</strong> saat plugin diperbarui — satu kode untuk PC yang sama, aktif permanen. Kalau kodenya hilang, isi tiga data pembelianmu di samping dan <strong>kode yang sama</strong> ditampilkan lagi. Tanpa beli ulang.</p>
       <div class="notes">
@@ -97,6 +98,14 @@
       <h2 id="recover-title">Pulihkan kode aktivasi</h2>
       <p class="hint">Isi persis seperti saat membeli. Demi keamanan, percobaan dibatasi dan pesan gagal tidak menunjukkan data mana yang salah.</p>
       <form id="recover-form" novalidate>
+        <div class="field">
+          <label for="product">Produk</label>
+          <select id="product" name="product" style="width:100%;padding:13px 15px;border:1.5px solid #D8D8D2;border-radius:12px;font:inherit;background:#fff">
+            <option value="">Semua plugin di order ini</option>
+            <option value="yf-eztexture">YF EZTexture</option>
+            <option value="yf-eztheme">YF EZTheme</option>
+          </select>
+        </div>
         <div class="field">
           <label for="email">Email pembelian</label>
           <input id="email" name="email" type="email" autocomplete="email" placeholder="email@contoh.com" required />
@@ -115,14 +124,14 @@
       </form>
 
       <div class="result" id="result" aria-live="polite">
-        <span class="meta">Kode aktivasi YF EZTexture</span>
+        <span class="meta" id="result-meta">Kode aktivasi</span>
         <div class="license" id="license"></div>
         <p id="result-note">Tempel kode ini di jendela aktivasi plugin, lalu klik Aktifkan. Kode hanya jalan di PC dengan Machine ID tersebut — simpan baik-baik.</p>
         <button class="copy-btn" id="copy" type="button">Salin kode</button>
       </div>
 
       <p class="help">Data tidak cocok atau Order ID hilang?<br />
-        <a href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20memulihkan%20kode%20aktivasi%20YF%20EZTexture." target="_blank" rel="noopener">Chat WhatsApp kami →</a>
+        <a href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20memulihkan%20kode%20aktivasi%20plugin%20YF." target="_blank" rel="noopener">Chat WhatsApp kami →</a>
       </p>
     </section>
   </div>
@@ -141,6 +150,7 @@
   var email = document.getElementById('email');
   var machine = document.getElementById('machine');
   var order = document.getElementById('order');
+  var product = document.getElementById('product');
   var submit = document.getElementById('submit');
   var msg = document.getElementById('msg');
   var result = document.getElementById('result');
@@ -154,6 +164,8 @@
   var orderParam = (params.get('order') || '').toUpperCase().trim();
   if (/^YF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(machineParam)) machine.value = machineParam;
   if (/^YFE-[A-Z0-9]+-[A-Z0-9]+$/.test(orderParam)) order.value = orderParam;
+  var productParam = (params.get('product') || '').trim();
+  if (productParam === 'yf-eztexture' || productParam === 'yf-eztheme') product.value = productParam;
 
   function showError(text) {
     msg.textContent = text;
@@ -171,7 +183,8 @@
     var payload = {
       email: email.value.trim(),
       machine_id: machine.value.trim().toUpperCase(),
-      order_id: order.value.trim().toUpperCase()
+      order_id: order.value.trim().toUpperCase(),
+      product: product.value || undefined
     };
     if (!payload.email || !payload.machine_id || !payload.order_id) {
       showError('Lengkapi email pembelian, Machine ID, dan Order ID dulu.');
@@ -189,7 +202,10 @@
       });
     }).then(function (out) {
       if (out.status === 200 && out.data.license_key) {
-        license.textContent = out.data.license_key;
+        var list = out.data.licenses && out.data.licenses.length ? out.data.licenses : [{ product_name: out.data.product_name, license_key: out.data.license_key }];
+        document.getElementById('result-meta').textContent = 'Kode aktivasi ' + list.map(function (l) { return l.product_name; }).join(' + ');
+        license.textContent = list.map(function (l) { return (list.length > 1 ? l.product_name + ': ' : '') + l.license_key; }).join('\n');
+        license.style.whiteSpace = 'pre-line';
         result.className = 'result show';
         copyBtn.textContent = 'Salin kode';
         result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

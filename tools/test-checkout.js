@@ -64,6 +64,21 @@ ok('EZTexture kategori plugins tipe license',
   lib.PRODUCT.category === 'plugins' && lib.PRODUCT.type === 'license');
 ok('lisensi derivasi per produk beda',
   lib.licenseKey('YF-ABCD-1234', 'test-secret', 'produk-lain') !== '3982-A423-C4D0-60DA');
+ok('katalog EZTheme Rp25.000 coret Rp60.000 hemat 58% kategori plugins lisensi',
+  lib.PRODUCTS['yf-eztheme'].price_idr === 25000
+  && lib.PRODUCTS['yf-eztheme'].price_was_idr === 60000
+  && Math.round((1 - 25000 / 60000) * 100) === 58
+  && lib.PRODUCTS['yf-eztheme'].category === 'plugins'
+  && lib.PRODUCTS['yf-eztheme'].type === 'license'
+  && lib.PRODUCTS['yf-eztheme'].download_file === 'downloads/YF-EZTheme.rbz');
+ok('kode EZTexture tidak membuka EZTheme dan sebaliknya',
+  lib.licenseKey('YF-ABCD-1234', 'test-secret', 'yf-eztheme') !== '3982-A423-C4D0-60DA');
+const bothPlugins = lib.resolveItems([{ id: 'yf-eztheme' }, { id: 'yf-eztexture' }]);
+ok('keranjang EZTheme+EZTexture total Rp94.000 butuh Machine ID',
+  bothPlugins.total === 94000 && bothPlugins.items.length === 2 && bothPlugins.needsMachineId === true);
+const themeOnly = lib.resolveItems([{ id: 'yf-eztheme', price_idr: 1 }]);
+ok('keranjang EZTheme saja Rp25.000 harga server',
+  themeOnly.total === 25000 && themeOnly.items[0].price_idr === 25000);
 
 // --- keranjang: katalog campuran untuk uji multi-item ---
 // (katalog nyata saat ini hanya EZTexture; produk unduhan di bawah hanya
@@ -376,6 +391,34 @@ let lastOrderId;
   }), res);
   ok('pulihkan: order belum lunas ditolak generik',
     res.statusCode === 400 && res.body.error === genericMsgs[0] && !res.body.license_key);
+
+  // pemulihan EZTheme + order dua plugin: kode per produk berbeda
+  await lib.saveOrder({
+    id: 'YFE-TEST-THEME01', status: 'paid', email: 'tema@example.com',
+    machine_id: 'YF-ABCD-1234',
+    items: [
+      { id: 'yf-eztheme', name: 'YF EZTheme', type: 'license', price_idr: 25000 },
+      { id: 'yf-eztexture', name: 'YF EZTexture', type: 'license', price_idr: 69000 },
+    ],
+    amount: 94000,
+  });
+  recoverHandler._resetAttempts();
+  res = mockRes();
+  await recoverHandler(recoverReq({
+    email: 'tema@example.com', machine_id: 'YF-ABCD-1234',
+    order_id: 'YFE-TEST-THEME01', product: 'yf-eztheme',
+  }), res);
+  ok('pulihkan EZTheme: kode produk EZTheme, bukan EZTexture',
+    res.statusCode === 200 && res.body.product === 'yf-eztheme'
+    && res.body.license_key === lib.licenseKey('YF-ABCD-1234', 'test-secret', 'yf-eztheme')
+    && res.body.license_key !== '3982-A423-C4D0-60DA');
+  res = mockRes();
+  await recoverHandler(recoverReq({
+    email: 'tema@example.com', machine_id: 'YF-ABCD-1234', order_id: 'YFE-TEST-THEME01',
+  }), res);
+  ok('pulihkan tanpa produk: dua kode lisensi berbeda',
+    res.statusCode === 200 && res.body.licenses.length === 2
+    && res.body.licenses[0].license_key !== res.body.licenses[1].license_key);
 
   // rate-limit: 5 percobaan per IP+Order ID, ke-6 ditolak 429
   recoverHandler._resetAttempts();
