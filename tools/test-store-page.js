@@ -87,11 +87,11 @@ function load(headStatus, url) {
     && card.textContent.includes('Rp69.000')
     && card.textContent.includes('PROMO 20 ORANG PERTAMA')
     && card.textContent.includes('188 merek'));
-  ok('mockup video thumbnail + poster + label ilustrasi',
+  ok('video demo asli thumbnail + poster + label demo asli',
     !!card.querySelector('.card-media video')
-    && card.querySelector('.card-media video').getAttribute('poster').includes('eztexture-mockup-v1-poster.webp')
-    && card.querySelector('.card-media video').getAttribute('src').includes('eztexture-mockup-v1.mp4')
-    && card.textContent.includes('MOCKUP VIDEO'));
+    && card.querySelector('.card-media video').getAttribute('poster').includes('eztexture-demo-asli-v3-poster.webp')
+    && card.querySelector('.card-media video').getAttribute('src').includes('eztexture-demo-asli-v3.mp4')
+    && card.textContent.includes('VIDEO DEMO ASLI') && !card.textContent.includes('MOCKUP VIDEO'));
   ok('promo: coret Rp150.000 + HEMAT 54% tampil', card.textContent.includes('HEMAT 54%')
     && card.textContent.includes('Rp150.000')
     && !card.textContent.toLowerCase().includes('harga uji'));
@@ -231,7 +231,7 @@ function load(headStatus, url) {
   const dcard = doc.querySelector('[data-product="yf-eztexture"]');
   ok('kartu: judul tautan ke detail', !!dcard.querySelector('h2 a')
     && dcard.querySelector('h2 a').getAttribute('href') === '/plugins/yf-eztexture');
-  ok('kartu: thumbnail mockup tautan ke detail',
+  ok('kartu: thumbnail video demo asli tautan ke detail',
     dcard.querySelector('.card-media').tagName === 'A'
     && dcard.querySelector('.card-media').getAttribute('href') === '/plugins/yf-eztexture');
   ok('kartu: tautan Lihat detail produk', [...dcard.querySelectorAll('a')]
@@ -330,11 +330,11 @@ function load(headStatus, url) {
   ok('detail: CTA unduh .rbz',
     [...ddoc.querySelectorAll('a')].some((a) =>
       a.getAttribute('href') === '/downloads/YF-EZTexture.rbz'));
-  ok('detail: mockup video + poster + label ilustrasi',
+  ok('detail: video demo asli + poster + label demo asli',
     !!ddoc.querySelector('.media video')
-    && ddoc.querySelector('.media video').getAttribute('src').includes('eztexture-mockup-v1.mp4')
-    && ddoc.querySelector('.media video').getAttribute('poster').includes('eztexture-mockup-v1-poster.webp')
-    && ddoc.body.textContent.includes('MOCKUP VIDEO'));
+    && ddoc.querySelector('.media video').getAttribute('src').includes('eztexture-demo-asli-v3.mp4')
+    && ddoc.querySelector('.media video').getAttribute('poster').includes('eztexture-demo-asli-v3-poster.webp')
+    && ddoc.body.textContent.includes('VIDEO DEMO ASLI') && !ddoc.body.textContent.includes('MOCKUP VIDEO'));
   ok('detail: canonical + OG produk',
     ddoc.querySelector('link[rel="canonical"]').getAttribute('href')
       === 'https://yfarchstudio.web.id/plugins/yf-eztexture'

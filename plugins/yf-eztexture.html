@@ -10,7 +10,7 @@
 <meta property="og:title" content="YF EZTexture — Masih cari tekstur material satu-satu di Google?" />
 <meta property="og:description" content="76.761 produk material merek asli di dalam SketchUp. Klik bidang, pilih material, terapkan ukuran asli — atau generate jadi bentuk 3D nyata." />
 <meta property="og:url" content="https://yfarchstudio.web.id/plugins/yf-eztexture" />
-<meta property="og:image" content="https://yfarchstudio.web.id/assets/store/eztexture-mockup-v1-poster.webp" />
+<meta property="og:image" content="https://yfarchstudio.web.id/assets/store/eztexture-demo-asli-v3-poster.webp" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -143,10 +143,10 @@
       </div>
       <p class="cta-note">Bayar QRIS langsung di Store, kode aktivasi muncul otomatis setelah lunas. File plugin gratis diunduh dalam keadaan terkunci — install dulu, lihat jendela aktivasinya, bayar saat siap.</p>
     </div>
-    <div class="media" id="media" role="button" aria-label="Putar mockup video YF EZTexture">
-      <video muted loop playsinline preload="none" poster="/assets/store/eztexture-mockup-v1-poster.webp" src="/assets/store/eztexture-mockup-v1.mp4"></video>
+    <div class="media" id="media" role="button" aria-label="Putar video demo asli YF EZTexture dengan suara">
+      <video muted playsinline preload="none" poster="/assets/store/eztexture-demo-asli-v3-poster.webp" src="/assets/store/eztexture-demo-asli-v3.mp4"></video>
       <div class="play"><span>▶</span></div>
-      <div class="media-tag">MOCKUP VIDEO · ILUSTRASI</div>
+      <div class="media-tag">VIDEO DEMO ASLI · KLIK UNTUK SUARA 🔊</div>
     </div>
   </section>
 
@@ -227,11 +227,31 @@
 (function () {
   var box = document.getElementById('media');
   var vid = box.querySelector('video');
+  var userStarted = false; // suara hanya sesudah klik user, tidak pernah autoplay bersuara
   function play() { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); box.classList.add('playing'); }
   function pause() { vid.pause(); box.classList.remove('playing'); }
-  box.addEventListener('mouseenter', play);
-  box.addEventListener('mouseleave', pause);
-  box.addEventListener('click', function () { vid.paused ? play() : pause(); });
+  // Hover: pratinjau bisu saja (sebelum user memilih menonton dengan suara).
+  box.addEventListener('mouseenter', function () { if (!userStarted) { vid.muted = true; play(); } });
+  box.addEventListener('mouseleave', function () { if (!userStarted) pause(); });
+  // Klik pertama: putar dari awal dengan suara + kontrol native jelas.
+  // Klik berikutnya pada area video di luar kontrol: jeda/putar.
+  box.addEventListener('click', function (e) {
+    if (!userStarted) {
+      userStarted = true;
+      vid.muted = false;
+      vid.controls = true;
+      vid.currentTime = 0;
+      box.querySelector('.media-tag').textContent = 'VIDEO DEMO ASLI · REKAMAN SKETCHUP';
+      play();
+    } else if (e.target === vid && vid.controls) {
+      // biarkan kontrol native menangani kliknya
+    } else {
+      vid.paused ? play() : pause();
+    }
+  });
+  vid.addEventListener('pause', function () { box.classList.remove('playing'); });
+  vid.addEventListener('play', function () { box.classList.add('playing'); });
+  vid.addEventListener('ended', function () { box.classList.remove('playing'); });
 })();
 </script>
 <script>

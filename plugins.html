@@ -379,8 +379,8 @@
       desc: 'Plugin katalog material & tekstur untuk SketchUp v1.0.0: 76.761 produk dari 188 merek (cat, HPL & panel, keramik & batu, kaca, fasad, kain & kulit). Cari produk/SKU/ukuran, terapkan ke bidang dengan ukuran asli, pola & nat, bentuk 3D banyak bidang sekaligus (WPC, genteng & atap, batu alam, paving), bandingkan, buat PBR, palet proyek, dan estimasi kebutuhan material dari model. Unduh gratis terkunci — aktifkan dengan kode lisensi permanen 1 PC. Promo Rp69.000 khusus 20 pembeli pertama (coret Rp150.000, hemat 54%); sesudah kuota habis Rp99.000.',
       download_file: 'downloads/YF-EZTexture.rbz',
       download_label: 'Unduh YF EZTexture (terkunci) ↓',
-      media_video: 'assets/store/eztexture-mockup-v1.mp4',
-      media_poster: 'assets/store/eztexture-mockup-v1-poster.webp',
+      media_video: 'assets/store/eztexture-demo-asli-v3.mp4',
+      media_poster: 'assets/store/eztexture-demo-asli-v3-poster.webp',
       detail_url: '/plugins/yf-eztexture'
     }
   ];
@@ -503,10 +503,10 @@
     }
     var media = p.media_video
       ? (p.detail_url ? '<a class="card-media" data-media="' + p.id + '" href="' + p.detail_url + '" aria-label="Lihat detail ' + p.name + '">'
-                      : '<div class="card-media" data-media="' + p.id + '" role="button" aria-label="Putar mockup video ' + p.name + '">') +
+                      : '<div class="card-media" data-media="' + p.id + '" role="button" aria-label="Putar video demo asli ' + p.name + '">') +
         '<video muted loop playsinline preload="none" poster="' + p.media_poster + '" src="' + p.media_video + '"></video>' +
         '<div class="play"><span>\u25B6</span></div>' +
-        '<div class="media-tag">MOCKUP VIDEO \u00B7 ILUSTRASI</div>' +
+        '<div class="media-tag">VIDEO DEMO ASLI \u00B7 REKAMAN SKETCHUP</div>' +
         (p.detail_url ? '</a>' : '</div>')
       : '';
     var title = p.detail_url
@@ -551,7 +551,7 @@
       box.addEventListener('mouseenter', play);
       box.addEventListener('mouseleave', pause);
       // Thumbnail yang berupa tautan detail: klik menuju halaman produk
-      // (hover tetap memutar mockup); tanpa tautan, klik putar/jeda.
+      // (hover memutar pratinjau bisu video asli); tanpa tautan, klik putar/jeda.
       if (box.tagName !== 'A') {
         box.addEventListener('click', function () { vid.paused ? play() : pause(); });
       }
