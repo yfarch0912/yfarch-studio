@@ -103,6 +103,29 @@
     .cta { width: 100%; text-align: center; }
     .cta-row { flex-direction: column; align-items: stretch; }
   }
+
+  /* Tutorial aktivasi */
+  .tut-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px; }
+  .tut { background:#fff; border:1px solid #E5E5E0; border-radius:18px; padding:20px; }
+  .tut .step-num { color:#111; background:#C2FF0A; display:inline-block; padding:3px 9px; border-radius:99px; font-weight:600; }
+  .tut h3 { font-size:16.5px; font-weight:600; margin:10px 0 8px; }
+  .tut p { font-size:14px; line-height:1.65; color:#44443E; }
+  .tut p b, .tut p strong { color:#111; }
+  .mock { background:#0B0B0C; color:#EDEDE6; border-radius:14px; padding:14px; margin-bottom:14px; min-height:118px; display:flex; flex-direction:column; gap:8px; justify-content:center; font-size:12.5px; }
+  .mock .bar { display:flex; gap:5px; } .mock .bar i { width:8px; height:8px; border-radius:50%; background:#3A3A36; display:block; }
+  .mock .bar i:first-child { background:#C2FF0A; }
+  .mock .row { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#1C1C1E; border:1px solid #2E2E2A; border-radius:9px; padding:8px 10px; }
+  .mock .btn { background:#C2FF0A; color:#111; font-weight:700; border-radius:99px; padding:6px 12px; text-align:center; }
+  .mock .btn.ghost2 { background:transparent; color:#EDEDE6; border:1px solid #44443E; }
+  .mock .mono { font-family:'JetBrains Mono',monospace; letter-spacing:.04em; }
+  .mock .lime { color:#C2FF0A; font-weight:700; }
+  .mock .qr { width:64px; height:64px; margin:2px auto; background:
+    conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/16px 16px; border:6px solid #fff; border-radius:6px; }
+  .mock .center { text-align:center; }
+  .tut-note { font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.06em; color:#8E8E88; text-transform:uppercase; margin-top:14px; }
+  .tut-help { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px; }
+  .tut-help .feat a { color:#111; font-weight:600; }
+  @media (max-width:900px){ .tut-grid,.tut-help{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -111,6 +134,7 @@
     <a class="brand" href="/">YFArchitect Studio</a>
     <div class="top-actions">
       <a class="back" href="/plugins">← Store</a>
+      <a class="back" href="#tutorial-aktivasi">Tutorial aktivasi</a>
       <a class="back" href="/plugins/pulihkan-kode">Lupa kode?</a>
       <a class="back" href="/360">360 View</a>
       <a class="back" href="/">Beranda</a>
@@ -174,13 +198,18 @@
     <blockquote>“Material yang kamu tunjukkan ke klien adalah material yang benar-benar ada di pasaran — lengkap merek dan ukurannya. Itu yang membuat presentasi terasa meyakinkan.”</blockquote>
   </section>
 
-  <section class="block">
-    <span class="meta">Cara mulai</span>
-    <h2>Cara mulai, <em>3 langkah</em></h2>
-    <div class="steps" style="margin-top:22px">
-      <div class="step"><div class="step-num">1 · Unduh &amp; install</div><h3>Pasang plugin-nya</h3><p>Unduh file .rbz gratis, install lewat <strong>Extensions → Extension Manager</strong> di SketchUp. Jendela aktivasi menampilkan <strong>Machine ID</strong> PC-mu.</p></div>
-      <div class="step"><div class="step-num">2 · Bayar QRIS</div><h3>Kode keluar otomatis</h3><p>Klik tombol beli di plugin atau di halaman ini — Machine ID terisi otomatis di checkout Store. Bayar QRIS <span data-ez-price>Rp69.000</span> (promo 20 pembeli pertama, coret Rp150.000 hemat 54%), kode aktivasi langsung muncul.</p></div>
-      <div class="step"><div class="step-num">3 · Tempel &amp; pakai</div><h3>Katalog langsung terbuka</h3><p>Salin kode aktivasi ke jendela plugin, klik Aktifkan — lisensi permanen untuk PC itu, seluruh katalog material terbuka.</p></div>
+
+  <section class="block" id="tutorial-aktivasi">
+    <span class="meta">Tutorial aktivasi plugin</span>
+    <h2>Aktivasi YF EZTexture, <em>langkah demi langkah</em></h2>
+    <p class="sub">Dari unduh sampai aktif permanen — biasanya selesai dalam beberapa menit. Ikuti urutannya, jangan lewati langkah Machine ID.</p>
+    <div class="tut-grid"><div class="tut"><div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="row"><span class="mono">YF-EZTexture.rbz</span><span class="lime">↓ gratis</span></div><div class="btn ghost2">Unduh plugin (.rbz)</div><div class="center">terkunci — belum bayar apa pun</div></div><div class="step-num">LANGKAH 1 DARI 6</div><h3>Unduh .rbz terkunci — gratis</h3><p>Klik tombol <b>Unduh plugin (.rbz)</b> di halaman ini. File <b>YF-EZTexture.rbz</b> gratis untuk siapa pun, dalam keadaan terkunci — belum bayar apa pun di tahap ini.</p></div><div class="tut"><div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="row"><span>Extensions</span><span>Extension Manager</span></div><div class="btn">Install Extension</div><div class="center">pilih file .rbz → restart SketchUp</div></div><div class="step-num">LANGKAH 2 DARI 6</div><h3>Pasang lewat Extension Manager</h3><p>Di SketchUp buka menu <b>Extensions → Extension Manager</b>, klik <b>Install Extension</b>, lalu pilih file .rbz yang baru diunduh. <b>Restart SketchUp</b> bila diminta.</p></div><div class="tut"><div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="center"><b>Aktivasi YF EZTexture</b></div><div class="row"><span>Machine ID</span><span class="mono lime">YF-XXXX-XXXX</span></div><div class="btn ghost2">Salin Machine ID</div></div><div class="step-num">LANGKAH 3 DARI 6</div><h3>Buka plugin, salin Machine ID</h3><p>Buka plugin YF EZTexture — jendela aktivasi muncul menampilkan <b>Machine ID</b> PC-mu (format YF-XXXX-XXXX). Klik <b>Salin</b>. Machine ID ini yang mengikat lisensi ke PC-mu.</p></div><div class="tut"><div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="row"><span>Nama</span><span>••••••••</span></div><div class="row"><span>Email</span><span>••••@••••</span></div><div class="row"><span>Machine ID</span><span class="mono lime">terisi ✓</span></div></div><div class="step-num">LANGKAH 4 DARI 6</div><h3>Beli kode aktivasi di Store</h3><p>Klik tombol <b>Beli Kode Aktivasi</b> di jendela plugin (atau tombol beli di halaman ini) — Store terbuka dengan <b>Machine ID sudah terisi otomatis</b>. Isi <b>nama dan email</b> yang benar, email ini dipakai untuk pemulihan kode nanti.</p></div><div class="tut"><div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="qr" aria-hidden="true"></div><div class="center"><b>Scan QRIS</b> · bayar persis nominalnya</div></div><div class="step-num">LANGKAH 5 DARI 6</div><h3>Bayar QRIS</h3><p>Klik bayar, lalu <b>scan QRIS</b> dari e-wallet atau m-banking apa pun. Harga <span data-ez-price>Rp69.000</span> (promo khusus 20 pembeli pertama, coret Rp150.000 hemat 54%). Bayar <b>persis nominal yang tampil</b> (sudah termasuk kode unik). Begitu lunas, <b>kode aktivasi muncul otomatis</b> di halaman Store — klik <b>Salin kode</b>.</p></div><div class="tut"><div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="row"><span class="mono">XXXX-XXXX-XXXX-XXXX</span></div><div class="btn">Aktifkan</div><div class="center lime">✓ Terdaftar permanen di PC ini</div></div><div class="step-num">LANGKAH 6 DARI 6</div><h3>Tempel kode, klik Aktifkan</h3><p>Kembali ke jendela aktivasi plugin, <b>tempel kode</b> (XXXX-XXXX-XXXX-XXXX), klik <b>Aktifkan</b>. Selesai — plugin menampilkan nama dan emailmu, lisensi <b>permanen di PC itu</b>. Simpan kodenya baik-baik.</p></div></div>
+    <p class="tut-note">Ilustrasi langkah — tampilan asli SketchUp/Store bisa sedikit berbeda, urutan langkahnya sama.</p>
+    <div class="tut-help">
+      <div class="feat"><h3>Kode aktivasi hilang?</h3><p>Tidak perlu beli ulang. Buka <a href="/plugins/pulihkan-kode">halaman pemulihan kode</a>, masukkan email pembelian + Machine ID + Order ID — kode yang sama ditampilkan lagi.</p></div>
+      <div class="feat"><h3>Update versi / ganti PC</h3><p>Update versi di PC yang sama <b>tidak perlu beli lagi</b> — pasang .rbz terbaru menimpa yang lama, aktivasi tetap terbaca; bila jendela aktivasi muncul lagi, tempel kode yang sama. Ganti PC atau ganti nama PC/username Windows membuat Machine ID berubah — chat WhatsApp, kami bantu pindahkan.</p></div>
+      <div class="feat"><h3>Sudah bayar, kode belum muncul?</h3><p><b>Jangan bayar dua kali</b> dan jangan buat tagihan baru. Tunggu sebentar, klik <b>Cek lagi sekarang</b> di pop-up pembayaran, atau muat ulang halaman — tagihan yang sama akan muncul lagi dan kode tampil begitu pembayaran terkonfirmasi.</p></div>
+      <div class="feat"><h3>Masih macet?</h3><p>Chat <a href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20butuh%20bantuan%20aktivasi%20plugin." target="_blank" rel="noopener">WhatsApp 0821-4242-4750</a> — sebutkan nama plugin, Machine ID, dan Order ID (bila sudah bayar), kami bantu sampai aktif.</p></div>
     </div>
   </section>
 

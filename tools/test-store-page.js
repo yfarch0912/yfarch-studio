@@ -317,7 +317,7 @@ function load(headStatus, url) {
     && ddoc.body.textContent.includes('76.761')
     && ddoc.body.textContent.includes('Kenapa arsitek')
     && ddoc.body.textContent.includes('Sebelum')
-    && ddoc.body.textContent.includes('Cara mulai, 3 langkah'));
+    && ddoc.body.textContent.includes('Tutorial aktivasi plugin'));
   ok('detail: 188 merek (katalog .rbz), bukan 194',
     ddoc.body.textContent.includes('188') && !ddoc.body.textContent.includes('194 merek'));
   ok('detail: lisensi 1 PC, tanpa janji trial/2 PC',
@@ -354,6 +354,12 @@ function load(headStatus, url) {
   ok('detail: tautan balik Store + menu konsisten',
     [...ddoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/plugins')
     && [...ddoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/360'));
+  ok('detail EZTexture: tutorial aktivasi 6 langkah + ilustrasi + jangan bayar dua kali',
+    !!ddoc.querySelector('#tutorial-aktivasi')
+    && ddoc.querySelectorAll('#tutorial-aktivasi .tut').length === 6
+    && ddoc.body.textContent.includes('Ilustrasi langkah')
+    && ddoc.body.textContent.includes('Jangan bayar dua kali')
+    && [...ddoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '#tutorial-aktivasi'));
   ok('detail: tautan lupa kode ke halaman pemulihan',
     [...ddoc.querySelectorAll('a')].some((a) =>
       a.getAttribute('href') === '/plugins/pulihkan-kode'));
@@ -375,6 +381,15 @@ function load(headStatus, url) {
     [...tdoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/plugins?product=yf-eztheme#checkout')
     && [...tdoc.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/downloads/YF-EZTheme.rbz')
     && tdoc.querySelector('link[rel="canonical"]').getAttribute('href') === 'https://yfarchstudio.web.id/plugins/yf-eztheme');
+
+  ok('detail EZTheme: tutorial aktivasi 6 langkah + harga Rp25.000',
+    !!tdoc.querySelector('#tutorial-aktivasi')
+    && tdoc.querySelectorAll('#tutorial-aktivasi .tut').length === 6
+    && tdoc.querySelector('#tutorial-aktivasi').textContent.includes('Rp25.000')
+    && tdoc.querySelector('#tutorial-aktivasi').textContent.includes('Extension Manager'));
+  ok('store: tautan tutorial aktivasi kedua plugin',
+    html.includes('href="/plugins/yf-eztexture#tutorial-aktivasi"')
+    && html.includes('href="/plugins/yf-eztheme#tutorial-aktivasi"'));
 
   // --- tautan pemulihan di Store + halaman pemulihan kode ---
   ok('store: tautan lupa kode ke halaman pemulihan',
