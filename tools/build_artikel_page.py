@@ -325,7 +325,6 @@ def main() -> None:
             (BASE + "/artikel", iso_date(notes[0]["date"]))]
     urls += [(f'{BASE}/artikel/{n["slug"]}', iso_date(n["date"])) for n in notes]
     urls += [(BASE + "/work/rumah-modern-2-lantai", "2026-11-24")]
-    urls += [(BASE + "/work/rumah-teduh-6x15", "2026-12-19")]
     urls += [(BASE + "/plugins", "2026-12-11")]
     urls += [(BASE + "/plugins/yf-eztexture", "2026-12-16")]
     urls += [(BASE + "/plugins/pulihkan-kode", "2026-12-17")]
