@@ -1,0 +1,19 @@
+# Bedah metode Metropol Parasol Sevilla: payung kota dari kisi kayu yang menumpuk museum, pasar, dan promenade
+
+- Tanggal: 19 DEC 2026
+- Slug: metropol-parasol-sevilla
+- URL: /artikel/metropol-parasol-sevilla
+- Kategori: ARSITEKTUR DUNIA
+
+## Isi
+
+OBJEK & KONTEKS. Metropol Parasol, dijuluki Las Setas atau jamur-jamur Sevilla, adalah struktur payung kota di Plaza de la Encarnación, kawasan lama Sevilla, Spanyol, dirancang J. MAYER H. Architects pimpinan Jürgen Mayer H. dengan rekayasa struktur Arup dan kayu Finnforest. Sayembara penataan ulang plaza dimenangkan pada 2004, pembangunan berjalan 2005 sampai 2011, dan bangunan dibuka 27 Maret 2011. Enam payungnya membentang sekitar 150 meter panjang, 75 meter lebar, dan 28 meter tinggi, menaungi permukaan lebih dari 11.000 meter persegi.METODE 1 — MENUMPUK PROGRAM, BUKAN MENGOSONGKAN PLAZA. Strategi utamanya adalah pelapisan vertikal pada tapak yang sama. Di bawah tanah tersimpan museum arkeologi dari level galian, di lantai dasar bekerja pasar tertutup, di atasnya plaza terangkat untuk acara, lalu bar, restoran sekitar 300 meter persegi, dan promenade panoramik di puncak payung. Plaza tidak dikosongkan, melainkan diberi atap publik yang menampung ingatan, perdagangan, dan rekreasi dalam satu penampang.METODE 2 — KISI WAFFLE ORTOGONAL SEBAGAI CANGKANG KISI DUA ARAH. Bentuk bebasnya ternyata dibangun dari aturan yang sangat kaku: panel laminated veneer lumber Kerto-Q disusun pada grid ortogonal 1,5 kali 1,5 meter. Sekitar 3.400 elemen kayu bervolume total 2.500 meter kubik dipotong robot CNC di Aichach, Jerman, lalu diangkut ke Sevilla. Tinggi elemen mengikuti beban, sekitar 30 sentimeter di tepi yang ringan dan naik sampai sekitar 3 meter pada peralihan ke batang, dengan tebal panel 68 sampai 311 milimeter hasil iterasi analisis elemen hingga Arup. Diagonal baja di bawah jalur jalan kaki mengakukan kisi itu menjadi cangkang dua arah yang rigid; lebih dari 3.000 titik temu dihubungkan batang baja yang dilem ke dalam kayu.METODE 3 — KAYU TANPA ATAP DENGAN KULIT POLIURETAN. Karena payung ini tidak mempunyai atap penutup, kayu tereksposnya dilindungi sistem baru: lapisan poliuretan dua komponen setebal 2 sampai 3 milimeter yang kedap air tetapi permeabel uap, sehingga kayu dapat bernapas. Sambungan lemnya dirancang khusus untuk iklim panas Spanyol selatan: resin epoksi ditemper agar titik temu tetap kuat pada suhu tinggi, sesudah simulasi termal dan pengujian laboratorium.RELEVANSI UNTUK PRAKTIK TROPIS INDONESIA. Pelajarannya bukan meniru jamurnya, melainkan menaungi ruang publik sebagai infrastruktur: pasar, alun-alun, dan halte kita membutuhkan payung besar yang menampung program di bawah dan di atasnya. Batas adaptasinya tegas: Sevilla panas dan kering, sedangkan tropis lembap membawa hujan deras miring, kelembapan menetap, jamur, dan rayap. Kayu terekspos tanpa atap di Indonesia menuntut pembuangan air, ventilasi pengeringan, perlindungan biologis, dan perawatan lapisan yang realistis, atau materialnya diganti sambil mempertahankan logika naungannya.SUMBER & FOTO. Metsä Group/Finnforest, Metropol Parasol: An Icon of World-Class Timber Engineering (2011); archiweb.cz, Metropol Parasol, data proyek dan uraian teknis J. MAYER H. Foto: Holger Uwe Schmitt via Wikimedia Commons, CC BY-SA 4.0, untuk keempat foto galeri. Galeri edisi ini seluruhnya foto asli, tanpa ilustrasi AI.
+
+## Sumber
+
+- Metsä Group/Finnforest (2011), Metropol Parasol: An Icon of World-Class Timber Engineering — https://www.metsagroup.com/metsawood/news-and-publications/news/2011/metropol-parasol---an-icon-of-world-class-timber-engineering/
+- archiweb.cz, Metropol Parasol (data proyek dan uraian teknis J. MAYER H.) — https://www.archiweb.cz/en/b/metropol-parasol
+
+## Kredit foto
+
+Keempat foto galeri: Holger Uwe Schmitt via Wikimedia Commons, CC BY-SA 4.0. Berkas Commons seri "Das größte Holzbauwerk der Welt" nomor 06, 09, 14, dan 20. Galeri seluruhnya foto asli, tanpa ilustrasi AI.

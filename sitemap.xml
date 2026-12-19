@@ -2,11 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://yfarchstudio.web.id/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://yfarchstudio.web.id/artikel</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://yfarchstudio.web.id/artikel/metropol-parasol-sevilla</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://yfarchstudio.web.id/artikel/30-st-mary-axe-gherkin-london</loc>
@@ -210,10 +214,6 @@
   </url>
   <url>
     <loc>https://yfarchstudio.web.id/plugins/yf-eztexture</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://yfarchstudio.web.id/plugins/yf-eztheme</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
