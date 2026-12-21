@@ -192,6 +192,9 @@
   .modal-foot .row.total { border-top: 1px solid #E5E5E0; padding-top: 10px; margin-bottom: 14px; }
   .modal-foot .cta { width: 100%; text-align: center; }
   .modal-foot .note { font-size: 12px; color: #8E8E88; line-height: 1.55; margin-top: 10px; text-align: center; }
+  .cancel-payment { display: block; margin: 16px auto 0; font: inherit; font-size: 14px; font-weight: 700; color: #B3261E; background: #fff; border: 1.5px solid #B3261E; border-radius: 99px; padding: 11px 24px; cursor: pointer; }
+  .cancel-payment:hover { background: #FDECEA; }
+  .cancel-payment:disabled { color: #8E8E88; border-color: #D8D8D2; cursor: not-allowed; background: #fff; }
   .pay-later { display: block; margin: 14px auto 0; font: inherit; font-size: 13px; font-weight: 600; color: #44443E; background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .success-close { width: 100%; text-align: center; margin-top: 16px; }
   @media (max-width: 640px) {
@@ -356,6 +359,7 @@
         </div>
       </div>
     </div>
+        <button type="button" class="cancel-payment" id="co-cancel-payment">Batalkan pembayaran</button>
         <button type="button" class="pay-later" id="pay-later">Tutup pop-up — lanjutkan pembayaran nanti</button>
         <p class="note" style="font-size:12px;color:#8E8E88;text-align:center;margin-top:8px">Order tetap tersimpan. Buka lagi lewat tombol Keranjang untuk melanjutkan langkah yang sama — jangan buat tagihan baru.</p>
       </section>
@@ -1050,7 +1054,9 @@
       payment_url: data.payment_url,
       qr_string: data.qr_string || (prev && prev.qr_string) || null,
       expires_at: data.expires_at || (prev && prev.expires_at) || null,
-      auto_reloaded: !!(prev && prev.auto_reloaded)
+      auto_reloaded: !!(prev && prev.auto_reloaded),
+      email: data.email || (prev && prev.email)
+        || document.getElementById('co-email').value.trim() || null
     };
     savePending();
     setOrderInUrl(data.order_id);
@@ -1095,7 +1101,12 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         resetRecheck();
-        if (data.status === 'paid') { handlePaid(data); return; }
+        if (data.status === 'paid' && orderId === activeOrderId) { handlePaid(data); return; }
+        if (orderId !== activeOrderId) return; // sudah dibatalkan/diganti
+        if (data.status === 'cancelled') {
+          handleDeadOrder('Pembayaran dibatalkan. Keranjang dan data pembeli tetap tersimpan — silakan checkout lagi bila ingin melanjutkan.');
+          return;
+        }
         if (data.status === 'expired' || data.status === 'failed') {
           handleDeadOrder('Tagihan kedaluwarsa. Silakan checkout lagi.');
           return;
@@ -1104,11 +1115,53 @@
         pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, pollDelay());
       })
       .catch(function () {
+        if (orderId !== activeOrderId) return;
         resetRecheck();
         stampLastCheck('koneksi gagal, mencoba lagi otomatis.');
         pollTimer = setTimeout(function () { poll(orderId, tries + 1); }, 3000);
       });
   }
+
+  // Batalkan pembayaran QRIS (keputusan user 21 Des 2026): konfirmasi
+  // dulu, server menandai tagihan batal sesudah memastikan belum lunas.
+  // Keranjang + data pembeli tetap; checkout ulang membuat tagihan baru.
+  document.getElementById('co-cancel-payment').addEventListener('click', function () {
+    if (!activeOrderId) return;
+    var btn = this;
+    var orderId = activeOrderId;
+    var email = (pendingOrder && pendingOrder.email)
+      || document.getElementById('co-email').value.trim();
+    if (!email) {
+      email = window.prompt('Masukkan email yang dipakai saat checkout untuk membatalkan pembayaran:') || '';
+      email = email.trim();
+    }
+    if (!email) return;
+    if (!window.confirm('Batalkan pembayaran ini?\n\nTagihan QRIS ini tidak berlaku lagi — jangan bayar QR ini. Keranjang dan data pembeli tetap tersimpan, kamu bisa checkout lagi untuk membuat tagihan baru.')) return;
+    btn.disabled = true;
+    btn.textContent = 'Membatalkan…';
+    fetch('/api/order', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'cancel', id: orderId, email: email })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = 'Batalkan pembayaran';
+        if (!res.ok) {
+          showError(res.data.error || 'Pembayaran tidak bisa dibatalkan. Coba lagi atau hubungi WhatsApp kami.');
+          return;
+        }
+        if (res.data.status === 'paid') { handlePaid(res.data); return; }
+        if (pollTimer) clearTimeout(pollTimer);
+        handleDeadOrder('Pembayaran dibatalkan. Jangan bayar QR lama itu. Keranjang dan data pembeli tetap tersimpan — checkout lagi untuk membuat tagihan baru.');
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Batalkan pembayaran';
+        showError('Koneksi gagal saat membatalkan. Tagihanmu masih aktif — coba lagi, atau jangan bayar QR ini dan hubungi WhatsApp kami.');
+      });
+  });
 
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && activeOrderId) {
@@ -1184,6 +1237,10 @@
         if (data.status === 'paid') {
           setOrderInUrl(orderId);
           handlePaid(data);
+          return;
+        }
+        if (data.status === 'cancelled') {
+          handleDeadOrder('Pembayaran sebelumnya sudah dibatalkan. Silakan checkout lagi bila ingin melanjutkan.');
           return;
         }
         if (data.status === 'expired' || data.status === 'failed') {

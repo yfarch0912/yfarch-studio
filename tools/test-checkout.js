@@ -311,6 +311,36 @@ let lastOrderId;
   await orderHandler({ method: 'GET', query: { id: lastOrderId }, url: '/api/order?id=' + lastOrderId }, res);
   ok('order pending tanpa lisensi', res.body.status === 'pending' && !res.body.license_key);
 
+  // --- batalkan pembayaran QRIS (21 Des 2026) ---
+  res = mockRes();
+  await checkout({ method: 'POST', body: {
+    name: 'Batal', email: 'batal@example.com', machine_id: 'YF-CANC-0001',
+    items: [{ id: 'yf-eztheme' }],
+  } }, res);
+  const cancelOrderId = res.body.order_id;
+  ok('batal: tagihan awal dibuat', res.statusCode === 201 && !!cancelOrderId);
+  res = mockRes();
+  await orderHandler({ method: 'POST', body: { action: 'cancel', id: cancelOrderId, email: 'oranglain@example.com' } }, res);
+  ok('batal: email salah ditolak 403', res.statusCode === 403);
+  ok('batal: email salah -> order tetap pending',
+    (await lib.getOrder(cancelOrderId)).status === 'pending');
+  res = mockRes();
+  await orderHandler({ method: 'POST', body: { action: 'cancel', id: cancelOrderId, email: 'BATAL@example.com' } }, res);
+  ok('batal: email cocok -> status cancelled', res.statusCode === 200 && res.body.status === 'cancelled');
+  const cancelledOrder = await lib.getOrder(cancelOrderId);
+  ok('batal: tersimpan cancelled + cancelled_at',
+    cancelledOrder.status === 'cancelled' && !!cancelledOrder.cancelled_at);
+  res = mockRes();
+  await orderHandler({ method: 'POST', body: { action: 'cancel', id: cancelOrderId, email: 'batal@example.com' } }, res);
+  ok('batal: idempoten', res.statusCode === 200 && res.body.status === 'cancelled');
+  res = mockRes();
+  await checkout({ method: 'POST', body: {
+    name: 'Batal', email: 'batal@example.com', machine_id: 'YF-CANC-0001',
+    items: [{ id: 'yf-eztheme' }],
+  } }, res);
+  ok('batal: checkout ulang membuat tagihan BARU (bukan memakai yang batal)',
+    res.statusCode === 201 && res.body.order_id !== cancelOrderId && !res.body.reused);
+
   // webhook signature salah -> 401
   const whReq = (body, signature, timestamp) => ({
     method: 'POST', rawBody: body,
@@ -343,6 +373,13 @@ let lastOrderId;
     Array.isArray(res.body.licenses) && res.body.licenses.length === 1
     && res.body.licenses[0].license_key === '3982-A423-C4D0-60DA'
     && Array.isArray(res.body.downloads) && res.body.downloads.length === 0);
+
+  // order sudah lunas tidak bisa dibatalkan: tetap paid + lisensi
+  res = mockRes();
+  await orderHandler({ method: 'POST', body: { action: 'cancel', id: lastOrderId, email: 'budi@example.com' } }, res);
+  ok('batal: order lunas tidak terbatalkan, lisensi tetap terbit',
+    res.statusCode === 200 && res.body.status === 'paid'
+    && res.body.license_key === '3982-A423-C4D0-60DA');
 
   // webhook duplikat -> tetap 200, lisensi sama (idempoten)
   res = mockRes();

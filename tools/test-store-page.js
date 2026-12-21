@@ -502,6 +502,14 @@ function load(headStatus, url) {
   ok('admin-order: petunjuk pasang STORE_ADMIN_KEY ada di halaman',
     admin.includes('STORE_ADMIN_KEY') && admin.includes('Environment Variables'));
 
+  ok('store: tombol Batalkan pembayaran di langkah QRIS + konfirmasi + aksi cancel server',
+    html.includes('id="co-cancel-payment"')
+    && html.includes('Batalkan pembayaran')
+    && html.includes("window.confirm('Batalkan pembayaran ini?")
+    && html.includes("action: 'cancel'")
+    && html.includes('Jangan bayar QR lama itu')
+    && html.includes('Keranjang dan data pembeli tetap tersimpan'));
+
   console.log(`\nSEMUA LULUS (${passed} pemeriksaan)`);
 })().catch((err) => {
   console.error('GAGAL:', err.message);
