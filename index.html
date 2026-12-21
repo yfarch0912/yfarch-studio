@@ -299,6 +299,12 @@
       transform: translateY(-1px);
     }
 
+    @media (max-width: 1320px) {
+      .nav-link { padding: 6px 8px; font-size: 12.5px; }
+      .nav-brand { font-size: 12.5px; }
+      .nav-cta { padding: 7px 12px; font-size: 12.5px; }
+    }
+
     /* ==========================================================================
        HERO SECTION & SCROLL-EXPANDING ISOMETRIC MONO-PITCH TROPICAL HOUSE BIM
        ========================================================================== */
@@ -2261,6 +2267,7 @@
         <li><a href="#journal" class="nav-link smooth-anchor" data-section="journal" data-cursor="button">Artikel/Jurnal</a></li>
         <li><a href="/plugins" class="nav-link" data-cursor="button">Store</a></li>
         <li><a href="/360" class="nav-link" data-cursor="button">360 View</a></li>
+        <li><a href="/pengaduan" class="nav-link" data-cursor="button">Pengaduan &amp; Saran</a></li>
       </ul>
       <span class="nav-divider"></span>
       <button type="button" class="nav-invert-btn" id="invert-toggle-btn" title="Toggle Invert Mode (Shortcut: I)" aria-label="Toggle Invert Mode" data-cursor="button">
@@ -3258,6 +3265,7 @@
           <li class="footer-nav-item"><a href="#how-we-work" class="smooth-anchor" data-cursor="button"><span>Methodology</span><span class="arrow">↗</span></a></li>
           <li class="footer-nav-item"><a href="#journal" class="smooth-anchor" data-cursor="button"><span>Artikel/Jurnal</span><span class="arrow">↗</span></a></li>
           <li class="footer-nav-item"><a href="#contact" class="smooth-anchor" data-cursor="button"><span>Contact</span><span class="arrow">↗</span></a></li>
+          <li class="footer-nav-item"><a href="/pengaduan" data-cursor="button"><span>Pengaduan &amp; Saran</span><span class="arrow">↗</span></a></li>
         </ul>
       </div>
 
@@ -4207,6 +4215,12 @@
         const WA = '<a href="https://wa.me/6282142424750" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">WhatsApp 082142424750</a>';
         const has = function () { for (let i = 0; i < arguments.length; i++) { if (q.includes(arguments[i])) return true; } return false; };
 
+        if (has('pengaduan', 'saran', 'error', 'crash', 'bug', 'bugsplat', 'tidak muncul', 'ga muncul', 'gagal', 'bermasalah', 'komplain', 'keluhan')) {
+          return (
+            'Maaf atas kendalanya. Laporkan lewat menu <a href="/pengaduan" style="color:inherit;text-decoration:underline"><strong>Pengaduan &amp; Saran</strong></a> — isi form singkatnya (produk, jenis masalah, cerita error + langkah sebelum error, versi SketchUp/Windows; Order ID &amp; Machine ID bila ada), lalu laporan terkirim rapi ke WhatsApp studio. Lampirkan juga screenshot error-nya di chat itu.<br/><br/>' +
+            'Kode aktivasi hilang? Pulihkan sendiri di <a href="/plugins/pulihkan-kode" style="color:inherit;text-decoration:underline">halaman pemulihan kode</a>. Sudah bayar tapi kode belum muncul? <strong>Jangan bayar dua kali</strong> — pakai panel bantuan di pop-up pembayaran atau laporkan lewat form pengaduan. Punya <strong>saran fitur</strong>? Form yang sama bisa dipakai, pilih jenis Saran fitur.'
+          );
+        }
         if (has('eztheme', 'tema sketchup', 'tema ui', 'ganti tema')) {
           return (
             '<strong>YF EZTheme v1.0.0</strong> — plugin <strong>162 tema UI penuh SketchUp di Windows</strong> (Nusantara batik/Bali/Ramadhan, developer, pastel, neon/retro, premium, glassmorphism, neumorphism) + Command Palette, Tool Dock, tema acak, auto siang/malam, warna kustom, stiker generik, dan Mode Super Ringan.<br/><br/>' +

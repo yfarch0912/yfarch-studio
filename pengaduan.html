@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pengaduan &amp; Saran · YFArchitect Studio</title>
+<meta name="description" content="Laporkan error plugin YF EZTexture / YF EZTheme, masalah Store dan 360 View, atau kirim saran fitur ke YFArchitect Studio lewat WhatsApp." />
+<link rel="canonical" href="https://yfarchstudio.web.id/pengaduan" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Pengaduan &amp; Saran · YFArchitect Studio" />
+<meta property="og:description" content="Ada error atau punya saran? Isi form singkat ini, laporanmu terkirim rapi ke WhatsApp studio." />
+<meta property="og:url" content="https://yfarchstudio.web.id/pengaduan" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111111; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8E8E88; }
+  header { padding: 22px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 600; letter-spacing: -0.02em; color: #111; text-decoration: none; font-size: 16px; }
+  .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .back { font-size: 13.5px; color: #44443E; text-decoration: none; border: 1px solid #D8D8D2; border-radius: 99px; padding: 7px 16px; background: #fff; }
+  .back:hover { border-color: #111; }
+  main { padding: 36px 0 72px; }
+  .layout { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: start; }
+  h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.14; margin: 14px 0 16px; }
+  h1 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .lead { font-size: 16px; line-height: 1.65; color: #44443E; }
+  .lead strong { color: #111; }
+  .notes { margin-top: 26px; display: grid; gap: 12px; }
+  .note { background: #fff; border: 1px solid #E5E5E0; border-radius: 16px; padding: 18px 20px; font-size: 14px; line-height: 1.65; color: #44443E; }
+  .note b { color: #111; }
+  .note a { color: #111; font-weight: 600; }
+  .note .meta { display: block; margin-bottom: 5px; }
+  .note.lime { background: #F4FFD6; border-color: #D9F299; }
+  .card { background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 28px; }
+  .card h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .card .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 20px; }
+  .field { margin-bottom: 14px; }
+  .field label, .field legend { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8E8E88; margin-bottom: 6px; }
+  .field input, .field select, .field textarea { width: 100%; font: inherit; font-size: 15px; padding: 13px 15px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; }
+  .field textarea { min-height: 110px; resize: vertical; line-height: 1.55; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #111; outline-offset: 1px; }
+  .field input.mono { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; text-transform: uppercase; }
+  .field .where { font-size: 12.5px; color: #767672; line-height: 1.55; margin-top: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  fieldset.field { border: none; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choices label { font-family: 'Inter', sans-serif; font-size: 13.5px; letter-spacing: 0; text-transform: none; color: #44443E; border: 1px solid #D8D8D2; border-radius: 12px; padding: 11px 10px; text-align: center; cursor: pointer; margin: 0; background: #fff; }
+  .choices input { position: absolute; opacity: 0; pointer-events: none; }
+  .choices label:has(input:checked) { background: #111; color: #C2FF0A; border-color: #111; font-weight: 600; }
+  .choices label:has(input:focus-visible) { outline: 2px solid #111; outline-offset: 2px; }
+  .submit { width: 100%; font: inherit; font-size: 15px; font-weight: 600; background: #111; color: #C2FF0A; border: none; border-radius: 99px; padding: 15px 28px; cursor: pointer; margin-top: 6px; }
+  .submit:hover { background: #26261F; }
+  .msg { display: none; font-size: 13.5px; line-height: 1.6; border-radius: 12px; padding: 13px 15px; margin-top: 14px; }
+  .msg.error { display: block; background: #FDF0EF; border: 1px solid #F0C6C2; color: #8C1D18; }
+  .msg.ok { display: block; background: #F4FFD6; border: 1px solid #D9F299; color: #2E4A00; }
+  .help { margin-top: 18px; font-size: 13.5px; line-height: 1.65; color: #44443E; text-align: center; }
+  .help a { color: #111; font-weight: 600; }
+  .hidden { display: none !important; }
+  footer { border-top: 1px solid #E5E5E0; padding: 28px 0 40px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+  footer span, footer a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #8E8E88; text-decoration: none; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 28px; }
+    main { padding-top: 20px; }
+    .card { padding: 22px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .choices { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">YFArchitect Studio</a>
+    <div class="top-actions">
+      <a class="back" href="/plugins">Store</a>
+      <a class="back" href="/plugins/pulihkan-kode">Lupa kode?</a>
+      <a class="back" href="/360">360 View</a>
+      <a class="back" href="/">Beranda</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section>
+      <span class="meta">Bantuan · YFArchitect Studio</span>
+      <h1 id="page-title">Ada error? <em>Ceritakan di sini.</em></h1>
+      <p class="lead" id="page-lead">Plugin error, aktivasi gagal, pembayaran bermasalah, atau punya <strong>saran fitur</strong>? Isi form ini — laporanmu tersusun rapi dan terkirim ke <strong>WhatsApp studio</strong>, tinggal tekan kirim di sana.</p>
+      <div class="notes">
+        <div class="note lime"><span class="meta">Screenshot sangat membantu</span>Setelah WhatsApp terbuka, <b>lampirkan screenshot error-nya</b> di chat yang sama. Satu gambar sering lebih jelas daripada seribu kata.</div>
+        <div class="note"><span class="meta">Sudah bayar, kode belum muncul?</span><b>Jangan bayar dua kali.</b> Di pop-up pembayaran ada panel “Sudah bayar tapi kode belum muncul?” dengan tombol cek lagi — atau laporkan lewat form ini beserta Order ID-mu.</div>
+        <div class="note"><span class="meta">Kode aktivasi hilang?</span>Tidak perlu beli ulang. Pulihkan sendiri di <a href="/plugins/pulihkan-kode">halaman pemulihan kode</a> dengan email pembelian + Machine ID + Order ID.</div>
+        <div class="note"><span class="meta">Jam layanan</span>Senin–Jumat 08:00–17:00 WIB. Laporan di luar jam itu tetap masuk dan dibalas pada jam layanan berikutnya.</div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Form pengaduan &amp; saran</h2>
+      <p class="hint">Kolom bertanda * wajib diisi. Order ID dan Machine ID opsional, tapi sangat membantu kami menelusuri pembelianmu.</p>
+      <form id="report-form" novalidate>
+        <fieldset class="field">
+          <legend>Jenis laporan *</legend>
+          <div class="choices" role="radiogroup" aria-label="Jenis laporan">
+            <label><input type="radio" name="jenis" value="Pengaduan error" checked />Pengaduan error</label>
+            <label><input type="radio" name="jenis" value="Saran fitur" />Saran fitur</label>
+            <label><input type="radio" name="jenis" value="Saran lainnya" />Saran lainnya</label>
+          </div>
+        </fieldset>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="nama">Nama *</label>
+            <input id="nama" name="nama" type="text" autocomplete="name" placeholder="Nama kamu" required />
+          </div>
+          <div class="field">
+            <label for="kontak">Email / WhatsApp *</label>
+            <input id="kontak" name="kontak" type="text" autocomplete="email" placeholder="email@contoh.com / 08…" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="produk">Produk *</label>
+          <select id="produk" name="produk" required>
+            <option value="">— Pilih produk —</option>
+            <option value="YF EZTexture">YF EZTexture</option>
+            <option value="YF EZTheme">YF EZTheme</option>
+            <option value="Store / pembayaran">Store / pembayaran</option>
+            <option value="360 View">360 View</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="field" id="masalah-wrap">
+          <label for="masalah">Jenis masalah *</label>
+          <select id="masalah" name="masalah">
+            <option value="">— Pilih jenis masalah —</option>
+            <option value="Error / crash (BugSplat)">Error / crash (BugSplat)</option>
+            <option value="Aktivasi / kode tidak diterima">Aktivasi / kode tidak diterima</option>
+            <option value="Pembayaran QRIS">Pembayaran QRIS</option>
+            <option value="Unduhan / instalasi">Unduhan / instalasi</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="order">Order ID (opsional)</label>
+            <input id="order" name="order" class="mono" type="text" autocomplete="off" placeholder="YFE-XXXXXX-XXXXXX" />
+          </div>
+          <div class="field">
+            <label for="machine">Machine ID (opsional)</label>
+            <input id="machine" name="machine" class="mono" type="text" autocomplete="off" placeholder="YF-XXXX-XXXX" />
+            <p class="where">Tampil di jendela aktivasi plugin.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cerita" id="cerita-label">Ceritakan error-nya *</label>
+          <textarea id="cerita" name="cerita" placeholder="Contoh: Setelah pasang plugin dan restart SketchUp, menu EZTheme tidak muncul sama sekali." required></textarea>
+        </div>
+
+        <div class="field" id="langkah-wrap">
+          <label for="langkah">Langkah sebelum error terjadi</label>
+          <textarea id="langkah" name="langkah" style="min-height:76px" placeholder="Contoh: 1) Install .rbz lewat Extension Manager 2) Restart SketchUp 3) Buka menu Extensions — plugin tidak ada."></textarea>
+        </div>
+
+        <div class="grid2" id="versi-wrap">
+          <div class="field">
+            <label for="sketchup">Versi SketchUp</label>
+            <input id="sketchup" name="sketchup" type="text" placeholder="Contoh: SketchUp 2026" />
+          </div>
+          <div class="field">
+            <label for="windows">Versi Windows</label>
+            <input id="windows" name="windows" type="text" placeholder="Contoh: Windows 11" />
+          </div>
+        </div>
+
+        <button class="submit" id="submit" type="submit">Kirim via WhatsApp →</button>
+        <div class="msg" id="msg" role="alert"></div>
+      </form>
+
+      <p class="help">Lebih suka chat langsung?<br />
+        <a href="https://wa.me/6282142424750?text=Halo%20YFArchitect%20Studio%2C%20saya%20mau%20bertanya." target="_blank" rel="noopener">WhatsApp 0821-4242-4750 →</a>
+      </p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 YFARCHITECT STUDIO — PROBOLINGGO, JAWA TIMUR</span>
+    <a href="/plugins">← KEMBALI KE STORE</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('report-form');
+  var msg = document.getElementById('msg');
+  var title = document.getElementById('page-title');
+  var lead = document.getElementById('page-lead');
+  var ceritaLabel = document.getElementById('cerita-label');
+  var cerita = document.getElementById('cerita');
+  var masalahWrap = document.getElementById('masalah-wrap');
+  var langkahWrap = document.getElementById('langkah-wrap');
+  var versiWrap = document.getElementById('versi-wrap');
+  var submit = document.getElementById('submit');
+
+  function jenis() {
+    var el = form.querySelector('input[name="jenis"]:checked');
+    return el ? el.value : 'Pengaduan error';
+  }
+  function isSaran() { return jenis().indexOf('Saran') === 0; }
+
+  function syncJenis() {
+    var saran = isSaran();
+    masalahWrap.classList.toggle('hidden', saran);
+    langkahWrap.classList.toggle('hidden', saran);
+    versiWrap.classList.toggle('hidden', saran);
+    if (saran) {
+      title.innerHTML = 'Punya saran? <em>Kami dengarkan.</em>';
+      lead.innerHTML = 'Fitur apa yang ingin kamu lihat di plugin atau Store kami? Tulis saranmu — terkirim rapi ke <strong>WhatsApp studio</strong>, tinggal tekan kirim di sana.';
+      ceritaLabel.textContent = 'Isi saranmu *';
+      cerita.placeholder = 'Contoh: Tambahkan kategori tekstur kayu lokal Indonesia di EZTexture.';
+      submit.textContent = 'Kirim saran via WhatsApp →';
+    } else {
+      title.innerHTML = 'Ada error? <em>Ceritakan di sini.</em>';
+      lead.innerHTML = 'Plugin error, aktivasi gagal, atau pembayaran bermasalah? Isi form ini — laporanmu tersusun rapi dan terkirim ke <strong>WhatsApp studio</strong>, tinggal tekan kirim di sana.';
+      ceritaLabel.textContent = 'Ceritakan error-nya *';
+      cerita.placeholder = 'Contoh: Setelah pasang plugin dan restart SketchUp, menu EZTheme tidak muncul sama sekali.';
+      submit.textContent = 'Kirim via WhatsApp →';
+    }
+  }
+  Array.prototype.forEach.call(form.querySelectorAll('input[name="jenis"]'), function (r) {
+    r.addEventListener('change', syncJenis);
+  });
+
+  // Prefill dari tautan Store/detail: ?produk=yf-eztheme&jenis=saran-fitur
+  var params = new URLSearchParams(window.location.search);
+  var produkParam = (params.get('produk') || '').toLowerCase();
+  var produkMap = { 'yf-eztexture': 'YF EZTexture', 'yf-eztheme': 'YF EZTheme', 'store': 'Store / pembayaran', '360': '360 View' };
+  if (produkMap[produkParam]) document.getElementById('produk').value = produkMap[produkParam];
+  var jenisParam = (params.get('jenis') || '').toLowerCase();
+  var jenisMap = { 'saran-fitur': 'Saran fitur', 'saran': 'Saran lainnya', 'pengaduan': 'Pengaduan error' };
+  if (jenisMap[jenisParam]) {
+    var radio = form.querySelector('input[name="jenis"][value="' + jenisMap[jenisParam] + '"]');
+    if (radio) radio.checked = true;
+  }
+  var machineParam = (params.get('machine') || '').toUpperCase().trim();
+  if (/^YF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(machineParam)) document.getElementById('machine').value = machineParam;
+  var orderParam = (params.get('order') || '').toUpperCase().trim();
+  if (/^YFE-[A-Z0-9]+-[A-Z0-9]+$/.test(orderParam)) document.getElementById('order').value = orderParam;
+  syncJenis();
+
+  function showMsg(text, ok) {
+    msg.textContent = text;
+    msg.className = 'msg ' + (ok ? 'ok' : 'error');
+  }
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var saran = isSaran();
+    var nama = val('nama'), kontak = val('kontak'), produk = val('produk');
+    var masalah = val('masalah'), isi = val('cerita');
+    var missing = [];
+    if (!nama) missing.push('nama');
+    if (!kontak) missing.push('email/WhatsApp');
+    if (!produk) missing.push('produk');
+    if (!saran && !masalah) missing.push('jenis masalah');
+    if (!isi) missing.push(saran ? 'isi saran' : 'cerita error');
+    if (missing.length) {
+      showMsg('Lengkapi dulu: ' + missing.join(', ') + '.', false);
+      return;
+    }
+    var kontakOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kontak) || /^[+\d][\d\s-]{7,}$/.test(kontak);
+    if (!kontakOk) {
+      showMsg('Email/WhatsApp sepertinya belum valid — periksa lagi ya.', false);
+      document.getElementById('kontak').focus();
+      return;
+    }
+
+    var lines = [];
+    lines.push(saran ? '*SARAN — YFArchitect Studio*' : '*PENGADUAN ERROR — YFArchitect Studio*');
+    lines.push('Jenis: ' + jenis());
+    lines.push('Nama: ' + nama);
+    lines.push('Kontak: ' + kontak);
+    lines.push('Produk: ' + produk);
+    if (!saran) lines.push('Jenis masalah: ' + masalah);
+    if (val('order')) lines.push('Order ID: ' + val('order').toUpperCase());
+    if (val('machine')) lines.push('Machine ID: ' + val('machine').toUpperCase());
+    if (!saran && val('sketchup')) lines.push('Versi SketchUp: ' + val('sketchup'));
+    if (!saran && val('windows')) lines.push('Versi Windows: ' + val('windows'));
+    lines.push('');
+    lines.push(saran ? '*Isi saran:*' : '*Cerita error:*');
+    lines.push(isi);
+    if (!saran && val('langkah')) {
+      lines.push('');
+      lines.push('*Langkah sebelum error:*');
+      lines.push(val('langkah'));
+    }
+    if (!saran) {
+      lines.push('');
+      lines.push('(Screenshot error saya lampirkan di chat ini.)');
+    }
+
+    var url = 'https://wa.me/6282142424750?text=' + encodeURIComponent(lines.join('\n'));
+    showMsg('WhatsApp terbuka dengan pesan yang sudah tersusun — tinggal tekan kirim' + (saran ? '.' : ', lalu lampirkan screenshot error-nya.'), true);
+    window.open(url, '_blank', 'noopener');
+  });
+})();
+</script>
+</body>
+</html>

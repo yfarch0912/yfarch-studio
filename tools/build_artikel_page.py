@@ -328,6 +328,8 @@ def main() -> None:
     urls += [(BASE + "/plugins", "2026-12-11")]
     urls += [(BASE + "/plugins/yf-eztexture", "2026-12-16")]
     urls += [(BASE + "/plugins/pulihkan-kode", "2026-12-17")]
+    urls += [(BASE + "/plugins/yf-eztheme", "2026-12-18")]
+    urls += [(BASE + "/pengaduan", "2026-12-21")]
     urls += [(BASE + "/360", "2026-12-14")]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
