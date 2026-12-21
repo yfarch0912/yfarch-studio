@@ -614,11 +614,15 @@ function receiptPdf(order) {
   text(rupiahText(r.payable_amount), 511, y, 15, true, LIME, 'r');
   y -= 52;
   // catatan verifikasi
+  rect(68, y - 34, 459, 44, LIME);
+  text('SIMPAN KWITANSI INI', 84, y - 2, 13, true, DARK);
+  text('Kwitansi asli dipakai untuk pemulihan kode aktivasi bila lupa:', 84, y - 20, 10, true, DARK);
+  y -= 62;
   const notes = [
+    'Unggah kwitansi ini di yfarchstudio.web.id/plugins/pulihkan-kode',
+    'untuk memulihkan kode aktivasi yang lupa. Kode verifikasi tertanam',
+    'tersembunyi di berkas ini (kode aktivasi tidak dicantumkan di kwitansi).',
     'Status: LUNAS. Kwitansi ini bukti pembayaran resmi YFArch Studio.',
-    'Kode verifikasi tertanam tersembunyi di berkas ini. Unggah kwitansi asli',
-    'di yfarchstudio.web.id/plugins/pulihkan-kode untuk memulihkan kode',
-    'aktivasi yang lupa (kode aktivasi tidak dicantumkan di kwitansi).',
   ];
   for (const n of notes) { text(n, 68, y, 9.5, false, GRAY); y -= 15; }
   // barcode dekoratif dari nomor kwitansi + nomor di bawahnya

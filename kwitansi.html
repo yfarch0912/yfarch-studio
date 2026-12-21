@@ -49,6 +49,9 @@
   .r-amount-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #8E8E88; }
   .r-amount { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(42px, 7vw, 58px); line-height: 1.05; letter-spacing: -.01em; margin-top: 4px; }
   .r-method { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 600; background: #F6F5F0; border: 1px solid #E2E0D4; border-radius: 99px; padding: 5px 13px; }
+  .r-save { margin-top: 20px; background: #C2FF0A; border: 2px solid #0B0B0C; border-radius: 16px; padding: 16px 20px; font-size: 15.5px; line-height: 1.55; color: #0B0B0C; }
+  .r-save b { font-weight: 800; }
+  .r-save a { color: #0B0B0C; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
   .r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 26px; margin-top: 28px; padding-top: 22px; border-top: 1px dashed #D8D8D2; font-size: 14px; line-height: 1.55; color: #44443E; }
   .r-grid .lab { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #8E8E88; display: block; margin-bottom: 3px; }
   .r-grid b { color: #111; font-weight: 600; }
@@ -171,6 +174,7 @@
       + '<div class="r-amount-label">Nominal dibayar</div>'
       + '<div class="r-amount">' + rupiah(r.payable_amount) + '</div>'
       + '<span class="r-method">' + esc(r.method) + ' · Status LUNAS</span>'
+      + '<div class="r-save"><b>Simpan kwitansi ini.</b> Kwitansi asli dipakai untuk pemulihan kode aktivasi bila lupa — unggah kwitansi ini di <a href="/plugins/pulihkan-kode">halaman pemulihan kode</a>.</div>'
       + '<div class="r-grid">'
       + '<div><span class="lab">Pembeli</span><b>' + esc(r.buyer_name || '—') + '</b><br>' + esc(r.buyer_email || '—') + '</div>'
       + '<div><span class="lab">Order ID</span><b>' + esc(r.order_id) + '</b></div>'
