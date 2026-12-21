@@ -369,12 +369,12 @@ function load(headStatus, url) {
     path.join(__dirname, '..', 'plugins', 'yf-eztheme.html'), 'utf8');
   const tdom = new JSDOM(themeDetail, { url: 'https://yfarchstudio.web.id/plugins/yf-eztheme' });
   const tdoc = tdom.window.document;
-  ok('detail EZTheme: 162 tema Rp25.000 coret Rp60.000 hemat 58% v1.0.0 Windows',
+  ok('detail EZTheme: 162 tema Rp25.000 coret Rp60.000 hemat 58% v1.0.5 Windows',
     tdoc.body.textContent.includes('162 tema')
     && tdoc.body.textContent.includes('Rp25.000')
     && tdoc.body.textContent.includes('Rp60.000')
     && tdoc.body.textContent.includes('HEMAT 58%')
-    && tdoc.body.textContent.includes('v1.0.0')
+    && tdoc.body.textContent.includes('v1.0.5')
     && tdoc.body.textContent.includes('Windows')
     && !tdoc.body.textContent.includes('7.0.5'));
   ok('detail EZTheme: CTA beli + unduh .rbz + canonical',
