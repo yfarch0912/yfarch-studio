@@ -498,7 +498,7 @@ function buildReceipt(order) {
     amount,
     payable_amount: payable,
     unique_code: payable > amount ? payable - amount : 0,
-    method: 'QRIS (Sakupay)',
+    method: 'QRIS',
     seller: {
       name: 'YFArch Studio',
       website: 'yfarchstudio.web.id',
