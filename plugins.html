@@ -67,6 +67,9 @@
   .add-btn:disabled { background: #D8D8D2; color: #767672; cursor: not-allowed; }
   .dl-btn { display: inline-block; text-align: center; background: #fff; color: #111; border: 1.5px solid #111; text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 99px; padding: 11px 22px; }
   .dl-btn:hover { background: #111; color: #fff; }
+  .dl-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .dl-row .dl-btn { flex:1; padding:11px 10px; white-space:nowrap; }
+  .card-media .os-hook { position:absolute; left:10px; top:10px; background:#C2FF0A; color:#0B0B0C; font-size:11px; font-weight:800; letter-spacing:.05em; padding:5px 11px; border-radius:99px; box-shadow:0 4px 16px rgba(0,0,0,.4); }
   .dl-btn.is-disabled { border-color: #D8D8D2; color: #8E8E88; cursor: not-allowed; pointer-events: none; }
   .dl-note { font-size: 12.5px; color: #767672; line-height: 1.55; }
   .empty { display: none; background: #fff; border: 1px dashed #D8D8D2; border-radius: 20px; padding: 44px 28px; text-align: center; margin-bottom: 20px; }
@@ -387,11 +390,13 @@
     {
       id: 'yf-eztheme', name: 'YF EZTheme', category: 'plugins', type: 'license',
       price_idr: 25000, price_was_idr: 60000,
-      desc: 'Plugin tema UI SketchUp di Windows v1.0.5: 162 tema penuh (Nusantara batik/Bali/Ramadhan, developer, pastel, neon/retro, alam, premium, glassmorphism, neumorphism) mengubah tampilan aplikasi + viewport. Command Palette, Tool Dock, tema acak, auto siang/malam, warna kustom, stiker generik, dan Mode Super Ringan. Unduh gratis terkunci — aktifkan dengan kode lisensi permanen 1 PC. Rp25.000 coret Rp60.000 hemat 58%.',
+      desc: 'Plugin tema UI SketchUp support Windows & Mac v1.1.0: 162 tema penuh (Nusantara batik/Bali/Ramadhan, developer, pastel, neon/retro, alam, premium, glassmorphism, neumorphism). Di Windows mengubah UI aplikasi + viewport; di macOS tema diterapkan penuh ke viewport/style + dialog (chrome native Mac tidak bisa dicat plugin). Command Palette, Tool Dock, tema acak, auto siang/malam, warna kustom, stiker generik, Mode Super Ringan. Satu paket .rbz untuk Windows & macOS. Unduh gratis terkunci — lisensi permanen 1 komputer. Rp25.000 coret Rp60.000 hemat 58%.',
       download_file: 'downloads/YF-EZTheme.rbz',
       download_label: 'Unduh YF EZTheme (terkunci) ↓',
-      media_image: 'assets/store/eztheme-poster-v2.webp',
-      media_tag: '162 TEMA UI · SKETCHUP WINDOWS',
+      media_image: 'assets/store/eztheme-poster-v3.webp',
+      media_tag: '162 TEMA UI · WINDOWS & MAC',
+      os_hook: 'SUPPORT WINDOWS & MAC',
+      download_os: true,
       detail_url: '/plugins/yf-eztheme'
     }
   ];
@@ -509,12 +514,17 @@
       dl = soon
         ? '<span class="dl-btn is-disabled" aria-disabled="true">Segera hadir — file plugin sedang disiapkan</span>' +
           '<p class="dl-note">Sedang tahap uji fitur. Unduhan dan pembelian dibuka begitu file-nya siap.</p>'
-        : '<a class="dl-btn" href="' + p.download_file + '" download>' + p.download_label + '</a>' +
-          '<p class="dl-note">Gratis diunduh. Tool-nya terbuka setelah aktivasi lisensi.</p>';
+        : (p.download_os
+          ? '<div class="dl-row"><a class="dl-btn" href="' + p.download_file + '" download>Unduh Windows ↓</a>' +
+            '<a class="dl-btn" href="' + p.download_file + '" download>Unduh macOS ↓</a></div>' +
+            '<p class="dl-note">Satu paket .rbz yang sama untuk Windows &amp; macOS — gratis diunduh terkunci, terbuka setelah aktivasi lisensi.</p>'
+          : '<a class="dl-btn" href="' + p.download_file + '" download>' + p.download_label + '</a>' +
+            '<p class="dl-note">Gratis diunduh. Tool-nya terbuka setelah aktivasi lisensi.</p>');
     }
     var media = p.media_image
       ? '<a class="card-media" href="' + p.detail_url + '" aria-label="Lihat detail ' + p.name + '">' +
         '<img src="' + p.media_image + '" alt="' + p.name + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">' +
+        (p.os_hook ? '<div class="os-hook">' + p.os_hook + '</div>' : '') +
         '<div class="media-tag">' + (p.media_tag || '') + '</div></a>'
       : p.media_video
       ? (p.detail_url ? '<a class="card-media" data-media="' + p.id + '" href="' + p.detail_url + '" aria-label="Lihat detail ' + p.name + '">'

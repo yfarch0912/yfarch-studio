@@ -119,6 +119,8 @@ function load(headStatus, url) {
     && themeCard.textContent.includes('Rp60.000')
     && themeCard.textContent.includes('HEMAT 58%')
     && themeCard.textContent.includes('162 tema')
+    && themeCard.textContent.includes('SUPPORT WINDOWS & MAC')
+    && themeCard.querySelector('img').getAttribute('src').includes('eztheme-poster-v3')
     && themeCard.querySelector('h2 a').getAttribute('href') === '/plugins/yf-eztheme');
   // pencarian
   const search = doc.getElementById('search');
@@ -137,6 +139,13 @@ function load(headStatus, url) {
   await tick();
   const add = doc.querySelector('[data-add="yf-eztexture"]');
   ok('aktif: tombol keranjang bisa diklik', !add.disabled);
+  const themeLive = doc.querySelector('[data-product="yf-eztheme"]');
+  ok('kartu EZTheme: tombol Unduh Windows + macOS satu paket',
+    themeLive.textContent.includes('Unduh Windows')
+    && themeLive.textContent.includes('Unduh macOS')
+    && themeLive.textContent.includes('Satu paket .rbz yang sama untuk Windows & macOS')
+    && [...themeLive.querySelectorAll('a.dl-btn')].length === 2
+    && [...themeLive.querySelectorAll('a.dl-btn')].every((x) => x.getAttribute('href') === 'downloads/YF-EZTheme.rbz'));
   add.click();
   ok('keranjang berisi 1 item', doc.getElementById('cart-count').textContent === '1');
   ok('subtotal keranjang Rp69.000', doc.getElementById('cart-subtotal').textContent === 'Rp69.000');
@@ -369,12 +378,16 @@ function load(headStatus, url) {
     path.join(__dirname, '..', 'plugins', 'yf-eztheme.html'), 'utf8');
   const tdom = new JSDOM(themeDetail, { url: 'https://yfarchstudio.web.id/plugins/yf-eztheme' });
   const tdoc = tdom.window.document;
-  ok('detail EZTheme: 162 tema Rp25.000 coret Rp60.000 hemat 58% v1.0.5 Windows',
+  ok('detail EZTheme: 162 tema Rp25.000 coret Rp60.000 hemat 58% v1.1.0 Windows & Mac',
     tdoc.body.textContent.includes('162 tema')
     && tdoc.body.textContent.includes('Rp25.000')
     && tdoc.body.textContent.includes('Rp60.000')
     && tdoc.body.textContent.includes('HEMAT 58%')
-    && tdoc.body.textContent.includes('v1.0.5')
+    && tdoc.body.textContent.includes('v1.1.0')
+    && tdoc.body.textContent.includes('SUPPORT WINDOWS & MAC')
+    && tdoc.body.textContent.includes('Unduh Windows')
+    && tdoc.body.textContent.includes('Unduh macOS')
+    && tdoc.body.textContent.includes('chrome native macOS tidak bisa dicat')
     && tdoc.body.textContent.includes('Windows')
     && !tdoc.body.textContent.includes('7.0.5'));
   ok('detail EZTheme: CTA beli + unduh .rbz + canonical',
