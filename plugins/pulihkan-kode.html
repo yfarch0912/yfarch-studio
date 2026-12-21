@@ -91,6 +91,7 @@
       <div class="notes">
         <div class="note"><span class="meta">Syaratnya</span>Ketiganya harus <b>persis sama</b> dengan pembelian yang sudah <b>lunas</b>: email saat checkout, Machine ID PC yang didaftarkan, dan Order ID pembelian.</div>
         <div class="note"><span class="meta">Di mana melihatnya</span><b>Machine ID</b> tampil di jendela aktivasi plugin. <b>Order ID</b> (format <b>YFE-…</b>) tampil di halaman checkout saat pembayaran dan di panel bantuan pembayaran.</div>
+        <div class="note"><span class="meta">Punya kwitansi asli?</span><b>Unggah berkas kwitansi digitalmu</b> (PDF/gambar) di form — kode verifikasi tertanam di dalamnya diperiksa keasliannya ke server sebagai bukti pembelian, pengganti Order ID. Kwitansi palsu atau yang diubah akan ditolak.</div>
         <div class="note"><span class="meta">Penting</span>Kode hanya jalan di PC dengan Machine ID itu. Ganti PC atau Machine ID berubah? Chat WhatsApp, kami bantu pindahkan.</div>
       </div>
     </section>
@@ -118,7 +119,17 @@
         </div>
         <div class="field">
           <label for="order">Order ID</label>
-          <input id="order" name="order_id" class="mono" type="text" autocomplete="off" placeholder="YFE-XXXXXX-XXXXXX" required />
+          <input id="order" name="order_id" class="mono" type="text" autocomplete="off" placeholder="YFE-XXXXXX-XXXXXX" />
+          <p class="where">Boleh kosong bila kamu mengunggah kwitansi asli di bawah.</p>
+        </div>
+        <div class="field">
+          <label for="receipt-file">Unggah kwitansi digital asli (PDF / gambar)</label>
+          <input id="receipt-file" type="file" accept="application/pdf,image/*" />
+          <p class="where" id="receipt-file-status">Kode verifikasi tersembunyi di kwitansi diperiksa ke server. Berkasnya sendiri tidak dikirim/diunggah ke server — hanya kode tertanamnya yang dibaca di browser ini.</p>
+        </div>
+        <div class="field">
+          <label for="receipt-url">Atau tempel tautan kwitansi asli</label>
+          <input id="receipt-url" type="url" autocomplete="off" placeholder="https://yfarchstudio.web.id/kwitansi?order=…&amp;token=…" />
         </div>
         <button class="submit" id="submit" type="submit">Tampilkan kode aktivasi →</button>
         <div class="msg" id="msg" role="alert"></div>
@@ -152,6 +163,10 @@
   var machine = document.getElementById('machine');
   var order = document.getElementById('order');
   var product = document.getElementById('product');
+  var receiptUrl = document.getElementById('receipt-url');
+  var receiptFile = document.getElementById('receipt-file');
+  var receiptStatus = document.getElementById('receipt-file-status');
+  var receiptPayload = '';
   var submit = document.getElementById('submit');
   var msg = document.getElementById('msg');
   var result = document.getElementById('result');
@@ -177,6 +192,60 @@
     msg.className = 'msg';
   }
 
+  // Baca kode verifikasi tertanam dari berkas kwitansi di browser:
+  // PDF -> metadata/teks tersembunyi; gambar -> QR verifikasi (jsQR).
+  function findPayload(text) {
+    var m = String(text || '').match(/YFRCPT1\.YFE-[A-Z0-9]+-[A-Z0-9]+\.[a-f0-9]{40}/i);
+    return m ? m[0] : '';
+  }
+  function setPayload(payload, label) {
+    receiptPayload = payload || '';
+    receiptStatus.textContent = receiptPayload
+      ? 'Kwitansi terbaca (' + label + ') — keasliannya diperiksa ke server saat kamu klik tampilkan kode.'
+      : 'Kode verifikasi tidak ditemukan di berkas itu. Pakai PDF kwitansi asli dari Store, atau gambar yang memuat QR verifikasinya.';
+  }
+  function decodeImageQr(file) {
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var code = window.jsQR ? window.jsQR(data.data, data.width, data.height) : null;
+      setPayload(code ? findPayload(code.data) : '', 'QR gambar');
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = function () { setPayload('', 'gambar'); };
+    img.src = URL.createObjectURL(file);
+  }
+  receiptFile.addEventListener('change', function () {
+    var file = receiptFile.files && receiptFile.files[0];
+    receiptPayload = '';
+    if (!file) return;
+    receiptStatus.textContent = 'Membaca kode verifikasi tertanam…';
+    if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) {
+      file.arrayBuffer().then(function (buf) {
+        var bytes = new Uint8Array(buf);
+        var text = '';
+        for (var i = 0; i < bytes.length; i += 8192) {
+          text += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        }
+        setPayload(findPayload(text), 'PDF kwitansi');
+      }).catch(function () { setPayload('', 'PDF'); });
+    } else if (window.jsQR) {
+      decodeImageQr(file);
+    } else {
+      var script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+      script.onload = function () { decodeImageQr(file); };
+      script.onerror = function () { setPayload('', 'gambar'); };
+      document.head.appendChild(script);
+    }
+  });
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     clearError();
@@ -185,10 +254,13 @@
       email: email.value.trim(),
       machine_id: machine.value.trim().toUpperCase(),
       order_id: order.value.trim().toUpperCase(),
+      receipt_url: receiptUrl.value.trim() || undefined,
+      receipt_payload: receiptPayload || undefined,
       product: product.value || undefined
     };
-    if (!payload.email || !payload.machine_id || !payload.order_id) {
-      showError('Lengkapi email pembelian, Machine ID, dan Order ID dulu.');
+    if (!payload.email || !payload.machine_id
+      || (!payload.order_id && !payload.receipt_url && !payload.receipt_payload)) {
+      showError('Lengkapi email pembelian dan Machine ID, lalu isi Order ID atau unggah/tempel kwitansi aslimu.');
       return;
     }
     submit.disabled = true;

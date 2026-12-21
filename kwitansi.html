@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Kwitansi Pembelian · YFArchitect Studio</title>
+<meta name="description" content="Kwitansi otomatis pembelian Store YFArch Studio. Buka dengan tautan kwitansi asli, atau Order ID + email pembelian." />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; }
+  header { padding: 22px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 600; letter-spacing: -.02em; color: #111; text-decoration: none; }
+  .back { font-size: 13.5px; color: #44443E; text-decoration: none; border: 1px solid #D8D8D2; border-radius: 99px; padding: 7px 16px; background: #fff; }
+  main { padding: 24px 0 72px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 500; letter-spacing: -.03em; margin: 12px 0 12px; }
+  .lead { font-size: 15.5px; line-height: 1.65; color: #44443E; max-width: 620px; }
+  .card { background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 28px; margin-top: 26px; }
+  .card h2 { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-size: 13.5px; line-height: 1.6; color: #44443E; margin-bottom: 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8E8E88; margin-bottom: 6px; }
+  .field input { width: 100%; font: inherit; font-size: 15px; padding: 13px 15px; border: 1px solid #D8D8D2; border-radius: 12px; background: #fff; color: #111; }
+  .field input.mono { font-family: 'JetBrains Mono', monospace; text-transform: uppercase; }
+  .submit { font: inherit; font-size: 15px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 99px; padding: 14px 28px; cursor: pointer; }
+  .msg { display: none; font-size: 13.5px; line-height: 1.6; border-radius: 12px; padding: 13px 15px; margin-top: 14px; }
+  .msg.error { display: block; background: #FDF0EF; border: 1px solid #F0C6C2; color: #8C1D18; }
+  .receipt { display: none; background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 32px; margin-top: 26px; }
+  .receipt.show { display: block; }
+  .r-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 4px solid #C2FF0A; padding-bottom: 18px; }
+  .r-brand { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .r-sub { font-size: 13px; color: #44443E; margin-top: 4px; line-height: 1.6; }
+  .stamp { align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: .1em; background: #C2FF0A; border: 1.5px solid #111; border-radius: 99px; padding: 7px 18px; }
+  .r-title { font-size: 19px; font-weight: 600; margin: 20px 0 4px; }
+  .r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; margin-top: 16px; font-size: 14px; line-height: 1.6; color: #44443E; }
+  .r-grid b { color: #111; }
+  table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 14.5px; }
+  td { padding: 10px 0; border-bottom: 1px solid #E5E5E0; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.total td { font-weight: 700; font-size: 16px; border-bottom: 2px solid #111; }
+  .r-note { font-size: 13px; line-height: 1.65; color: #44443E; margin-top: 20px; }
+  .r-note a { color: #111; font-weight: 600; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .btn { font: inherit; font-size: 14.5px; font-weight: 600; border-radius: 99px; padding: 12px 24px; cursor: pointer; text-decoration: none; }
+  .btn.primary { background: #C2FF0A; color: #111; border: 1.5px solid #111; }
+  .btn.ghost { background: #fff; color: #111; border: 1px solid #D8D8D2; }
+  footer { border-top: 1px solid #E5E5E0; padding: 26px 0 38px; }
+  footer span { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .05em; color: #8E8E88; }
+  @media print {
+    header, .no-print, footer { display: none !important; }
+    body { background: #fff; }
+    .receipt { border: none; margin: 0; padding: 8px; }
+    main { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">YFArchitect Studio</a>
+    <div>
+      <a class="back" href="/plugins">Store</a>
+      <a class="back" href="/plugins/pulihkan-kode">Pulihkan kode</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="no-print">
+    <span class="meta">Store · Kwitansi otomatis</span>
+    <h1>Kwitansi pembelianmu</h1>
+    <p class="lead">Kwitansi terbit otomatis sesudah pembayaran QRIS lunas. Simpan tautan kwitansi aslimu — kwitansi asli juga bisa dipakai sebagai bukti untuk <strong>memulihkan kode aktivasi yang lupa</strong>. Kode aktivasi sengaja tidak dicantumkan di kwitansi demi keamanan.</p>
+  </div>
+
+  <section class="card no-print" id="lookup-card">
+    <h2>Buka kwitansi</h2>
+    <p class="hint">Tautan kwitansi asli dari layar sukses checkout langsung menampilkan kwitansinya. Tanpa tautan itu, isi Order ID + email pembelian.</p>
+    <form id="lookup-form" novalidate>
+      <div class="field">
+        <label for="order">Order ID</label>
+        <input id="order" class="mono" type="text" autocomplete="off" placeholder="YFE-XXXXXX-XXXXXX" required />
+      </div>
+      <div class="field">
+        <label for="email">Email pembelian</label>
+        <input id="email" type="email" autocomplete="email" placeholder="email@contoh.com" required />
+      </div>
+      <button class="submit" id="lookup-submit" type="submit">Tampilkan kwitansi →</button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="receipt" id="receipt" aria-live="polite"></section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 YFARCHITECT STUDIO — PROBOLINGGO, JAWA TIMUR</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var orderParam = (params.get('order') || '').trim().toUpperCase();
+  var tokenParam = (params.get('token') || '').trim();
+  var msg = document.getElementById('msg');
+  var box = document.getElementById('receipt');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rupiah(n) { return 'Rp' + (Number(n) || 0).toLocaleString('id-ID'); }
+  function tanggal(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    return isNaN(d) ? esc(iso)
+      : d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'long', timeStyle: 'short' }) + ' WIB';
+  }
+  function showError(text) { msg.textContent = text; msg.className = 'msg error'; }
+
+  function render(data) {
+    var r = data.receipt;
+    var rows = (r.items || []).map(function (i) {
+      return '<tr><td>' + esc(i.name) + ' ×' + i.qty + '</td><td>' + rupiah(i.price_idr) + '</td></tr>';
+    }).join('');
+    rows += '<tr><td>Subtotal</td><td>' + rupiah(r.subtotal) + '</td></tr>';
+    if (r.voucher_discount > 0) {
+      rows += '<tr><td>Potongan voucher ' + esc(r.voucher_code || '') + '</td><td>−' + rupiah(r.voucher_discount) + '</td></tr>';
+    }
+    rows += '<tr><td>Total tagihan</td><td>' + rupiah(r.amount) + '</td></tr>';
+    if (r.unique_code > 0) {
+      rows += '<tr><td>Kode unik QRIS</td><td>' + rupiah(r.unique_code) + '</td></tr>';
+    }
+    rows += '<tr class="total"><td>Nominal dibayar · ' + esc(r.method) + '</td><td>' + rupiah(r.payable_amount) + '</td></tr>';
+    var receiptUrl = data.receipt_url ? (window.location.origin + data.receipt_url) : window.location.href;
+    box.innerHTML =
+      '<div class="r-head"><div><div class="r-brand">YFArch Studio</div>'
+      + '<div class="r-sub">Probolinggo, Jawa Timur<br>WhatsApp 0821-4242-4750 · yfarchstudio.web.id</div></div>'
+      + '<span class="stamp">LUNAS</span></div>'
+      + '<div class="r-title">Kwitansi pembayaran</div>'
+      + '<div class="r-grid">'
+      + '<div>Nomor kwitansi<br><b>' + esc(r.number) + '</b></div>'
+      + '<div>Tanggal lunas<br><b>' + tanggal(r.paid_at) + '</b></div>'
+      + '<div>Order ID<br><b>' + esc(r.order_id) + '</b></div>'
+      + '<div>Pembeli<br><b>' + esc(r.buyer_name || '—') + '</b><br>' + esc(r.buyer_email || '—') + '</div>'
+      + '<div>Machine ID<br><b>' + esc(r.machine_id || '—') + '</b></div>'
+      + '<div>Metode<br><b>' + esc(r.method) + '</b></div>'
+      + '</div>'
+      + '<table>' + rows + '</table>'
+      + '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:22px">'
+      + '<div id="receipt-qr" aria-label="QR verifikasi kwitansi"></div>'
+      + '<p class="r-note" style="margin-top:0;max-width:420px"><b>QR verifikasi kwitansi asli.</b> '
+      + 'Kode verifikasi tertanam di QR ini dan tersembunyi di berkas PDF-nya. '
+      + 'Unggah PDF/gambar kwitansi ini di halaman pemulihan kode, web akan memeriksa keasliannya ke server.</p></div>'
+      + '<p class="r-note">Status: <b>LUNAS</b>. Kwitansi ini bukti pembayaran resmi YFArch Studio. '
+      + 'Simpan tautan kwitansi asli ini — bila kode aktivasi lupa, kwitansi asli bisa dipakai memulihkannya di '
+      + '<a href="/plugins/pulihkan-kode">halaman pemulihan kode</a> (kode aktivasi tidak dicantumkan di kwitansi demi keamanan).</p>'
+      + '<div class="actions no-print">'
+      + (data.download_url ? '<a class="btn primary" href="' + esc(data.download_url) + '">Unduh Kwitansi (PDF) ↓</a>' : '')
+      + '<button class="btn ghost" type="button" id="print-btn">Cetak</button>'
+      + '<button class="btn ghost" type="button" id="copy-link-btn">Salin tautan kwitansi</button>'
+      + '</div>';
+    box.className = 'receipt show';
+    document.getElementById('lookup-card').style.display = 'none';
+    if (data.receipt_payload && window.QRCode) {
+      new QRCode(document.getElementById('receipt-qr'), {
+        text: data.receipt_payload, width: 132, height: 132,
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+    }
+    var printBtn = document.getElementById('print-btn');
+    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+    var copyBtn = document.getElementById('copy-link-btn');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var done = function () { copyBtn.textContent = 'Tautan tersalin ✓'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(receiptUrl).then(done, done);
+      } else done();
+    });
+  }
+
+  function handle(out) {
+    if (out.status === 200 && out.data.receipt) render(out.data);
+    else showError((out.data && out.data.error) || 'Kwitansi tidak ditemukan.');
+  }
+  function toJson(res) {
+    return res.json().catch(function () { return {}; })
+      .then(function (data) { return { status: res.status, data: data }; });
+  }
+
+  if (/^YFE-[A-Z0-9]+-[A-Z0-9]+$/.test(orderParam)) {
+    document.getElementById('order').value = orderParam;
+  }
+  if (orderParam && tokenParam) {
+    fetch('/api/receipt?order=' + encodeURIComponent(orderParam)
+      + '&token=' + encodeURIComponent(tokenParam), { cache: 'no-store' })
+      .then(toJson).then(handle)
+      .catch(function () { showError('Koneksi gagal. Coba lagi sebentar.'); });
+  }
+
+  document.getElementById('lookup-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    msg.className = 'msg'; msg.textContent = '';
+    var btn = document.getElementById('lookup-submit');
+    btn.disabled = true; btn.textContent = 'Memeriksa…';
+    fetch('/api/receipt', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        order_id: document.getElementById('order').value.trim().toUpperCase(),
+        email: document.getElementById('email').value.trim(),
+      }),
+    }).then(toJson).then(handle)
+      .catch(function () { showError('Koneksi gagal. Coba lagi sebentar.'); })
+      .finally(function () { btn.disabled = false; btn.textContent = 'Tampilkan kwitansi →'; });
+  });
+})();
+</script>
+</body>
+</html>

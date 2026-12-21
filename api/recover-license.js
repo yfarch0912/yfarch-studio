@@ -1,6 +1,10 @@
 // POST /api/recover-license { email, machine_id, order_id }
+//   atau bukti kwitansi asli: { email, machine_id, receipt_url }
+//   / { email, machine_id, order_id, receipt_token, receipt_no? }
 // Pemulihan kode aktivasi plugin YF (EZTexture/EZTheme): kode yang sama ditampilkan lagi
-// hanya bila ketiganya persis cocok dengan order yang sudah LUNAS.
+// hanya bila datanya persis cocok dengan order yang sudah LUNAS. Kwitansi
+// asli (tautan bertoken HMAC yang tidak bisa ditebak) diterima sebagai
+// bukti pembelian pengganti Order ID — kwitansinya sendiri tidak memuat kode.
 // Semua kegagalan memakai pesan generik yang sama — tidak membocorkan
 // field mana yang salah, apakah order ada, atau data pembeli lain.
 const crypto = require('crypto');
@@ -68,10 +72,34 @@ async function handler(req, res) {
     const body = await lib.readJsonBody(req);
     const email = String(body.email || '').trim().toLowerCase();
     const machineId = String(body.machine_id || '').trim().toUpperCase();
-    const orderId = String(body.order_id || '').trim().toUpperCase();
+    let orderId = String(body.order_id || '').trim().toUpperCase();
     const productId = String(body.product || '').trim();
+    // Bukti kwitansi asli: tautan kwitansi (…/kwitansi?order=…&token=…)
+    // atau nomor kwitansi + tokennya. Token HMAC tidak bisa ditebak.
+    let receiptToken = String(body.receipt_token || '').trim();
+    const receiptNo = String(body.receipt_no || '').trim().toUpperCase();
+    const receiptUrl = String(body.receipt_url || '').trim();
+    if (receiptUrl) {
+      try {
+        const parsed = new URL(receiptUrl, 'https://yfarchstudio.web.id');
+        if (!orderId) orderId = String(parsed.searchParams.get('order') || '').trim().toUpperCase();
+        if (!receiptToken) receiptToken = String(parsed.searchParams.get('token') || '').trim();
+      } catch { /* tautan rusak -> gagal generik di bawah */ }
+    }
+    // Unggahan kwitansi digital: klien mengekstrak muatan tertanam dari
+    // PDF (metadata/teks tersembunyi) atau QR gambar, lalu mengirimnya.
+    // Server tetap memverifikasi HMAC-nya — berkas palsu/diubah ditolak.
+    const uploaded = lib.parseReceiptPayload(
+      String(body.receipt_payload || '') || String(body.receipt_file_text || ''),
+    );
+    if (uploaded) {
+      if (!orderId) orderId = uploaded.order_id;
+      if (!receiptToken) receiptToken = uploaded.token;
+    }
+    const viaReceipt = !!(receiptToken || receiptNo || receiptUrl
+      || body.receipt_payload || body.receipt_file_text);
 
-    if (!allowAttempt(req, orderId)) {
+    if (!allowAttempt(req, orderId || receiptNo || 'kwitansi')) {
       return res.status(429).json({
         error: 'Terlalu banyak percobaan. Tunggu ±15 menit, lalu coba lagi — '
           + 'atau hubungi kami via WhatsApp dengan Order ID kamu.',
@@ -96,9 +124,17 @@ async function handler(req, res) {
         && lib.PRODUCTS[item.id] && (!productId || item.id === productId))
       : [];
     const hasLicenseItem = licenseItems.length > 0;
+    // Jalur kwitansi: token kwitansi asli wajib valid (+ nomor cocok bila
+    // diisi); email + Machine ID tetap wajib persis. Nomor kwitansi saja
+    // tanpa token TIDAK cukup (nomor bisa terlihat orang lain).
+    const receiptOk = !viaReceipt || (!!order
+      && !!receiptToken
+      && lib.validReceiptToken(order, receiptToken)
+      && (!receiptNo || sameText(lib.receiptNumber(order).toUpperCase(), receiptNo)));
     const matches = !!order
       && order.status === 'paid'
       && hasLicenseItem
+      && receiptOk
       && sameText(String(order.email || '').trim().toLowerCase(), email)
       && sameText(String(order.machine_id || '').trim().toUpperCase(), machineId)
       && sameText(String(order.id || '').trim().toUpperCase(), orderId);

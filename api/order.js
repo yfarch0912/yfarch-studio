@@ -53,6 +53,8 @@ module.exports = async (req, res) => {
     out.product = order.product;
     out.product_name = order.product_name;
     out.delivery_note = 'Tempel kode ini di jendela aktivasi plugin.';
+    // Kwitansi otomatis: tautan bertoken + unduhan PDF (tanpa kode aktivasi).
+    out.receipt = lib.receiptLinks(order);
   }
   return res.status(200).json(out);
 };

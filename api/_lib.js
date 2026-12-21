@@ -429,6 +429,192 @@ function getPayment(paymentId) {
   return sakupay(`/api/v1/payments/${encodeURIComponent(paymentId)}`, { method: 'GET' });
 }
 
+// ---------- kwitansi otomatis (21 Des 2026) ----------
+// Sesudah lunas pembeli otomatis mendapat kwitansi. Nomor deterministik
+// dari order; tautan kwitansi bertoken HMAC (LICENSE_SECRET) yang tidak
+// bisa ditebak dari Order ID saja. Kwitansi TIDAK memuat kode aktivasi —
+// tetapi kwitansi asli (tautan bertoken / nomor + token) diterima halaman
+// pemulihan kode sebagai bukti pembelian, bersama email + Machine ID.
+function receiptNumber(order) {
+  if (order.receipt_no) return order.receipt_no;
+  const when = new Date(order.paid_at || order.created_at || Date.now());
+  const ymd = Number.isNaN(when.getTime()) ? '00000000'
+    : when.toISOString().slice(0, 10).replace(/-/g, '');
+  const suffix = crypto.createHash('sha256').update(String(order.id || ''))
+    .digest('hex').slice(0, 6).toUpperCase();
+  return `KW/YF/${ymd}/${suffix}`;
+}
+
+function receiptToken(order, secret = process.env.LICENSE_SECRET) {
+  if (!secret) return null;
+  return crypto.createHmac('sha256', secret)
+    .update(`receipt|${String(order.id || '').toUpperCase()}|${String(order.email || '').trim().toLowerCase()}`)
+    .digest('hex').slice(0, 40);
+}
+
+function validReceiptToken(order, token) {
+  const expected = receiptToken(order);
+  if (!expected || !token) return false;
+  const a = Buffer.from(String(token).trim().toLowerCase());
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function receiptLinks(order) {
+  const token = receiptToken(order);
+  if (!token || order.status !== 'paid') return null;
+  const q = `order=${encodeURIComponent(order.id)}&token=${token}`;
+  return {
+    number: receiptNumber(order),
+    url: `/kwitansi?${q}`,
+    download_url: `/api/receipt?${q}&format=pdf`,
+  };
+}
+
+// Isi kwitansi aman ditampilkan ke pemegang tautan: tanpa kode aktivasi,
+// tanpa payment_url/qr_string.
+function buildReceipt(order) {
+  if (!order || order.status !== 'paid') return null;
+  const items = orderItems(order).map((item) => ({
+    product: item.id, name: item.name, qty: 1, price_idr: Number(item.price_idr) || 0,
+  }));
+  const subtotal = order.subtotal != null ? Number(order.subtotal)
+    : items.reduce((sum, i) => sum + i.price_idr, 0);
+  const amount = Number(order.amount) || 0;
+  const payable = order.payable_amount != null ? Number(order.payable_amount) : amount;
+  return {
+    number: receiptNumber(order),
+    issued_at: order.receipt_issued_at || order.paid_at || order.created_at || null,
+    paid_at: order.paid_at || null,
+    status: 'LUNAS',
+    buyer_name: order.name || '',
+    buyer_email: order.email || '',
+    machine_id: order.machine_id || null,
+    order_id: order.id,
+    items,
+    subtotal,
+    voucher_code: order.voucher_code || null,
+    voucher_discount: Number(order.voucher_discount) || 0,
+    amount,
+    payable_amount: payable,
+    unique_code: payable > amount ? payable - amount : 0,
+    method: 'QRIS (Sakupay)',
+    seller: {
+      name: 'YFArch Studio',
+      location: 'Probolinggo, Jawa Timur',
+      whatsapp: '0821-4242-4750',
+      website: 'yfarchstudio.web.id',
+    },
+  };
+}
+
+// Muatan verifikasi tertanam di kwitansi digital: order + token HMAC.
+// Ditanam tersembunyi di PDF (metadata + teks tak kasatmata) dan sebagai
+// QR di halaman kwitansi. Web memeriksa muatan ini ke server — kwitansi
+// palsu/diubah tokennya ditolak karena HMAC tidak bisa dibuat tanpa secret.
+function receiptPayload(order) {
+  const token = receiptToken(order);
+  if (!token) return null;
+  return `YFRCPT1.${String(order.id || '').toUpperCase()}.${token}`;
+}
+
+function parseReceiptPayload(text) {
+  const match = String(text || '').match(/YFRCPT1\.(YFE-[A-Z0-9]+-[A-Z0-9]+)\.([a-f0-9]{40})/i);
+  if (!match) return null;
+  return { order_id: match[1].toUpperCase(), token: match[2].toLowerCase() };
+}
+
+function rupiahText(n) {
+  return `Rp${(Number(n) || 0).toLocaleString('id-ID')}`;
+}
+
+function pdfEscape(text) {
+  return String(text == null ? '' : text)
+    .replace(/[^\x20-\x7E]/g, '-')
+    .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+
+// PDF kwitansi satu halaman, dibuat server tanpa dependensi.
+function receiptPdf(order) {
+  const r = buildReceipt(order);
+  if (!r) return null;
+  const dateText = r.paid_at
+    ? new Date(r.paid_at).toLocaleString('id-ID', {
+      timeZone: 'Asia/Jakarta', dateStyle: 'long', timeStyle: 'short',
+    }) + ' WIB'
+    : '-';
+  const lines = [
+    ['YFArch Studio', 20, true],
+    ['Probolinggo, Jawa Timur - WhatsApp 0821-4242-4750 - yfarchstudio.web.id', 10, false],
+    ['', 10, false],
+    ['KWITANSI PEMBAYARAN - LUNAS', 15, true],
+    [`Nomor kwitansi : ${r.number}`, 11, false],
+    [`Tanggal lunas  : ${dateText}`, 11, false],
+    [`Order ID       : ${r.order_id}`, 11, false],
+    ['', 10, false],
+    [`Pembeli        : ${r.buyer_name}`, 11, false],
+    [`Email          : ${r.buyer_email}`, 11, false],
+    [`Machine ID     : ${r.machine_id || '-'}`, 11, false],
+    ['', 10, false],
+    ...r.items.map((i) => [`${i.name} x${i.qty}`, 11, false, rupiahText(i.price_idr)]),
+    [`Subtotal`, 11, false, rupiahText(r.subtotal)],
+    ...(r.voucher_discount > 0
+      ? [[`Potongan voucher ${r.voucher_code || ''}`, 11, false, `-${rupiahText(r.voucher_discount)}`]] : []),
+    [`Total tagihan`, 11, true, rupiahText(r.amount)],
+    ...(r.unique_code > 0
+      ? [[`Kode unik QRIS`, 11, false, rupiahText(r.unique_code)]] : []),
+    [`Nominal dibayar (${r.method})`, 12, true, rupiahText(r.payable_amount)],
+    ['', 10, false],
+    ['Status: LUNAS. Kwitansi ini bukti pembayaran resmi YFArch Studio.', 10, false],
+    ['Simpan kwitansi ini: tautan/nomor kwitansi asli bisa dipakai', 10, false],
+    ['memulihkan kode aktivasi yang lupa di yfarchstudio.web.id/plugins/pulihkan-kode', 10, false],
+    ['(kode aktivasi tidak dicantumkan di kwitansi demi keamanan).', 10, false],
+  ];
+  let y = 790;
+  const ops = [];
+  for (const [text, size, bold, right] of lines) {
+    if (text) {
+      ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf 56 ${y} Td (${pdfEscape(text)}) Tj ET`);
+      if (right) {
+        const w = pdfEscape(right).length * size * 0.55;
+        ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${Math.round(539 - w)} ${y} Td (${pdfEscape(right)}) Tj ET`);
+      }
+    }
+    y -= size + 9;
+  }
+  ops.push('0.76 1 0.04 rg 56 742 483 4 re f');
+  // Tanda tersembunyi: muatan verifikasi sebagai teks putih 1pt di pojok
+  // (tidak terlihat mata, terbaca saat berkas diunggah untuk diperiksa).
+  const payload = receiptPayload(order);
+  if (payload) ops.push(`BT /F1 1 Tf 1 1 1 rg 4 4 Td (${pdfEscape(payload)}) Tj ET`);
+  const stream = ops.join('\n');
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '
+      + '/Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
+    `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
+    // Metadata dokumen ikut membawa muatan verifikasi yang sama.
+    `<< /Title (Kwitansi ${pdfEscape(r.number)} - YFArch Studio) `
+      + `/Author (YFArch Studio) /Creator (YFArch Store) `
+      + `/Keywords (${pdfEscape(payload || '')}) `
+      + `/Subject (Kwitansi pembayaran ${pdfEscape(r.order_id)} LUNAS) >>`,
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((body, i) => {
+    offsets.push(Buffer.byteLength(pdf));
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+  });
+  const xrefAt = Buffer.byteLength(pdf);
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) pdf += `${String(off).padStart(10, '0')} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info ${objects.length} 0 R >>\nstartxref\n${xrefAt}\n%%EOF`;
+  return Buffer.from(pdf, 'utf8');
+}
+
 // Tandai order lunas + terbitkan lisensi per item lisensi dan tautan
 // unduh per item unduhan. Idempoten.
 async function finalizePaid(order) {
@@ -452,6 +638,9 @@ async function finalizePaid(order) {
     }));
   // Kompatibilitas order/halaman lama: lisensi pertama di field tunggal.
   if (order.licenses.length) order.license_key = order.licenses[0].license_key;
+  // Kwitansi otomatis terbit bersamaan dengan pelunasan.
+  order.receipt_no = receiptNumber(order);
+  order.receipt_issued_at = order.receipt_issued_at || order.paid_at;
   await saveOrder(order);
   return order;
 }
@@ -510,6 +699,14 @@ module.exports = {
   findReusableOrder,
   createPayment,
   getPayment,
+  receiptNumber,
+  receiptToken,
+  validReceiptToken,
+  receiptLinks,
+  buildReceipt,
+  receiptPayload,
+  parseReceiptPayload,
+  receiptPdf,
   finalizePaid,
   newOrderId,
   readJsonBody,

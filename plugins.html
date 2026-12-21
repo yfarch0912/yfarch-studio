@@ -854,6 +854,16 @@
     if (!parts.length && data.license_key) {
       parts.push('<div class="deliver"><div class="license">' + data.license_key + '</div></div>');
     }
+    if (data.receipt && data.receipt.url) {
+      var receiptFull = window.location.origin + data.receipt.url;
+      parts.push('<div class="deliver"><div class="pname">Kwitansi otomatis · ' + data.receipt.number + '</div>' +
+        '<p>Pembayaranmu tercatat <strong>LUNAS</strong>. Simpan kwitansi aslinya — bisa dipakai memulihkan kode aktivasi yang lupa.</p>' +
+        '<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '<a class="cta" href="' + data.receipt.download_url + '">Unduh Kwitansi (PDF) ↓</a>' +
+        '<a class="cta" target="_blank" rel="noopener" href="' + data.receipt.url + '">Lihat kwitansi</a>' +
+        '<button type="button" class="cta copy-code" data-code="' + receiptFull + '">Salin tautan kwitansi</button>' +
+        '</p></div>');
+    }
     document.getElementById('co-deliveries').innerHTML = parts.join('');
     Array.prototype.forEach.call(document.querySelectorAll('.copy-code'), function (btn) {
       btn.addEventListener('click', function () {

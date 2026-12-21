@@ -16,6 +16,7 @@ const webhook = require('../api/webhook-sakupay');
 const orderHandler = require('../api/order');
 const recoverHandler = require('../api/recover-license');
 const adminHandler = require('../api/admin-orders');
+const receiptHandler = require('../api/receipt');
 
 let passed = 0;
 function ok(name, cond) {
@@ -520,6 +521,84 @@ let lastOrderId;
   await adminHandler(adminReq({ action: 'logout' }, cookie), res);
   ok('admin: logout menghapus cookie sesi',
     res.statusCode === 200 && String(res.headers['set-cookie'] || '').includes('Max-Age=0'));
+  delete process.env.STORE_ADMIN_KEY;
+
+
+  // --- kwitansi otomatis + pemulihan via kwitansi asli ---
+  const kwPaidOrder = await lib.getOrder(lastOrderId);
+  const links = lib.receiptLinks(kwPaidOrder);
+  ok('kwitansi: nomor + tautan bertoken untuk order lunas',
+    /^KW\/YF\/\d{8}\//.test(links.number) && links.url.startsWith('/kwitansi?order=')
+    && links.download_url.includes('format=pdf'));
+  const receipt = lib.buildReceipt(kwPaidOrder);
+  ok('kwitansi: isi lengkap LUNAS tanpa kode aktivasi',
+    receipt.status === 'LUNAS' && receipt.buyer_email === 'budi@example.com'
+    && receipt.machine_id === 'YF-ABCD-1234' && receipt.order_id === lastOrderId
+    && receipt.items[0].name === 'YF EZTexture' && receipt.method.includes('QRIS')
+    && !JSON.stringify(receipt).includes('3982-A423'));
+  const kwToken = new URLSearchParams(links.url.split('?')[1]).get('token');
+  res = mockRes();
+  await receiptHandler({ method: 'GET', query: { order: lastOrderId, token: kwToken }, url: '/api/receipt' }, res);
+  ok('kwitansi: tautan asli membuka kwitansi', res.statusCode === 200 && res.body.receipt.number === links.number);
+  res = mockRes();
+  await receiptHandler({ method: 'GET', query: { order: lastOrderId, token: 'f'.repeat(40) }, url: '/api/receipt' }, res);
+  ok('kwitansi: token palsu ditolak', res.statusCode === 404 && !res.body.receipt);
+  res = mockRes();
+  await receiptHandler({ method: 'POST', body: { order_id: lastOrderId, email: 'budi@example.com' }, headers: {} }, res);
+  ok('kwitansi: buka lagi Order ID + email', res.statusCode === 200 && !!res.body.download_url);
+  res = mockRes();
+  await receiptHandler({ method: 'POST', body: { order_id: lastOrderId, email: 'lain@example.com' }, headers: {} }, res);
+  ok('kwitansi: email salah ditolak generik', res.statusCode === 404);
+  // order belum lunas tidak menghasilkan kwitansi LUNAS
+  await lib.saveOrder({ id: 'YFE-TEST-BELUM1', status: 'pending', name: 'Belum', email: 'belum@example.com',
+    machine_id: 'YF-ABCD-1234', items: [{ id: 'yf-eztexture', name: 'YF EZTexture', type: 'license', price_idr: 69000 }],
+    subtotal: 69000, amount: 69000, payable_amount: 69037, created_at: new Date().toISOString() });
+  const kwPendingOrder = await lib.getOrder('YFE-TEST-BELUM1');
+  ok('kwitansi: order pending tanpa kwitansi/tautan', lib.buildReceipt(kwPendingOrder) === null && lib.receiptLinks(kwPendingOrder) === null);
+  res = mockRes();
+  await receiptHandler({ method: 'GET', query: { order: 'YFE-TEST-BELUM1', token: lib.receiptToken(kwPendingOrder) }, url: '/api/receipt' }, res);
+  ok('kwitansi: pending ditolak walau token benar', res.statusCode === 404 && /belum lunas/.test(res.body.error));
+  // PDF + tanda tersembunyi tertanam, lalu unggahan PDF memulihkan kode
+  const pdf = lib.receiptPdf(kwPaidOrder);
+  const pdfText = pdf.toString('latin1');
+  ok('kwitansi PDF: valid + muatan verifikasi tertanam tersembunyi',
+    pdfText.startsWith('%PDF-') && pdfText.includes(lib.receiptPayload(kwPaidOrder))
+    && pdfText.includes('/Keywords') && !pdfText.includes('3982-A423-C4D0-60DA'));
+  res = mockRes(); let pdfOut = null; res.end = (b) => { pdfOut = b; return res; };
+  await receiptHandler({ method: 'GET', query: { order: lastOrderId, token: kwToken, format: 'pdf' }, url: '/api/receipt' }, res);
+  ok('kwitansi: unduh PDF dari tautan asli', res.statusCode === 200 && pdfOut && pdfOut.toString('latin1').startsWith('%PDF-'));
+  recoverHandler._resetAttempts();
+  res = mockRes();
+  await recoverHandler(recoverReq({ email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+    receipt_payload: lib.parseReceiptPayload(pdfText) && lib.receiptPayload(kwPaidOrder) }), res);
+  ok('pulihkan via unggahan kwitansi asli: kode tampil tanpa Order ID',
+    res.statusCode === 200 && res.body.license_key === '3982-A423-C4D0-60DA');
+  res = mockRes();
+  await recoverHandler(recoverReq({ email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+    receipt_url: 'https://yfarchstudio.web.id' + links.url }), res);
+  ok('pulihkan via tautan kwitansi asli', res.statusCode === 200 && res.body.license_key === '3982-A423-C4D0-60DA');
+  res = mockRes();
+  await recoverHandler(recoverReq({ email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+    receipt_payload: 'YFRCPT1.' + lastOrderId + '.' + 'a'.repeat(40) }), res);
+  ok('pulihkan: kwitansi palsu/diubah ditolak', res.statusCode === 400 && !res.body.license_key);
+  res = mockRes();
+  await recoverHandler(recoverReq({ email: 'budi@example.com', machine_id: 'YF-ABCD-1234',
+    order_id: lastOrderId, receipt_no: links.number }), res);
+  ok('pulihkan: nomor kwitansi saja tanpa token ditolak', res.statusCode === 400);
+  // layar sukses order paid membawa tautan kwitansi
+  res = mockRes();
+  await orderHandler({ method: 'GET', query: { id: lastOrderId }, url: '/api/order' }, res);
+  ok('order paid membawa kwitansi otomatis', !!(res.body.receipt && res.body.receipt.download_url));
+  // alat owner menampilkan tautan kwitansi order lunas
+  process.env.STORE_ADMIN_KEY = 'kunci-owner-uji';
+  adminHandler._resetAttempts();
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'login', key: 'kunci-owner-uji' }), res);
+  const cookie2 = String(res.headers['set-cookie'] || '').split(';')[0];
+  res = mockRes();
+  await adminHandler(adminReq({ action: 'search', q: lastOrderId }, cookie2), res);
+  ok('admin: tautan kwitansi tampil per order lunas',
+    (res.body.orders || []).some((o) => o.order_id === lastOrderId && o.receipt && o.receipt.url));
   delete process.env.STORE_ADMIN_KEY;
 
   // kuota promo habis (20 order promo terbayar di store) -> checkout

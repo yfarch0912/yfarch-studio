@@ -189,6 +189,11 @@
       } else if (!paid) {
         html += '<p class="no-license">Order belum lunas — kode aktivasi tidak ditampilkan.</p>';
       }
+      if (paid && o.receipt && o.receipt.url) {
+        html += '<p class="no-license">Kwitansi ' + esc(o.receipt.number)
+          + ' · <a target="_blank" rel="noopener" href="' + esc(o.receipt.url) + '">Lihat kwitansi</a>'
+          + ' · <a href="' + esc(o.receipt.download_url) + '">Unduh PDF</a></p>';
+      }
       return html + '</article>';
     }).join('');
     box.querySelectorAll('[data-copy]').forEach(function (btn) {

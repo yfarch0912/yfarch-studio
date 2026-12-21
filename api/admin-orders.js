@@ -129,6 +129,8 @@ function presentOrder(order) {
     status: order.status || 'pending',
     machine_id: order.machine_id || null,
     licenses, // kosong kecuali lunas
+    // Tautan kwitansi hanya untuk order lunas (bertoken, tanpa kode aktivasi).
+    receipt: paid ? lib.receiptLinks(order) : null,
   };
 }
 
