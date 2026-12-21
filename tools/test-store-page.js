@@ -123,7 +123,7 @@ function load(headStatus, url) {
     && themeCard.textContent.includes('HEMAT 58%')
     && themeCard.textContent.includes('162 tema')
     && themeCard.textContent.includes('SUPPORT WINDOWS & MAC')
-    && themeCard.querySelector('img').getAttribute('src').includes('eztheme-poster-v3')
+    && themeCard.querySelector('img').getAttribute('src').includes('eztheme-poster-v4')
     && themeCard.querySelector('h2 a').getAttribute('href') === '/plugins/yf-eztheme');
   // pencarian
   const search = doc.getElementById('search');
@@ -392,12 +392,12 @@ function load(headStatus, url) {
     path.join(__dirname, '..', 'plugins', 'yf-eztheme.html'), 'utf8');
   const tdom = new JSDOM(themeDetail, { url: 'https://yfarchstudio.web.id/plugins/yf-eztheme' });
   const tdoc = tdom.window.document;
-  ok('detail EZTheme: 162 tema Rp25.000 coret Rp60.000 hemat 58% v1.1.0 Windows & Mac',
+  ok('detail EZTheme: 162 tema Rp25.000 coret Rp60.000 hemat 58% v1.1.1 Windows & Mac',
     tdoc.body.textContent.includes('162 tema')
     && tdoc.body.textContent.includes('Rp25.000')
     && tdoc.body.textContent.includes('Rp60.000')
     && tdoc.body.textContent.includes('HEMAT 58%')
-    && tdoc.body.textContent.includes('v1.1.0')
+    && tdoc.body.textContent.includes('v1.1.1')
     && tdoc.body.textContent.includes('SUPPORT WINDOWS & MAC')
     && tdoc.body.textContent.includes('Unduh Windows')
     && tdoc.body.textContent.includes('Unduh macOS')
