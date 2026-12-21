@@ -89,9 +89,12 @@ function load(headStatus, url) {
     && card.textContent.includes('188 merek'));
   ok('video demo asli thumbnail + poster + label demo asli',
     !!card.querySelector('.card-media video')
-    && card.querySelector('.card-media video').getAttribute('poster').includes('eztexture-demo-asli-v3-poster.webp')
+    && card.querySelector('.card-media video').getAttribute('poster').includes('eztexture-demo-poster-winmac-v1.webp')
     && card.querySelector('.card-media video').getAttribute('src').includes('eztexture-demo-asli-v3.mp4')
     && card.textContent.includes('VIDEO DEMO ASLI') && !card.textContent.includes('MOCKUP VIDEO'));
+  ok('badge SUPPORT WINDOWS & MAC di thumbnail kartu EZTexture',
+    card.textContent.includes('SUPPORT WINDOWS & MAC')
+    && !!card.querySelector('.card-media .os-hook'));
   ok('promo: coret Rp150.000 + HEMAT 54% tampil', card.textContent.includes('HEMAT 54%')
     && card.textContent.includes('Rp150.000')
     && !card.textContent.toLowerCase().includes('harga uji'));
@@ -146,6 +149,13 @@ function load(headStatus, url) {
     && themeLive.textContent.includes('Satu paket .rbz yang sama untuk Windows & macOS')
     && [...themeLive.querySelectorAll('a.dl-btn')].length === 2
     && [...themeLive.querySelectorAll('a.dl-btn')].every((x) => x.getAttribute('href') === 'downloads/YF-EZTheme.rbz'));
+  const texLive = doc.querySelector('[data-product="yf-eztexture"]');
+  ok('kartu EZTexture: tombol Unduh Windows + macOS satu paket',
+    texLive.textContent.includes('Unduh Windows')
+    && texLive.textContent.includes('Unduh macOS')
+    && texLive.textContent.includes('Satu paket .rbz yang sama untuk Windows & macOS')
+    && [...texLive.querySelectorAll('a.dl-btn')].length === 2
+    && [...texLive.querySelectorAll('a.dl-btn')].every((x) => x.getAttribute('href') === 'downloads/YF-EZTexture.rbz'));
   add.click();
   ok('keranjang berisi 1 item', doc.getElementById('cart-count').textContent === '1');
   ok('subtotal keranjang Rp69.000', doc.getElementById('cart-subtotal').textContent === 'Rp69.000');
@@ -350,8 +360,12 @@ function load(headStatus, url) {
   ok('detail: video demo asli + poster + label demo asli',
     !!ddoc.querySelector('.media video')
     && ddoc.querySelector('.media video').getAttribute('src').includes('eztexture-demo-asli-v3.mp4')
-    && ddoc.querySelector('.media video').getAttribute('poster').includes('eztexture-demo-asli-v3-poster.webp')
+    && ddoc.querySelector('.media video').getAttribute('poster').includes('eztexture-demo-poster-winmac-v1.webp')
     && ddoc.body.textContent.includes('VIDEO DEMO ASLI') && !ddoc.body.textContent.includes('MOCKUP VIDEO'));
+  ok('detail: badge SUPPORT WINDOWS & MAC + tombol Windows/macOS',
+    ddoc.body.textContent.includes('SUPPORT WINDOWS & MAC')
+    && [...ddoc.querySelectorAll('a')].some((a) => a.textContent.includes('Unduh Windows'))
+    && [...ddoc.querySelectorAll('a')].some((a) => a.textContent.includes('Unduh macOS')));
   ok('detail: canonical + OG produk',
     ddoc.querySelector('link[rel="canonical"]').getAttribute('href')
       === 'https://yfarchstudio.web.id/plugins/yf-eztexture'

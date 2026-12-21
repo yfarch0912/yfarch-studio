@@ -79,3 +79,31 @@ Perilaku server:
 - Keranjang pembeli tersimpan di localStorage browser mereka.
 - Setelah lunas: kode lisensi per produk `license` + tautan unduh per
   produk `download` tampil di halaman checkout.
+
+## Aturan badge platform — semua plugin (keputusan user 21 Des 2026)
+
+Berlaku untuk SEMUA plugin Store, yang sudah live maupun yang baru:
+
+1. **Badge/hook platform wajib** di thumbnail kartu katalog Store dan
+   hero halaman detail, mencolok (lime `#C2FF0A`): mis.
+   `SUPPORT WINDOWS & MAC`, `SUPPORT WINDOWS`, atau `SUPPORT MAC` —
+   **sesuai dukungan sebenarnya**. Jangan pernah mengklaim Mac bila
+   plugin tidak bisa jalan di Mac (dan sebaliknya).
+2. **Tombol unduh per OS**: tombol terpisah `Unduh Windows ↓` dan
+   `Unduh macOS ↓` di kartu Store + halaman detail untuk platform yang
+   didukung. Bila satu paket `.rbz` yang sama untuk keduanya, kedua
+   tombol boleh menunjuk berkas yang sama dengan label jujur
+   "Satu paket .rbz yang sama untuk Windows & macOS".
+   Di `plugins.html`: set `os_hook: 'SUPPORT WINDOWS & MAC'` +
+   `download_os: true` pada entri produk (badge tampil juga di media
+   video); poster/thumbnail baru memakai nama aset baru (cache
+   immutable `/assets/*`).
+3. **Teks jujur perbedaan platform** di deskripsi kartu, lead detail,
+   dan FAQ: sebutkan fitur yang berbeda/tidak bisa di tiap platform
+   (contoh EZTheme: chrome UI native Mac tidak bisa dicat plugin),
+   jangan menyembunyikan batasnya.
+4. Harga, lisensi, dan klaim lain tidak berubah hanya karena badge
+   platform ditambahkan.
+
+Contoh terpasang: YF EZTexture dan YF EZTheme — badge
+`SUPPORT WINDOWS & MAC`, tombol Windows + macOS, satu paket .rbz.
