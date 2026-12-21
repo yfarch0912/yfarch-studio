@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Inter', system-ui, sans-serif; background: #F6F5F0; color: #111; -webkit-font-smoothing: antialiased; }
@@ -32,31 +32,52 @@
   .submit { font: inherit; font-size: 15px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 99px; padding: 14px 28px; cursor: pointer; }
   .msg { display: none; font-size: 13.5px; line-height: 1.6; border-radius: 12px; padding: 13px 15px; margin-top: 14px; }
   .msg.error { display: block; background: #FDF0EF; border: 1px solid #F0C6C2; color: #8C1D18; }
-  .receipt { display: none; background: #fff; border: 1px solid #E5E5E0; border-radius: 22px; padding: 32px; margin-top: 26px; }
+  .receipt { display: none; background: #fff; border: 1px solid #E2E0D4; border-radius: 28px; margin-top: 26px; overflow: hidden; box-shadow: 0 30px 70px -30px rgba(20,20,10,.35), 0 2px 0 #C2FF0A inset; }
   .receipt.show { display: block; }
-  .r-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 4px solid #C2FF0A; padding-bottom: 18px; }
-  .r-brand { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-  .r-sub { font-size: 13px; color: #44443E; margin-top: 4px; line-height: 1.6; }
-  .stamp { align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: .1em; background: #C2FF0A; border: 1.5px solid #111; border-radius: 99px; padding: 7px 18px; }
-  .r-title { font-size: 19px; font-weight: 600; margin: 20px 0 4px; }
-  .r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; margin-top: 16px; font-size: 14px; line-height: 1.6; color: #44443E; }
-  .r-grid b { color: #111; }
-  table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 14.5px; }
-  td { padding: 10px 0; border-bottom: 1px solid #E5E5E0; }
-  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  tr.total td { font-weight: 700; font-size: 16px; border-bottom: 2px solid #111; }
-  .r-note { font-size: 13px; line-height: 1.65; color: #44443E; margin-top: 20px; }
+  .r-top { background: #0B0B0C; color: #F6F5F0; padding: 30px 34px 26px; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; position: relative; overflow: hidden; }
+  .r-top::after { content: ""; position: absolute; right: -70px; top: -90px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(194,255,10,.28), transparent 65%); }
+  .r-brandrow { display: flex; gap: 14px; align-items: center; position: relative; z-index: 1; }
+  .r-logo { width: 52px; height: 52px; border-radius: 15px; background: #C2FF0A; color: #0B0B0C; display: grid; place-items: center; font-family: 'Instrument Serif', Georgia, serif; font-size: 24px; letter-spacing: .02em; flex: none; }
+  .r-brand { font-family: 'Instrument Serif', Georgia, serif; font-size: 30px; line-height: 1; letter-spacing: .01em; }
+  .r-sub { font-size: 12.5px; color: #B9B9AE; margin-top: 6px; line-height: 1.55; }
+  .r-topmeta { text-align: right; position: relative; z-index: 1; }
+  .r-kicker { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .22em; color: #C2FF0A; text-transform: uppercase; }
+  .r-number { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; margin-top: 6px; }
+  .r-date { font-size: 12.5px; color: #B9B9AE; margin-top: 4px; }
+  .r-body { padding: 30px 34px 8px; position: relative; }
+  .stamp { position: absolute; right: 30px; top: 24px; transform: rotate(-8deg); font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: .28em; color: #3F6212; border: 2.5px solid #65A30D; outline: 1.5px solid rgba(101,163,13,.45); outline-offset: 3px; border-radius: 8px; padding: 7px 14px 7px 18px; background: rgba(194,255,10,.16); }
+  .r-amount-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #8E8E88; }
+  .r-amount { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(42px, 7vw, 58px); line-height: 1.05; letter-spacing: -.01em; margin-top: 4px; }
+  .r-method { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 600; background: #F6F5F0; border: 1px solid #E2E0D4; border-radius: 99px; padding: 5px 13px; }
+  .r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 26px; margin-top: 28px; padding-top: 22px; border-top: 1px dashed #D8D8D2; font-size: 14px; line-height: 1.55; color: #44443E; }
+  .r-grid .lab { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #8E8E88; display: block; margin-bottom: 3px; }
+  .r-grid b { color: #111; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 14.5px; }
+  td { padding: 11px 0; border-bottom: 1px dashed #E5E5E0; color: #33332B; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; color: #111; }
+  tr.total td { background: #0B0B0C; color: #F6F5F0; font-weight: 700; font-size: 16px; border-bottom: none; padding: 15px 16px; }
+  tr.total td:first-child { border-radius: 12px 0 0 12px; }
+  tr.total td:last-child { border-radius: 0 12px 12px 0; color: #C2FF0A; }
+  .r-perf { position: relative; border-top: 2px dashed #D8D8D2; margin: 28px -34px 0; }
+  .r-perf::before, .r-perf::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #F6F5F0; border: 1px solid #E2E0D4; }
+  .r-perf::before { left: -13px; } .r-perf::after { right: -13px; }
+  .r-verify { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; padding: 24px 0 4px; }
+  .r-qrbox { background: #fff; border: 1.5px dashed #B9B9AE; border-radius: 16px; padding: 12px; line-height: 0; }
+  .r-note { font-size: 13px; line-height: 1.65; color: #44443E; }
   .r-note a { color: #111; font-weight: 600; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .r-barcode { height: 42px; margin: 22px 0 6px; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 5px, #111 5px 9px, transparent 9px 12px, #111 12px 13px, transparent 13px 18px, #111 18px 22px, transparent 22px 25px); opacity: .85; }
+  .r-barcode-num { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .3em; text-align: center; color: #8E8E88; padding-bottom: 26px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 34px 30px; }
   .btn { font: inherit; font-size: 14.5px; font-weight: 600; border-radius: 99px; padding: 12px 24px; cursor: pointer; text-decoration: none; }
-  .btn.primary { background: #C2FF0A; color: #111; border: 1.5px solid #111; }
+  .btn.primary { background: #C2FF0A; color: #111; border: 1.5px solid #111; box-shadow: 0 3px 0 #111; }
   .btn.ghost { background: #fff; color: #111; border: 1px solid #D8D8D2; }
+  @media (max-width: 560px) { .r-top, .r-body { padding-left: 22px; padding-right: 22px; } .actions { margin-left: 22px; margin-right: 22px; } .r-topmeta { text-align: left; } .stamp { position: static; display: inline-block; margin-bottom: 14px; } }
   footer { border-top: 1px solid #E5E5E0; padding: 26px 0 38px; }
   footer span { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .05em; color: #8E8E88; }
   @media print {
     header, .no-print, footer { display: none !important; }
     body { background: #fff; }
-    .receipt { border: none; margin: 0; padding: 8px; }
+    .receipt { border: none; margin: 0; box-shadow: none; }
     main { padding: 0; }
   }
 </style>
@@ -140,27 +161,33 @@
     rows += '<tr class="total"><td>Nominal dibayar · ' + esc(r.method) + '</td><td>' + rupiah(r.payable_amount) + '</td></tr>';
     var receiptUrl = data.receipt_url ? (window.location.origin + data.receipt_url) : window.location.href;
     box.innerHTML =
-      '<div class="r-head"><div><div class="r-brand">YFArch Studio</div>'
-      + '<div class="r-sub">Probolinggo, Jawa Timur<br>WhatsApp 0821-4242-4750 · yfarchstudio.web.id</div></div>'
-      + '<span class="stamp">LUNAS</span></div>'
-      + '<div class="r-title">Kwitansi pembayaran</div>'
+      '<div class="r-top"><div class="r-brandrow"><div class="r-logo">YF</div><div>'
+      + '<div class="r-brand">YFArch Studio</div>'
+      + '<div class="r-sub">Probolinggo, Jawa Timur<br>WhatsApp 0821-4242-4750 · yfarchstudio.web.id</div></div></div>'
+      + '<div class="r-topmeta"><div class="r-kicker">Kwitansi pembayaran</div>'
+      + '<div class="r-number">' + esc(r.number) + '</div>'
+      + '<div class="r-date">' + tanggal(r.paid_at) + '</div></div></div>'
+      + '<div class="r-body"><span class="stamp">LUNAS</span>'
+      + '<div class="r-amount-label">Nominal dibayar</div>'
+      + '<div class="r-amount">' + rupiah(r.payable_amount) + '</div>'
+      + '<span class="r-method">' + esc(r.method) + ' · Status LUNAS</span>'
       + '<div class="r-grid">'
-      + '<div>Nomor kwitansi<br><b>' + esc(r.number) + '</b></div>'
-      + '<div>Tanggal lunas<br><b>' + tanggal(r.paid_at) + '</b></div>'
-      + '<div>Order ID<br><b>' + esc(r.order_id) + '</b></div>'
-      + '<div>Pembeli<br><b>' + esc(r.buyer_name || '—') + '</b><br>' + esc(r.buyer_email || '—') + '</div>'
-      + '<div>Machine ID<br><b>' + esc(r.machine_id || '—') + '</b></div>'
-      + '<div>Metode<br><b>' + esc(r.method) + '</b></div>'
+      + '<div><span class="lab">Pembeli</span><b>' + esc(r.buyer_name || '—') + '</b><br>' + esc(r.buyer_email || '—') + '</div>'
+      + '<div><span class="lab">Order ID</span><b>' + esc(r.order_id) + '</b></div>'
+      + '<div><span class="lab">Machine ID</span><b>' + esc(r.machine_id || '—') + '</b></div>'
+      + '<div><span class="lab">Tanggal lunas</span><b>' + tanggal(r.paid_at) + '</b></div>'
       + '</div>'
       + '<table>' + rows + '</table>'
-      + '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:22px">'
-      + '<div id="receipt-qr" aria-label="QR verifikasi kwitansi"></div>'
-      + '<p class="r-note" style="margin-top:0;max-width:420px"><b>QR verifikasi kwitansi asli.</b> '
+      + '<div class="r-perf"></div>'
+      + '<div class="r-verify"><div class="r-qrbox"><div id="receipt-qr" aria-label="QR verifikasi kwitansi"></div></div>'
+      + '<p class="r-note" style="max-width:400px"><b>QR verifikasi kwitansi asli.</b> '
       + 'Kode verifikasi tertanam di QR ini dan tersembunyi di berkas PDF-nya. '
       + 'Unggah PDF/gambar kwitansi ini di halaman pemulihan kode, web akan memeriksa keasliannya ke server.</p></div>'
-      + '<p class="r-note">Status: <b>LUNAS</b>. Kwitansi ini bukti pembayaran resmi YFArch Studio. '
+      + '<p class="r-note">Kwitansi ini bukti pembayaran resmi YFArch Studio. '
       + 'Simpan tautan kwitansi asli ini — bila kode aktivasi lupa, kwitansi asli bisa dipakai memulihkannya di '
       + '<a href="/plugins/pulihkan-kode">halaman pemulihan kode</a> (kode aktivasi tidak dicantumkan di kwitansi demi keamanan).</p>'
+      + '<div class="r-barcode" aria-hidden="true"></div>'
+      + '<div class="r-barcode-num">' + esc(r.number) + '</div></div>'
       + '<div class="actions no-print">'
       + (data.download_url ? '<a class="btn primary" href="' + esc(data.download_url) + '">Unduh Kwitansi (PDF) ↓</a>' : '')
       + '<button class="btn ghost" type="button" id="print-btn">Cetak</button>'

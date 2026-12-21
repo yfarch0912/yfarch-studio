@@ -534,7 +534,9 @@ function pdfEscape(text) {
     .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 }
 
-// PDF kwitansi satu halaman, dibuat server tanpa dependensi.
+// PDF kwitansi satu halaman premium, dibuat server tanpa dependensi:
+// kartu krem, kepala hitam + logo YF lime, nominal besar, cap LUNAS miring,
+// tabel rincian, pita total hitam, barcode nomor kwitansi.
 function receiptPdf(order) {
   const r = buildReceipt(order);
   if (!r) return null;
@@ -543,46 +545,95 @@ function receiptPdf(order) {
       timeZone: 'Asia/Jakarta', dateStyle: 'long', timeStyle: 'short',
     }) + ' WIB'
     : '-';
-  const lines = [
-    ['YFArch Studio', 20, true],
-    ['Probolinggo, Jawa Timur - WhatsApp 0821-4242-4750 - yfarchstudio.web.id', 10, false],
-    ['', 10, false],
-    ['KWITANSI PEMBAYARAN - LUNAS', 15, true],
-    [`Nomor kwitansi : ${r.number}`, 11, false],
-    [`Tanggal lunas  : ${dateText}`, 11, false],
-    [`Order ID       : ${r.order_id}`, 11, false],
-    ['', 10, false],
-    [`Pembeli        : ${r.buyer_name}`, 11, false],
-    [`Email          : ${r.buyer_email}`, 11, false],
-    [`Machine ID     : ${r.machine_id || '-'}`, 11, false],
-    ['', 10, false],
-    ...r.items.map((i) => [`${i.name} x${i.qty}`, 11, false, rupiahText(i.price_idr)]),
-    [`Subtotal`, 11, false, rupiahText(r.subtotal)],
-    ...(r.voucher_discount > 0
-      ? [[`Potongan voucher ${r.voucher_code || ''}`, 11, false, `-${rupiahText(r.voucher_discount)}`]] : []),
-    [`Total tagihan`, 11, true, rupiahText(r.amount)],
-    ...(r.unique_code > 0
-      ? [[`Kode unik QRIS`, 11, false, rupiahText(r.unique_code)]] : []),
-    [`Nominal dibayar (${r.method})`, 12, true, rupiahText(r.payable_amount)],
-    ['', 10, false],
-    ['Status: LUNAS. Kwitansi ini bukti pembayaran resmi YFArch Studio.', 10, false],
-    ['Simpan kwitansi ini: tautan/nomor kwitansi asli bisa dipakai', 10, false],
-    ['memulihkan kode aktivasi yang lupa di yfarchstudio.web.id/plugins/pulihkan-kode', 10, false],
-    ['(kode aktivasi tidak dicantumkan di kwitansi demi keamanan).', 10, false],
-  ];
-  let y = 790;
   const ops = [];
-  for (const [text, size, bold, right] of lines) {
-    if (text) {
-      ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf 56 ${y} Td (${pdfEscape(text)}) Tj ET`);
-      if (right) {
-        const w = pdfEscape(right).length * size * 0.55;
-        ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${Math.round(539 - w)} ${y} Td (${pdfEscape(right)}) Tj ET`);
-      }
-    }
-    y -= size + 9;
+  const rect = (x, y, w, h, rgb) => ops.push(`${rgb} rg ${x} ${y} ${w} ${h} re f`);
+  const line = (x1, y1, x2, y2, rgb, wdt = 0.7) =>
+    ops.push(`${rgb} RG ${wdt} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text = (t, x, y, size, bold, rgb = '0.07 0.07 0.07', align = 'l') => {
+    const str = pdfEscape(t);
+    const w = str.length * size * (bold ? 0.58 : 0.52);
+    const tx = align === 'r' ? x - w : align === 'c' ? x - w / 2 : x;
+    ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb} rg ${tx.toFixed(1)} ${y} Td (${str}) Tj ET`);
+  };
+  const CREAM = '0.965 0.961 0.941', DARK = '0.043 0.043 0.047',
+    LIME = '0.761 1 0.039', GRAY = '0.45 0.45 0.42', LGRAY = '0.73 0.73 0.69',
+    GREEN = '0.25 0.38 0.07';
+  // latar + kartu
+  rect(0, 0, 595, 842, CREAM);
+  rect(42, 52, 511, 738, '1 1 1');
+  rect(42, 788, 511, 3, LIME);
+  // kepala hitam
+  rect(42, 688, 511, 100, DARK);
+  rect(68, 716, 48, 48, LIME);
+  text('YF', 92, 733, 22, true, DARK, 'c');
+  text('YFArch Studio', 132, 744, 21, true, '0.965 0.961 0.941');
+  text('Probolinggo, Jawa Timur', 132, 726, 10, false, LGRAY);
+  text('WhatsApp 0821-4242-4750 - yfarchstudio.web.id', 132, 712, 9, false, LGRAY);
+  text('KWITANSI PEMBAYARAN', 527, 756, 9, true, LIME, 'r');
+  text(r.number, 527, 738, 13, true, '1 1 1', 'r');
+  text(dateText, 527, 722, 9.5, false, LGRAY, 'r');
+  // nominal hero + cap LUNAS miring
+  text('NOMINAL DIBAYAR', 68, 652, 9, true, GRAY);
+  text(rupiahText(r.payable_amount), 68, 614, 34, true, DARK);
+  text(`${r.method}  -  Status LUNAS`, 68, 594, 10.5, false, GRAY);
+  const ang = -8 * Math.PI / 180, cos = Math.cos(ang).toFixed(4), sin = Math.sin(ang).toFixed(4);
+  ops.push(`q ${cos} ${sin} ${(-sin).toFixed(4)} ${cos} 452 628 cm`);
+  ops.push(`${GREEN} RG 2.2 w -58 -16 116 34 re S`);
+  ops.push(`BT /F2 17 Tf ${GREEN} rg -42 -6 Td (L U N A S) Tj ET`);
+  ops.push('Q');
+  line(68, 574, 527, 574, '0.85 0.85 0.82');
+  // meta dua kolom
+  const meta = [
+    ['PEMBELI', r.buyer_name || '-'], ['ORDER ID', r.order_id],
+    ['EMAIL', r.buyer_email || '-'], ['MACHINE ID', r.machine_id || '-'],
+    ['TANGGAL LUNAS', dateText], ['METODE', r.method],
+  ];
+  meta.forEach(([lab, val], i) => {
+    const x = i % 2 === 0 ? 68 : 312;
+    const y = 548 - Math.floor(i / 2) * 40;
+    text(lab, x, y, 8, true, GRAY);
+    text(String(val).slice(0, 42), x, y - 15, 11, true, DARK);
+  });
+  // rincian
+  let y = 408;
+  text('RINCIAN', 68, y + 14, 9, true, GRAY);
+  const rows = [
+    ...r.items.map((i) => [`${i.name} x${i.qty}`, rupiahText(i.price_idr), false]),
+    ['Subtotal', rupiahText(r.subtotal), false],
+    ...(r.voucher_discount > 0
+      ? [[`Potongan voucher ${r.voucher_code || ''}`, `-${rupiahText(r.voucher_discount)}`, false]] : []),
+    ['Total tagihan', rupiahText(r.amount), true],
+    ...(r.unique_code > 0 ? [['Kode unik QRIS', rupiahText(r.unique_code), false]] : []),
+  ];
+  for (const [lab, val, bold] of rows) {
+    text(lab, 68, y, 11, bold, DARK);
+    text(val, 527, y, 11, bold, DARK, 'r');
+    line(68, y - 8, 527, y - 8, '0.9 0.9 0.87', 0.6);
+    y -= 26;
   }
-  ops.push('0.76 1 0.04 rg 56 742 483 4 re f');
+  // pita total
+  y -= 6;
+  rect(68, y - 12, 459, 40, DARK);
+  text(`Nominal dibayar (${r.method})`, 84, y + 2, 11.5, true, '0.965 0.961 0.941');
+  text(rupiahText(r.payable_amount), 511, y, 15, true, LIME, 'r');
+  y -= 52;
+  // catatan verifikasi
+  const notes = [
+    'Status: LUNAS. Kwitansi ini bukti pembayaran resmi YFArch Studio.',
+    'Kode verifikasi tertanam tersembunyi di berkas ini. Unggah kwitansi asli',
+    'di yfarchstudio.web.id/plugins/pulihkan-kode untuk memulihkan kode',
+    'aktivasi yang lupa (kode aktivasi tidak dicantumkan di kwitansi).',
+  ];
+  for (const n of notes) { text(n, 68, y, 9.5, false, GRAY); y -= 15; }
+  // barcode dekoratif dari nomor kwitansi + nomor di bawahnya
+  const seed = crypto.createHash('sha256').update(r.number).digest();
+  let bx = 68;
+  for (let i = 0; bx < 520; i += 1) {
+    const wdt = 1 + (seed[i % seed.length] % 4);
+    if (i % 2 === 0) rect(bx, 96, wdt, 34, DARK);
+    bx += wdt + 2;
+  }
+  text(r.number, 297, 80, 9, false, GRAY, 'c');
   // Tanda tersembunyi: muatan verifikasi sebagai teks putih 1pt di pojok
   // (tidak terlihat mata, terbaca saat berkas diunggah untuk diperiksa).
   const payload = receiptPayload(order);
