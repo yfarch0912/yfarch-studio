@@ -501,8 +501,6 @@ function buildReceipt(order) {
     method: 'QRIS (Sakupay)',
     seller: {
       name: 'YFArch Studio',
-      location: 'Probolinggo, Jawa Timur',
-      whatsapp: '0821-4242-4750',
       website: 'yfarchstudio.web.id',
     },
   };
@@ -567,8 +565,6 @@ function receiptPdf(order) {
   rect(68, 716, 48, 48, LIME);
   text('YF', 92, 733, 22, true, DARK, 'c');
   text('YFArch Studio', 132, 744, 21, true, '0.965 0.961 0.941');
-  text('Probolinggo, Jawa Timur', 132, 726, 10, false, LGRAY);
-  text('WhatsApp 0821-4242-4750 - yfarchstudio.web.id', 132, 712, 9, false, LGRAY);
   text('KWITANSI PEMBAYARAN', 527, 756, 9, true, LIME, 'r');
   text(r.number, 527, 738, 13, true, '1 1 1', 'r');
   text(dateText, 527, 722, 9.5, false, LGRAY, 'r');
